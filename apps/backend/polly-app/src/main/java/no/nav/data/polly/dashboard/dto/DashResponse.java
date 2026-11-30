@@ -103,8 +103,8 @@ public class DashResponse {
         private long processes;
         private long dpProcesses;
 
-        private long disclosures;
-        private long disclosuresIncomplete;
+        private long disclosures; // TODO: utleveringer
+        private long disclosuresIncomplete; // TODO: utleveringerIncomplete
 
         private long processesCompleted;
         private long processesInProgress;
@@ -140,12 +140,12 @@ public class DashResponse {
             dpProcesses++;
         }
 
-        public void disclosures() {
-            disclosures++;
+        public void disclosures() { // TODO: utleveringer
+            disclosures++; // TODO: utleveringer
         }
 
-        public void disclosuresIncomplete() {
-            disclosuresIncomplete++;
+        public void disclosuresIncomplete() { // TODO: utleveringerIncomplete
+            disclosuresIncomplete++; // TODO: utleveringerIncomplete
         }
 
         public void processesCompleted() {

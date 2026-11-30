@@ -12,16 +12,16 @@ import no.nav.data.common.security.azure.AADStatelessAuthenticationFilter;
 import no.nav.data.common.security.domain.AuthRepository;
 import no.nav.data.common.storage.StorageService;
 import no.nav.data.common.storage.domain.GenericStorageRepository;
+import no.nav.data.integration.slack.domain.SlackMeldingRepo;
 import no.nav.data.polly.alert.domain.AlertRepository;
 import no.nav.data.polly.codelist.CodelistRepository;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
+import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
 import no.nav.data.polly.document.domain.DocumentRepository;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.policy.domain.PolicyRepository;
 import no.nav.data.polly.process.domain.repo.ProcessRepository;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
-import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
-import no.nav.data.integration.slack.domain.SlackMeldingRepo;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -58,7 +58,7 @@ public class MockRepositoriesConfig {
     @Bean @Primary public AuthRepository authRepository() { return mock(AuthRepository.class); }
     @Bean @Primary public AuthService authService() { return mock(AuthService.class); }
     @Bean @Primary public AlertRepository alertRepository() { return mock(AlertRepository.class); }
-    @Bean @Primary public DisclosureRepository disclosureRepository() { return mock(DisclosureRepository.class); }
+    @Bean @Primary public UtleveringRepository utleveringRepository() { return mock(UtleveringRepository.class); }
     @Bean @Primary public DocumentRepository documentRepository() { return mock(DocumentRepository.class); }
     @Bean @Primary public InformationTypeRepository informationTypeRepository() { return mock(InformationTypeRepository.class); }
     @Bean @Primary public PolicyRepository policyRepository() { return mock(PolicyRepository.class); }

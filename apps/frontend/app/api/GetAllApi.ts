@@ -3,7 +3,7 @@ import { IPageResponse } from '../constants'
 export * from './CodelistApi'
 export * from './UserApi'
 
-export * from './DisclosureApi'
+export * from './UtleveringApi'
 export * from './DocumentApi'
 export * from './InfoTypeApi'
 export * from './PolicyApi'

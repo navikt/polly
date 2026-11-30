@@ -28,7 +28,7 @@ const UsageTable = (props: IProps) => {
   const processors = !!usage.processors.length // TODO: databehandler
   const dpProcesses = !!usage.dpProcesses.length
   const policies = !!usage.policies.length
-  const disclosures = !!usage.disclosures.length
+  const disclosures = !!usage.disclosures.length // TODO: utleveringer
   const documents = !!usage.documents.length
 
   const rows = usage
@@ -38,7 +38,7 @@ const UsageTable = (props: IProps) => {
         usage.processors.length,
         usage.dpProcesses.length,
         usage.policies.length,
-        usage.disclosures.length,
+        usage.disclosures.length, // TODO: utleveringer
         usage.documents.length
       )
     : -1
@@ -63,7 +63,7 @@ const UsageTable = (props: IProps) => {
           const processes: IProcessShort = usage.processes[index]
           const processors: IUse = usage.processors[index]
           const dpProcesses: IDpProcessShort = usage.dpProcesses[index]
-          const disclosures: IUse = usage.disclosures[index]
+          const disclosures: IUse = usage.disclosures[index] // TODO: utleveringer
           const documents: IUse = usage.documents[index]
 
           return (
@@ -137,7 +137,7 @@ const UsageTable = (props: IProps) => {
                   {disclosures && (
                     <ObjectLink
                       id={disclosures.id}
-                      type={EObjectType.DISCLOSURE}
+                      type={EObjectType.UTLEVERING}
                       withHistory={true}
                     >
                       {disclosures.name}

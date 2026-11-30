@@ -1,15 +1,15 @@
-import { disclosureSchema } from '../../components/common/schemaValidation'
-import { EBehandlingsNivaa, IDisclosureFormValues } from '../../constants'
+import { utleveringSchema } from '../../components/common/schemaValidation'
+import { EBehandlingsNivaa, IUtleveringFormValues } from '../../constants'
 import '../config/schemaValidator'
 
-describe('Disclosure', () => {
-  const schema = disclosureSchema()
+describe('Utlevering', () => {
+  const schema = utleveringSchema()
 
-  const disclosure: () => IDisclosureFormValues = () => ({
-    name: 'name',
-    recipientPurpose: 'PURPOSE',
-    abroad: {
-      countries: [],
+  const utlevering: () => IUtleveringFormValues = () => ({
+    navn: 'name',
+    formal: 'PURPOSE',
+    utenforEuEos: {
+      land: [],
     },
     legalBases: [],
     legalBasesOpen: false,
@@ -36,17 +36,17 @@ describe('Disclosure', () => {
         },
       },
     ],
-    processIds: ['process-1'],
-    assessedConfidentiality: false,
-    confidentialityDescription: 'test',
+    behandlingIder: ['process-1'],
+    unntakTaushetspliktVurdert: false,
+    unntakTaushetspliktBeskrivelse: 'test',
   })
 
-  it('Disclosure ok', () => {
-    expect(disclosure()).toBeSchema(schema)
+  it('Utlevering ok', () => {
+    expect(utlevering()).toBeSchema(schema)
   })
 
-  it('Disclosure errors', () => {
-    expect({ ...disclosure(), name: '' }).toBeSchemaErrorAt(schema, 'name')
-    expect({ ...disclosure(), recipientPurpose: '' }).toBeSchemaErrorAt(schema, 'recipientPurpose')
+  it('Utlevering errors', () => {
+    expect({ ...utlevering(), navn: '' }).toBeSchemaErrorAt(schema, 'navn')
+    expect({ ...utlevering(), formal: '' }).toBeSchemaErrorAt(schema, 'formal')
   })
 })

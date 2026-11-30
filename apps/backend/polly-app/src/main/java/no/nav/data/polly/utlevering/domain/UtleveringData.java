@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.domain;
+package no.nav.data.polly.utlevering.domain;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -19,47 +19,47 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class DisclosureData implements Serializable {
+public class UtleveringData implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private String name;
-    private String description;
+    private String navn;
+    private String ytterligereBeskrivelse;
     @NotNull
-    private String recipient; // codelist THIRD_PARTY
-    private String recipientPurpose;
+    private String mottaker; // codelist THIRD_PARTY
+    private String formal;
     @NotNull
-    private LocalDate start;
-    private String administrationArchiveCaseNumber;
+    private LocalDate gyldigFra; // TODO: Skal fjernes
+    private String p360Saksnummer;
     @NotNull
-    private LocalDate end;
-    private UUID documentId;
-    private List<UUID> processIds;
-    private List<UUID> informationTypeIds;
-    private String department;
-    private String nomDepartmentId;
-    private String nomDepartmentName;
-    private List<String> productTeams;
+    private LocalDate gyldigTil; // TODO: Skal fjernes
+    private UUID dokumentId;
+    private List<UUID> behandlingIder;
+    private List<UUID> opplysningstypIder;
+    private String avdeling;
+    private String nomAvdelingId;
+    private String nomAvdelingNavn;
+    private List<String> team;
 
     @Valid
-    private List<LegalBasis> legalBases = new ArrayList<>();
-    private DisclosureAbroad abroad;
-    private Boolean thirdCountryReceiver;
-    private Boolean assessedConfidentiality;
-    private String confidentialityDescription;
+    private List<LegalBasis> behandlingsgrunnlag = new ArrayList<>();
+    private UtleveringUtenforEuEos utenforEuEos;
+    private Boolean thirdCountryReceiver; // TODO: Skal fjernes
+    private Boolean unntakTaushetspliktVurdert;
+    private String unntakTaushetspliktBeskrivelse;
 
-    public DisclosureAbroad getAbroad() {
-        return abroad == null ? new DisclosureAbroad() : abroad;
+    public UtleveringUtenforEuEos getUtenforEuEos() {
+        return utenforEuEos == null ? new UtleveringUtenforEuEos() : utenforEuEos;
     }
 
     @SuppressWarnings("MismatchedQueryAndUpdateOfCollection")
-    public static class DisclosureDataBuilder {
+    public static class UtleveringDataBuilder {
 
-        private List<LegalBasis> legalBases = new ArrayList<>();
+        private List<LegalBasis> behandlingsgrunnlag = new ArrayList<>();
 
-        public DisclosureDataBuilder legalBasis(LegalBasis legalBasis) {
-            legalBases.add(legalBasis);
+        public UtleveringDataBuilder leggTilBehandlingsgrunnlag(LegalBasis legalBasis) {
+            behandlingsgrunnlag.add(legalBasis);
             return this;
         }
     }

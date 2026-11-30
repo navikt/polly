@@ -6,19 +6,19 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Dispatch, ReactNode, SetStateAction, useContext, useState } from 'react'
 import { EListName } from '@/constants/codelistConstant'
 import { IUserContext, UserContext } from '@/provider/userProvider'
-import { getDisclosure } from '../../api/DisclosureApi'
-import { createDisclosure, deleteDisclosure, updateDisclosure } from '../../api/GetAllApi'
-import { EProcessStatus, IDisclosure, IDisclosureFormValues, IDpProcess } from '../../constants'
+import { createUtlevering, deleteUtlevering, updateUtlevering } from '../../api/GetAllApi'
+import { getUtlevering } from '../../api/UtleveringApi'
+import { EProcessStatus, IDpProcess, IUtlevering, IUtleveringFormValues } from '../../constants'
 import { getConflictAwareErrorMessage, isConflictError } from '../../util/optimisticLocking'
 import DpProcessTable from '../DpProcess/DpProcessTable'
 import ProcessList from '../Process/ProcessList'
-import AccordionDisclosure from '../ThirdParty/AccordionDisclosure'
+import AccordionUtlevering from '../ThirdParty/AccordionUtlevering'
 import ModalThirdParty from '../ThirdParty/ModalThirdPartyForm'
 import { ESection } from '../mainPages/ProcessPage'
 
 interface IProps {
-  disclosureData: IDisclosure[]
-  setDisclosureData: Dispatch<SetStateAction<IDisclosure[]>>
+  utleveringData: IUtlevering[]
+  setUtleveringData: Dispatch<SetStateAction<IUtlevering[]>>
   dpProcessData: IDpProcess[]
   code: string
   section: ESection
@@ -34,10 +34,10 @@ interface IProps {
   seksjonFilter?: string
 }
 
-const ProcessDisclosureTabs = (props: IProps) => {
+const ProcessUtleveringTabs = (props: IProps) => {
   const {
-    disclosureData,
-    setDisclosureData,
+    utleveringData,
+    setUtleveringData,
     code,
     listName,
     processId,
@@ -62,43 +62,43 @@ const ProcessDisclosureTabs = (props: IProps) => {
         )
     : dpProcessData
   const [error, setError] = useState<string>()
-  const [showCreateDisclosureModal, setShowCreateDisclosureModal] = useState<boolean>(false)
+  const [showCreateUtleveringModal, setShowCreateUtleveringModal] = useState<boolean>(false)
 
-  const handleCreateDisclosure = async (disclosure: IDisclosureFormValues): Promise<void> => {
+  const handleCreateUtlevering = async (utlevering: IUtleveringFormValues): Promise<void> => {
     try {
-      const createdDisclosure: IDisclosure = await createDisclosure(disclosure)
+      const createdUtlevering: IUtlevering = await createUtlevering(utlevering)
 
-      if (!disclosureData || disclosureData.length < 1) setDisclosureData([createdDisclosure])
-      else if (disclosureData && createdDisclosure)
-        setDisclosureData([...disclosureData, createdDisclosure])
+      if (!utleveringData || utleveringData.length < 1) setUtleveringData([createdUtlevering])
+      else if (utleveringData && createdUtlevering)
+        setUtleveringData([...utleveringData, createdUtlevering])
 
-      setShowCreateDisclosureModal(false)
+      setShowCreateUtleveringModal(false)
     } catch (error: any) {
-      setShowCreateDisclosureModal(true)
+      setShowCreateUtleveringModal(true)
       setError(error.message)
     }
   }
 
-  const handleEditDisclosure = async (disclosure: IDisclosureFormValues): Promise<boolean> => {
+  const handleEditUtlevering = async (utlevering: IUtleveringFormValues): Promise<boolean> => {
     try {
-      const editedDisclosure = await updateDisclosure(disclosure)
+      const editedUtlevering = await updateUtlevering(utlevering)
 
-      const newDisclosureData: IDisclosure[] = disclosureData.map((disclosure: IDisclosure) => {
-        if (disclosure.id === editedDisclosure.id) {
-          return editedDisclosure
-        } else return disclosure
+      const newUtleveringData: IUtlevering[] = utleveringData.map((utlevering: IUtlevering) => {
+        if (utlevering.id === editedUtlevering.id) {
+          return editedUtlevering
+        } else return utlevering
       })
 
-      setDisclosureData(newDisclosureData)
+      setUtleveringData(newUtleveringData)
 
       return true
     } catch (error: any) {
-      if (isConflictError(error) && disclosure.id) {
+      if (isConflictError(error) && utlevering.id) {
         // Optimistisk låsing: utleveringen er endret av en annen bruker.
         // Hent inn gjeldende data på nytt i stedet for å overskrive i stillhet.
-        const fresh: IDisclosure = await getDisclosure(disclosure.id)
-        setDisclosureData(
-          disclosureData.map((item: IDisclosure) => (item.id === fresh.id ? fresh : item))
+        const fresh: IUtlevering = await getUtlevering(utlevering.id)
+        setUtleveringData(
+          utleveringData.map((item: IUtlevering) => (item.id === fresh.id ? fresh : item))
         )
       }
       setError(getConflictAwareErrorMessage(error, error.message))
@@ -106,14 +106,14 @@ const ProcessDisclosureTabs = (props: IProps) => {
     }
   }
 
-  const handleDeleteDisclosure = async (disclosure: IDisclosure): Promise<boolean> => {
-    if (!disclosure) return false
+  const handleDeleteUtlevering = async (utlevering: IUtlevering): Promise<boolean> => {
+    if (!utlevering) return false
 
     try {
-      await deleteDisclosure(disclosure.id)
-      setDisclosureData([
-        ...disclosureData.filter(
-          (disclosureData: IDisclosure) => disclosureData.id !== disclosure.id
+      await deleteUtlevering(utlevering.id)
+      setUtleveringData([
+        ...utleveringData.filter(
+          (utleveringData: IUtlevering) => utleveringData.id !== utlevering.id
         ),
       ])
       setError(undefined)
@@ -124,22 +124,27 @@ const ProcessDisclosureTabs = (props: IProps) => {
     }
   }
 
-  const initialFormValues: IDisclosureFormValues = {
-    name: '',
-    recipient: '',
-    recipientPurpose: '',
-    description: '',
+  const initialFormValues: IUtleveringFormValues = {
+    navn: '',
+    mottaker: '',
+    formal: '',
+    ytterligereBeskrivelse: '',
     document: undefined,
     legalBases: [],
     legalBasesOpen: false,
-    start: undefined,
-    end: undefined,
+    gyldigFra: undefined,
+    gyldigTil: undefined,
     processes: [],
-    abroad: { abroad: false, countries: [], refToAgreement: '', businessArea: '' },
-    processIds: [],
-    administrationArchiveCaseNumber: '',
-    assessedConfidentiality: undefined,
-    confidentialityDescription: '',
+    utenforEuEos: {
+      utleveresPersonopplysningerUtenforEuEos: false,
+      land: [],
+      trygdeavtalereferanse: '',
+      trygdeomrade: '',
+    },
+    behandlingIder: [],
+    p360Saksnummer: '',
+    unntakTaushetspliktVurdert: undefined,
+    unntakTaushetspliktBeskrivelse: '',
   }
 
   const router = useRouter()
@@ -189,7 +194,7 @@ const ProcessDisclosureTabs = (props: IProps) => {
             <>
               <div className='flex'>
                 <Heading size='small' level='2'>
-                  Utleveringer ({disclosureData ? disclosureData.length : 0})
+                  Utleveringer ({utleveringData ? utleveringData.length : 0})
                 </Heading>
                 <Spacer />
                 {isEditable && user.canWrite() && (
@@ -197,7 +202,7 @@ const ProcessDisclosureTabs = (props: IProps) => {
                     <Button
                       size='small'
                       variant='tertiary'
-                      onClick={() => setShowCreateDisclosureModal(true)}
+                      onClick={() => setShowCreateUtleveringModal(true)}
                     >
                       <div className='flex'>
                         <PlusCircleIcon aria-hidden />
@@ -208,29 +213,29 @@ const ProcessDisclosureTabs = (props: IProps) => {
                 )}
               </div>
 
-              {disclosureData.length === 0 && (
+              {utleveringData.length === 0 && (
                 <BodyShort className='my-4'>Ingen utleveringer</BodyShort>
               )}
 
-              {disclosureData.length > 0 && (
-                <AccordionDisclosure
-                  disclosureList={disclosureData}
-                  showRecipient={true}
+              {utleveringData.length > 0 && (
+                <AccordionUtlevering
+                  utleveringList={utleveringData}
+                  showMottaker={true}
                   errorModal={error}
                   editable={isEditable}
-                  submitDeleteDisclosure={handleDeleteDisclosure}
-                  submitEditDisclosure={handleEditDisclosure}
+                  submitDeleteUtlevering={handleDeleteUtlevering}
+                  submitEditUtlevering={handleEditUtlevering}
                   onCloseModal={() => setError(undefined)}
                 />
               )}
 
               <ModalThirdParty
                 title='Opprett utlevering til ekstern part'
-                isOpen={showCreateDisclosureModal}
+                isOpen={showCreateUtleveringModal}
                 initialValues={initialFormValues}
-                submit={handleCreateDisclosure}
+                submit={handleCreateUtlevering}
                 onClose={() => {
-                  setShowCreateDisclosureModal(false)
+                  setShowCreateUtleveringModal(false)
                   setError(undefined)
                 }}
                 errorOnCreate={error}
@@ -249,4 +254,4 @@ const ProcessDisclosureTabs = (props: IProps) => {
   )
 }
 
-export default ProcessDisclosureTabs
+export default ProcessUtleveringTabs

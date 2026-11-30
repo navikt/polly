@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 import no.nav.data.common.rest.ChangeStampResponse;
 import no.nav.data.polly.alert.domain.AlertEventLevel;
 import no.nav.data.polly.alert.domain.AlertEventType;
-import no.nav.data.polly.disclosure.dto.DisclosureResponse;
 import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.utlevering.dto.UtleveringResponse;
 
 import java.util.UUID;
 
@@ -22,7 +22,7 @@ public class AlertEventResponse {
     private UUID id;
     private ProcessShortResponse process;
     private InformationTypeShortResponse informationType;
-    private DisclosureResponse disclosure;
+    private UtleveringResponse disclosure; // TODO: utlevering
     private AlertEventType type;
     private AlertEventLevel level;
 

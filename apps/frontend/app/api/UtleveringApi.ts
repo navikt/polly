@@ -2,159 +2,163 @@
 
 import axios from 'axios'
 import { ICode } from '@/constants/codelistConstant'
-import { IAffiliation, IDisclosure, IDisclosureFormValues, IPageResponse } from '../constants'
+import { IAffiliation, IPageResponse, IUtlevering, IUtleveringFormValues } from '../constants'
 import { env } from '../util/env'
 import { mapBool } from '../util/helper-functions'
 import { convertLegalBasesToFormValues } from './PolicyApi'
 
-export const getDisclosure = async (disclosureId: string) => {
-  return (await axios.get<IDisclosure>(`${env.pollyBaseUrl}/disclosure/${disclosureId}`)).data
+export const getUtlevering = async (utleveringId: string) => {
+  return (await axios.get<IUtlevering>(`${env.pollyBaseUrl}/utlevering/${utleveringId}`)).data
 }
 
-export const getDisclosureSummaries = async () => {
+export const getUtleveringSummaries = async () => {
   return (
-    await axios.get<IPageResponse<IDisclosureSummary>>(`${env.pollyBaseUrl}/disclosure/summary`)
+    await axios.get<IPageResponse<IUtleveringSummary>>(`${env.pollyBaseUrl}/utlevering/summary`)
   ).data
 }
 
-export const getDisclosuresByRecipient = async (recipient: string) => {
+export const getUtleveringerByMottaker = async (mottaker: string) => {
   return (
-    await axios.get<IPageResponse<IDisclosure>>(
-      `${env.pollyBaseUrl}/disclosure?recipient=${recipient}`
+    await axios.get<IPageResponse<IUtlevering>>(
+      `${env.pollyBaseUrl}/utlevering?mottaker=${mottaker}`
     )
   ).data.content
 }
 
-export const getDisclosuresByProcessId = async (processId: string) => {
+export const getUtleveringerByBehandlingId = async (behandlingId: string) => {
   return (
-    await axios.get<IPageResponse<IDisclosure>>(
-      `${env.pollyBaseUrl}/disclosure?processId=${processId}`
+    await axios.get<IPageResponse<IUtlevering>>(
+      `${env.pollyBaseUrl}/utlevering?behandlingId=${behandlingId}`
     )
   ).data.content
 }
 
-export const getDisclosuresByInformationTypeId = async (informationTypeId: string) => {
+export const getUtleveringerByOpplysningstypeId = async (opplysningstypeId: string) => {
   return (
-    await axios.get<IPageResponse<IDisclosure>>(
-      `${env.pollyBaseUrl}/disclosure?informationTypeId=${informationTypeId}`
+    await axios.get<IPageResponse<IUtlevering>>(
+      `${env.pollyBaseUrl}/utlevering?opplysningstypeId=${opplysningstypeId}`
     )
   ).data.content
 }
 
-export const getDisclosureByDepartment = async (department: string) => {
+export const getUtleveringByAvdeling = async (avdeling: string) => {
   return (
-    await axios.get<IPageResponse<IDisclosure>>(
-      `${env.pollyBaseUrl}/disclosure/department/${department}`
+    await axios.get<IPageResponse<IUtlevering>>(
+      `${env.pollyBaseUrl}/utlevering/avdeling/${avdeling}`
     )
   ).data
 }
 
-export const getDisclosureByProductTeam = async (productTeam: string) => {
+export const getUtleveringByTeam = async (team: string) => {
   return (
-    await axios.get<IPageResponse<IDisclosure>>(
-      `${env.pollyBaseUrl}/disclosure/productTeam/${productTeam}`
-    )
+    await axios.get<IPageResponse<IUtlevering>>(`${env.pollyBaseUrl}/utlevering/team/${team}`)
   ).data
 }
 
-export const createDisclosure = async (disclosure: IDisclosureFormValues) => {
-  const body = convertFormValuesToDisclosure(disclosure)
-  return (await axios.post<IDisclosure>(`${env.pollyBaseUrl}/disclosure`, body)).data
+export const createUtlevering = async (utlevering: IUtleveringFormValues) => {
+  const body = convertFormValuesToUtlevering(utlevering)
+  return (await axios.post<IUtlevering>(`${env.pollyBaseUrl}/utlevering`, body)).data
 }
 
-export const updateDisclosure = async (disclosure: IDisclosureFormValues) => {
-  const body = convertFormValuesToDisclosure(disclosure)
-  return (await axios.put<IDisclosure>(`${env.pollyBaseUrl}/disclosure/${body.id}`, body)).data
+export const updateUtlevering = async (utlevering: IUtleveringFormValues) => {
+  const body = convertFormValuesToUtlevering(utlevering)
+  return (await axios.put<IUtlevering>(`${env.pollyBaseUrl}/utlevering/${body.id}`, body)).data
 }
 
-export const deleteDisclosure = async (disclosureId: string) => {
-  return (await axios.delete<IDisclosure>(`${env.pollyBaseUrl}/disclosure/${disclosureId}`)).data
+export const deleteUtlevering = async (utleveringId: string) => {
+  return (await axios.delete<IUtlevering>(`${env.pollyBaseUrl}/utlevering/${utleveringId}`)).data
 }
 
-const convertFormValuesToDisclosure = (values: IDisclosureFormValues) => {
+const convertFormValuesToUtlevering = (values: IUtleveringFormValues) => {
   return {
     id: values.id,
     // Optimistisk låsing: versjonen klienten sist leste. Backend svarer 409 hvis den er utdatert.
     version: values.version,
-    recipient: values.recipient,
-    name: values.name,
-    recipientPurpose: values.recipientPurpose,
-    description: values.description,
-    documentId: values.document?.id,
-    legalBases: values.legalBases ? values.legalBases : [],
-    start: values.start,
-    end: values.end,
-    processIds:
-      values.processIds.length > 0 ? values.processIds : values.processes.map((p) => p.id) || [],
-    informationTypeIds: values.informationTypes ? values.informationTypes.map((i) => i.id) : [],
-    abroad: {
-      abroad: mapBool(values.abroad.abroad),
-      countries: values.abroad.countries,
-      refToAgreement: values.abroad.refToAgreement,
-      businessArea: values.abroad.businessArea,
+    mottaker: values.mottaker,
+    navn: values.navn,
+    formal: values.formal,
+    ytterligereBeskrivelse: values.ytterligereBeskrivelse,
+    dokumentId: values.document?.id,
+    behandlingsgrunnlag: values.legalBases ? values.legalBases : [],
+    gyldigFra: values.gyldigFra,
+    gyldigTil: values.gyldigTil,
+    behandlingIder:
+      values.behandlingIder.length > 0
+        ? values.behandlingIder
+        : values.processes.map((p) => p.id) || [],
+    opplysningstypIder: values.informationTypes ? values.informationTypes.map((i) => i.id) : [],
+    utenforEuEos: {
+      utleveresPersonopplysningerUtenforEuEos: mapBool(
+        values.utenforEuEos.utleveresPersonopplysningerUtenforEuEos
+      ),
+      land: values.utenforEuEos.land,
+      trygdeavtalereferanse: values.utenforEuEos.trygdeavtalereferanse,
+      trygdeomrade: values.utenforEuEos.trygdeomrade,
     },
-    administrationArchiveCaseNumber: values.administrationArchiveCaseNumber,
+    p360Saksnummer: values.p360Saksnummer,
     thirdCountryReceiver: mapBool(values.thirdCountryReceiver),
-    assessedConfidentiality: mapBool(values.assessedConfidentiality),
-    confidentialityDescription: values.confidentialityDescription,
-    productTeams: values.productTeams,
-    department: values.department,
-    nomDepartmentId: values.nomDepartmentId,
-    nomDepartmentName: values.nomDepartmentName,
+    unntakTaushetspliktVurdert: mapBool(values.unntakTaushetspliktVurdert),
+    unntakTaushetspliktBeskrivelse: values.unntakTaushetspliktBeskrivelse,
+    team: values.team,
+    avdeling: values.avdeling,
+    nomAvdelingId: values.nomAvdelingId,
+    nomAvdelingNavn: values.nomAvdelingNavn,
   }
 }
 
-export const convertDisclosureToFormValues: (disclosure: IDisclosure) => IDisclosureFormValues = (
-  disclosure
-): IDisclosureFormValues => {
+export const convertUtleveringToFormValues: (utlevering: IUtlevering) => IUtleveringFormValues = (
+  utlevering
+): IUtleveringFormValues => {
   return {
-    id: disclosure.id,
+    id: utlevering.id,
     // Optimistisk låsing: ta vare på versjonen vi leste, slik at den kan sendes ved lagring
-    version: disclosure.version,
-    recipient: disclosure.recipient.code || '',
-    name: disclosure.name || '',
-    recipientPurpose: disclosure ? disclosure.recipientPurpose : '',
-    description: disclosure.description || '',
-    document: disclosure.document
+    version: utlevering.version,
+    mottaker: utlevering.mottaker.code || '',
+    navn: utlevering.navn || '',
+    formal: utlevering ? utlevering.formal : '',
+    ytterligereBeskrivelse: utlevering.ytterligereBeskrivelse || '',
+    document: utlevering.dokument
       ? {
-          name: disclosure.document.name,
-          description: disclosure.document.description,
-          dataAccessClass: disclosure.document.dataAccessClass
-            ? disclosure.document.dataAccessClass.code
+          name: utlevering.dokument.name,
+          description: utlevering.dokument.description,
+          dataAccessClass: utlevering.dokument.dataAccessClass
+            ? utlevering.dokument.dataAccessClass.code
             : '',
-          informationTypes: disclosure.document.informationTypes,
-          version: disclosure.document.version,
+          informationTypes: utlevering.dokument.informationTypes,
+          version: utlevering.dokument.version,
         }
       : undefined,
-    legalBases: convertLegalBasesToFormValues(disclosure?.legalBases || []),
+    legalBases: convertLegalBasesToFormValues(utlevering?.behandlingsgrunnlag || []),
     legalBasesOpen: false,
-    start: disclosure.start || undefined,
-    end: disclosure.end || undefined,
-    processes: disclosure.processes || [],
-    informationTypes: disclosure.informationTypes || [],
-    abroad: {
-      abroad: mapBool(disclosure.abroad.abroad),
-      countries: disclosure.abroad.countries || [],
-      refToAgreement: disclosure.abroad.refToAgreement || '',
-      businessArea: disclosure.abroad.businessArea || '',
+    gyldigFra: utlevering.gyldigFra || undefined,
+    gyldigTil: utlevering.gyldigTil || undefined,
+    processes: utlevering.behandlinger || [],
+    informationTypes: utlevering.opplysningstyper || [],
+    utenforEuEos: {
+      utleveresPersonopplysningerUtenforEuEos: mapBool(
+        utlevering.utenforEuEos.utleveresPersonopplysningerUtenforEuEos
+      ),
+      land: utlevering.utenforEuEos.land || [],
+      trygdeavtalereferanse: utlevering.utenforEuEos.trygdeavtalereferanse || '',
+      trygdeomrade: utlevering.utenforEuEos.trygdeomrade || '',
     },
-    productTeams: disclosure.productTeams || [],
-    department: disclosure?.department?.code || '',
-    nomDepartmentId: disclosure?.nomDepartmentId || '',
-    nomDepartmentName: disclosure?.nomDepartmentName || '',
-    processIds: disclosure.processIds || [],
-    administrationArchiveCaseNumber: disclosure.administrationArchiveCaseNumber || '',
-    thirdCountryReceiver: mapBool(disclosure.thirdCountryReceiver),
-    assessedConfidentiality: mapBool(disclosure.assessedConfidentiality),
-    confidentialityDescription: disclosure.confidentialityDescription || '',
+    team: utlevering.team || [],
+    avdeling: utlevering?.avdeling?.code || '',
+    nomAvdelingId: utlevering?.nomAvdelingId || '',
+    nomAvdelingNavn: utlevering?.nomAvdelingNavn || '',
+    behandlingIder: utlevering.behandlingIder || [],
+    p360Saksnummer: utlevering.p360Saksnummer || '',
+    thirdCountryReceiver: mapBool(utlevering.thirdCountryReceiver),
+    unntakTaushetspliktVurdert: mapBool(utlevering.unntakTaushetspliktVurdert),
+    unntakTaushetspliktBeskrivelse: utlevering.unntakTaushetspliktBeskrivelse || '',
   }
 }
 
-export interface IDisclosureSummary {
+export interface IUtleveringSummary {
   id: string
-  name: string
-  recipient: ICode
-  processes: { id: string; name: string; number: number; purposes: ICode[] }[]
-  legalBases: number
+  navn: string
+  mottaker: ICode
+  behandlinger: { id: string; name: string; number: number; purposes: ICode[] }[]
+  behandlingsgrunnlagAntall: number
   affiliation: IAffiliation
 }

@@ -2,20 +2,20 @@ import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { InfoCard, Link, List, ReadMore } from '@navikt/ds-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { FunctionComponent, useEffect, useMemo, useRef, useState } from 'react'
-import { convertDisclosureToFormValues, updateDisclosure } from '@/api/DisclosureApi'
 import { convertPolicyToFormValues, createPolicies } from '@/api/PolicyApi'
 import { convertProcessToFormValues, createProcess, getProcess } from '@/api/ProcessApi'
+import { convertUtleveringToFormValues, updateUtlevering } from '@/api/UtleveringApi'
 import { ESection, TPathParams } from '@/components/mainPages/ProcessPage'
 import {
   EBehandlingsNivaa,
   EProcessStatus,
   IAddDocumentToProcessFormValues,
-  IDisclosure,
   IPolicy,
   IPolicyFormValues,
   IProcess,
   IProcessFormValues,
   IProcessShort,
+  IUtlevering,
 } from '@/constants'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
@@ -39,7 +39,7 @@ import SavedAlertMovedBehandling from '../common/savedAlertMovedBehandling'
 
 type TProps = {
   overordnetBehandling: IProcess
-  overordnetBehandlingUtleveringer: IDisclosure[]
+  overordnetBehandlingUtleveringer: IUtlevering[]
   codelistUtils: ICodelistProps
   overordnetOgVanligBehandlingList: IProcessShort[]
   setOverordnetOgVanligBehandlingList: (value: IProcessShort[]) => void
@@ -192,10 +192,10 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
         )
       )
       process.disclosures.forEach((d) => {
-        updateDisclosure(
-          convertDisclosureToFormValues({
+        updateUtlevering(
+          convertUtleveringToFormValues({
             ...d,
-            processIds: [...d.processIds, newProcess.id ? newProcess.id : ''],
+            behandlingIder: [...d.behandlingIder, newProcess.id ? newProcess.id : ''],
           })
         )
       })

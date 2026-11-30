@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.dto;
+package no.nav.data.polly.utlevering.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Singular;
-import no.nav.data.polly.disclosure.domain.DisclosureAbroad;
+import no.nav.data.polly.utlevering.domain.UtleveringUtenforEuEos;
 
 import java.util.List;
 
@@ -16,21 +16,21 @@ import static no.nav.data.common.utils.StreamUtils.copyOf;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"abroad", "countries", "refToAgreement", "businessArea"})
-public class DisclosureAbroadResponse {
+@JsonPropertyOrder({"utleveresPersonopplysningerUtenforEuEos", "land", "trygdeavtalereferanse", "trygdeomrade"})
+public class UtleveringUtenforEuEosResponse {
 
-    private Boolean abroad;
-    @Singular
-    private List<String> countries;
-    private String refToAgreement;
-    private String businessArea;
+    private Boolean utleveresPersonopplysningerUtenforEuEos;
+    @Singular("leggTilLand")
+    private List<String> land;
+    private String trygdeavtalereferanse;
+    private String trygdeomrade;
 
-    public static DisclosureAbroadResponse buildFrom(DisclosureAbroad da) {
-        return DisclosureAbroadResponse.builder()
-                .abroad(da.getAbroad())
-                .countries(copyOf(da.getCountries()))
-                .refToAgreement(da.getRefToAgreement())
-                .businessArea(da.getBusinessArea())
+    public static UtleveringUtenforEuEosResponse buildFrom(UtleveringUtenforEuEos u) {
+        return UtleveringUtenforEuEosResponse.builder()
+                .utleveresPersonopplysningerUtenforEuEos(u.getUtleveresPersonopplysningerUtenforEuEos())
+                .land(copyOf(u.getLand()))
+                .trygdeavtalereferanse(u.getTrygdeavtalereferanse())
+                .trygdeomrade(u.getTrygdeomrade())
                 .build();
     }
 

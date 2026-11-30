@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.dto;
+package no.nav.data.polly.utlevering.dto;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -13,7 +13,6 @@ import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.RequestElement;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
-import no.nav.data.polly.process.dto.ProcessRequest;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,33 +30,33 @@ import static org.apache.commons.lang3.StringUtils.trimToNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class DisclosureRequest implements RequestElement {
+public class UtleveringRequest implements RequestElement {
 
     private String id;
-    private String name;
-    private String description;
+    private String navn;
+    private String ytterligereBeskrivelse;
     @Schema(description = "Codelist THIRD_PARTY")
-    private String recipient;
-    private String recipientPurpose;
+    private String mottaker;
+    private String formal;
     @Schema(type = LOCAL_DATE, example = ORIG_START)
-    private String start;
+    private String gyldigFra; // TODO: Skal fjernes
     @Schema(type = LOCAL_DATE, example = DEFAULT_END)
-    private String end;
-    @Singular("legalBasis")
-    private List<LegalBasisRequest> legalBases = new ArrayList<>();
-    private String documentId;
-    private List<String> processIds;
-    private List<String> informationTypeIds;
-    private DisclosureAbroadRequest abroad;
-    private Boolean thirdCountryReceiver;
-    private String administrationArchiveCaseNumber;
-    private Boolean assessedConfidentiality;
-    private String confidentialityDescription;
-    private String department;
-    private String nomDepartmentId;
-    private String nomDepartmentName;
+    private String gyldigTil; // TODO: Skal fjernes
+    @Singular("leggTilBehandlingsgrunnlag")
+    private List<LegalBasisRequest> behandlingsgrunnlag = new ArrayList<>();
+    private String dokumentId;
+    private List<String> behandlingIder;
+    private List<String> opplysningstypIder;
+    private UtleveringUtenforEuEosRequest utenforEuEos;
+    private Boolean thirdCountryReceiver; // TODO: Skal fjernes
+    private String p360Saksnummer;
+    private Boolean unntakTaushetspliktVurdert;
+    private String unntakTaushetspliktBeskrivelse;
+    private String avdeling;
+    private String nomAvdelingId;
+    private String nomAvdelingNavn;
 
-    private List<String> productTeams;
+    private List<String> team;
 
     private boolean update;
     private int requestIndex;
@@ -72,27 +71,27 @@ public class DisclosureRequest implements RequestElement {
 
     @Override
     public void format() {
-        setRecipient(toUpperCaseAndTrim(getRecipient()));
-        setName(trimToNull(getName()));
-        setDescription(trimToNull(getDescription()));
-        setRecipientPurpose(trimToNull(getRecipientPurpose()));
-        setDocumentId(trimToNull(getDocumentId()));
-        setProcessIds(formatList(getProcessIds()));
-        setInformationTypeIds(formatList(getInformationTypeIds()));
-        setAdministrationArchiveCaseNumber(trimToNull(getAdministrationArchiveCaseNumber()));
+        setMottaker(toUpperCaseAndTrim(getMottaker()));
+        setNavn(trimToNull(getNavn()));
+        setYtterligereBeskrivelse(trimToNull(getYtterligereBeskrivelse()));
+        setFormal(trimToNull(getFormal()));
+        setDokumentId(trimToNull(getDokumentId()));
+        setBehandlingIder(formatList(getBehandlingIder()));
+        setOpplysningstypIder(formatList(getOpplysningstypIder()));
+        setP360Saksnummer(trimToNull(getP360Saksnummer()));
     }
 
     @Override
     public void validate(FieldValidator validator) {
         validator.checkUUID(Fields.id, id);
         validator.checkId(this);
-        validator.checkBlank(Fields.name, name);
-        validator.checkRequiredCodelist(Fields.recipient, recipient, ListName.THIRD_PARTY);
-        validator.checkDate(ProcessRequest.Fields.start, start);
-        validator.checkDate(ProcessRequest.Fields.end, end);
-        validator.validateType(ProcessRequest.Fields.legalBases, legalBases);
-        validator.checkUUID(Fields.documentId, documentId);
-        getProcessIds().forEach(it -> validator.checkUUID(Fields.processIds, it));
-        getInformationTypeIds().forEach(it -> validator.checkUUID(Fields.informationTypeIds, it));
+        validator.checkBlank(Fields.navn, navn);
+        validator.checkRequiredCodelist(Fields.mottaker, mottaker, ListName.THIRD_PARTY);
+        validator.checkDate(Fields.gyldigFra, gyldigFra);
+        validator.checkDate(Fields.gyldigTil, gyldigTil);
+        validator.validateType(Fields.behandlingsgrunnlag, behandlingsgrunnlag);
+        validator.checkUUID(Fields.dokumentId, dokumentId);
+        getBehandlingIder().forEach(it -> validator.checkUUID(Fields.behandlingIder, it));
+        getOpplysningstypIder().forEach(it -> validator.checkUUID(Fields.opplysningstypIder, it));
     }
 }

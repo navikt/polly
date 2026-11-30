@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.dto;
+package no.nav.data.polly.utlevering.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,24 +19,24 @@ import static org.apache.commons.lang3.StringUtils.trimToNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class DisclosureAbroadRequest implements Validated {
+public class UtleveringUtenforEuEosRequest implements Validated {
 
-    private Boolean abroad;
-    @Singular
-    private List<String> countries;
-    private String refToAgreement;
-    private String businessArea;
+    private Boolean utleveresPersonopplysningerUtenforEuEos;
+    @Singular("leggTilLand")
+    private List<String> land;
+    private String trygdeavtalereferanse;
+    private String trygdeomrade;
 
     @Override
     public void format() {
-        if (Boolean.TRUE.equals(abroad)) {
-            setCountries(formatList(getCountries()));
-            setRefToAgreement(trimToNull(getRefToAgreement()));
-            setBusinessArea(trimToNull(getBusinessArea()));
+        if (Boolean.TRUE.equals(utleveresPersonopplysningerUtenforEuEos)) {
+            setLand(formatList(getLand()));
+            setTrygdeavtalereferanse(trimToNull(getTrygdeavtalereferanse()));
+            setTrygdeomrade(trimToNull(getTrygdeomrade()));
         } else {
-            setCountries(null);
-            setRefToAgreement(null);
-            setBusinessArea(null);
+            setLand(null);
+            setTrygdeavtalereferanse(null);
+            setTrygdeomrade(null);
         }
     }
 

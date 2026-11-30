@@ -1,19 +1,19 @@
-package no.nav.data.polly.disclosure.domain;
+package no.nav.data.polly.utlevering.domain;
 
 import java.util.List;
 import java.util.UUID;
 
-public interface DisclosureRepositoryCustom {
+public interface UtleveringRepositoryCustom {
 
-    List<Disclosure> findByGDPRArticle(String category);
+    List<Utlevering> findByGDPRArticle(String category);
 
-    List<Disclosure> findByNationalLaw(String source);
+    List<Utlevering> findByNationalLaw(String source);
 
-    List<Disclosure> findByRecipient(String source);
+    List<Utlevering> findByMottaker(String mottaker);
 
-    List<Disclosure> findByInformationTypeId(UUID informationTypeId);
+    List<Utlevering> findByOpplysningstype(UUID informationTypeId);
 
-    List<Disclosure> findByProcessId(UUID processId);
+    List<Utlevering> findByBehandling(UUID processId);
 
-    List<Disclosure> findByProductTeam(String productTeam);
+    List<Utlevering> findByTeam(String team);
 }

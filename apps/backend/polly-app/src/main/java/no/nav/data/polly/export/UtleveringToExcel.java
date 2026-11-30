@@ -3,9 +3,9 @@ package no.nav.data.polly.export;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import no.nav.data.polly.disclosure.DisclosureService;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.dto.DisclosureResponse;
+import no.nav.data.polly.utlevering.UtleveringService;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.dto.UtleveringResponse;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.FillPatternType;
@@ -23,16 +23,16 @@ import java.util.List;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class DisclosureToExcel {
+public class UtleveringToExcel {
 
-    private final DisclosureService disclosureService;
+    private final UtleveringService utleveringService;
 
-    public ByteArrayOutputStream generateExcelForAllDisclosure() {
+    public ByteArrayOutputStream generateExcelForAllUtleveringer() {
         try (Workbook workbook = new XSSFWorkbook();
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
 
             var sheet = workbook.createSheet("Utlevering export");
-            List<DisclosureResponse> disclosureList = disclosureService.getAllDisclosures().stream().map(Disclosure::convertToResponse).toList();
+            List<UtleveringResponse> utleveringer = utleveringService.getAllUtleveringer().stream().map(Utlevering::convertToResponse).toList();
 
             CellStyle headerStyle = workbook.createCellStyle();
             Font headerFont = workbook.createFont();
@@ -45,7 +45,7 @@ public class DisclosureToExcel {
                                 "Ytterligere beskrivelse", "Relaterte behandling UUIDs",
                                 "Opplysningstyper UUIDs", "Dokument UUIDs",
                                 "Behandlingsgrunnlag for hele behandlingen",
-                                "Utleveres personopplysningene til utlandet?",
+                                "Utleveres personopplysningene til land utenfor EU/EØS?",
                                 "Hjemmel for unntak fra taushetsplikt er vurdert",
                                 "Hjemmel for unntak fra taushetsplikt, og ev. referanse til vurderingen",
                                 "Avdeling", "Team"};
@@ -58,22 +58,22 @@ public class DisclosureToExcel {
             }
 
             int rowIndex = 1;
-            for (DisclosureResponse disclosure : disclosureList) {
+            for (UtleveringResponse utlevering : utleveringer) {
                 var row = sheet.createRow(rowIndex++);
-                row.createCell(0).setCellValue(disclosure.getId().toString());
-                row.createCell(1).setCellValue(disclosure.getName());
-                row.createCell(2).setCellValue(disclosure.getRecipient().getShortName());
-                row.createCell(3).setCellValue(disclosure.getRecipientPurpose());
-                row.createCell(4).setCellValue(disclosure.getDescription());
-                row.createCell(5).setCellValue(disclosure.getProcessIds().toString());
-                row.createCell(6).setCellValue(disclosure.getInformationTypeIds().toString());
-                row.createCell(7).setCellValue(disclosure.getDocumentId() != null ? disclosure.getDocumentId().toString() : "");
-                row.createCell(8).setCellValue(disclosure.getLegalBases().stream().sorted(Comparator.comparing(lb -> lb.getGdpr().getShortName())).map(lb -> lb.getGdpr().getShortName()).toList().toString());
-                row.createCell(9).setCellValue(Boolean.TRUE.equals(disclosure.getAbroad().getAbroad()) ? "Ja" : "Nei");
-                row.createCell(10).setCellValue(disclosure.getAssessedConfidentiality() != null ?  disclosure.getAssessedConfidentiality() ? "Ja" : "Nei" : "Ikke angitt");
-                row.createCell(11).setCellValue(disclosure.getConfidentialityDescription() != null ? disclosure.getConfidentialityDescription() : "Ikke angitt");
-                row.createCell(12).setCellValue(disclosure.getNomDepartmentName() != null ? disclosure.getNomDepartmentName() : "");
-                row.createCell(13).setCellValue(disclosure.getProductTeams() != null ? String.join(", ", disclosure.getProductTeams()) : "");
+                row.createCell(0).setCellValue(utlevering.getId().toString());
+                row.createCell(1).setCellValue(utlevering.getNavn());
+                row.createCell(2).setCellValue(utlevering.getMottaker().getShortName());
+                row.createCell(3).setCellValue(utlevering.getFormal());
+                row.createCell(4).setCellValue(utlevering.getYtterligereBeskrivelse());
+                row.createCell(5).setCellValue(utlevering.getBehandlingIder().toString());
+                row.createCell(6).setCellValue(utlevering.getOpplysningstypIder().toString());
+                row.createCell(7).setCellValue(utlevering.getDokumentId() != null ? utlevering.getDokumentId().toString() : "");
+                row.createCell(8).setCellValue(utlevering.getBehandlingsgrunnlag().stream().sorted(Comparator.comparing(lb -> lb.getGdpr().getShortName())).map(lb -> lb.getGdpr().getShortName()).toList().toString());
+                row.createCell(9).setCellValue(Boolean.TRUE.equals(utlevering.getUtenforEuEos().getUtleveresPersonopplysningerUtenforEuEos()) ? "Ja" : "Nei");
+                row.createCell(10).setCellValue(utlevering.getUnntakTaushetspliktVurdert() != null ?  utlevering.getUnntakTaushetspliktVurdert() ? "Ja" : "Nei" : "Ikke angitt");
+                row.createCell(11).setCellValue(utlevering.getUnntakTaushetspliktBeskrivelse() != null ? utlevering.getUnntakTaushetspliktBeskrivelse() : "Ikke angitt");
+                row.createCell(12).setCellValue(utlevering.getNomAvdelingNavn() != null ? utlevering.getNomAvdelingNavn() : "");
+                row.createCell(13).setCellValue(utlevering.getTeam() != null ? String.join(", ", utlevering.getTeam()) : "");
             }
 
             for (int i = 0; i < headers.length; i++) {

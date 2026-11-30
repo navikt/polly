@@ -23,7 +23,7 @@ public class CodeUsageResponse {
     private List<UsedInInstancePurpose> policies = new ArrayList<>();
     private List<ProcessShortResponse> processes = new ArrayList<>();
     private List<DpProcessShortResponse> dpProcesses = new ArrayList<>();
-    private List<UsedInInstance> disclosures = new ArrayList<>();
+    private List<UsedInInstance> disclosures = new ArrayList<>(); // TODO: utleveringer
     private List<UsedInInstance> documents = new ArrayList<>();
     private List<UsedInInstance> processors = new ArrayList<>(); // TODO: processors → databehandlere
 
@@ -33,7 +33,7 @@ public class CodeUsageResponse {
     }
 
     public boolean isInUse() {
-        return !informationTypes.isEmpty() || !policies.isEmpty() || !processes.isEmpty() || !dpProcesses.isEmpty() || !disclosures.isEmpty() || !documents.isEmpty() || !processors
+        return !informationTypes.isEmpty() || !policies.isEmpty() || !processes.isEmpty() || !dpProcesses.isEmpty() || !disclosures.isEmpty() || !documents.isEmpty() || !processors // TODO: utleveringer
                 .isEmpty();
     }
 }

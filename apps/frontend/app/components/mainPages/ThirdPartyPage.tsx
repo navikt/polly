@@ -4,22 +4,22 @@ import { PlusCircleIcon } from '@navikt/aksel-icons'
 import { Accordion, BodyLong, Button, Heading, Loader } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
-import {
-  createDisclosure,
-  deleteDisclosure,
-  getDisclosure,
-  getDisclosuresByRecipient,
-  updateDisclosure,
-} from '@/api/DisclosureApi'
 import { getAllDpProcesses } from '@/api/DpProcessApi'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
-import { IDisclosure, IDisclosureFormValues, IDpProcess, IInformationType } from '@/constants'
+import {
+  createUtlevering,
+  deleteUtlevering,
+  getUtlevering,
+  getUtleveringerByMottaker,
+  updateUtlevering,
+} from '@/api/UtleveringApi'
+import { IDpProcess, IInformationType, IUtlevering, IUtleveringFormValues } from '@/constants'
 import { EListName } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { getConflictAwareErrorMessage, isConflictError } from '@/util/optimisticLocking'
 import ProcessList from '../Process/ProcessList'
-import AccordionDisclosure from '../ThirdParty/AccordionDisclosure'
+import AccordionUtlevering from '../ThirdParty/AccordionUtlevering'
 import ModalThirdParty from '../ThirdParty/ModalThirdPartyForm'
 import ThirdPartiesDpProcessTable from '../common/ThirdPartiesDpProcessTable'
 import ThirdPartiesTable from '../common/ThirdPartiesTable'
@@ -27,7 +27,7 @@ import { ESection } from './ProcessPage'
 
 type TPathParams = {
   thirdPartyCode: string
-  section: 'disclosure' | 'dpprocess' | 'informationtype' | 'process' | undefined
+  section: 'utlevering' | 'dpprocess' | 'informationtype' | 'process' | undefined
   id?: string
 }
 
@@ -37,7 +37,7 @@ const ThirdPartyPage = () => {
   const params = useParams<TPathParams>()
 
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [disclosureList, setDisclosureList] = useState<IDisclosure[]>([])
+  const [utleveringList, setUtleveringList] = useState<IUtlevering[]>([])
   const [informationTypeList, setInformationTypeList] = useState<IInformationType[]>()
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [createModalKey, setCreateModalKey] = useState(0)
@@ -57,13 +57,13 @@ const ThirdPartyPage = () => {
     })()
   }, [])
 
-  const handleCreateDisclosure = async (disclosure: IDisclosureFormValues) => {
+  const handleCreateUtlevering = async (utlevering: IUtleveringFormValues) => {
     try {
-      const createdDisclosure = await createDisclosure(disclosure)
+      const createdUtlevering = await createUtlevering(utlevering)
 
-      if (!disclosureList || disclosureList.length < 1) setDisclosureList([createdDisclosure])
-      else if (disclosureList && createdDisclosure)
-        setDisclosureList([...disclosureList, createdDisclosure])
+      if (!utleveringList || utleveringList.length < 1) setUtleveringList([createdUtlevering])
+      else if (utleveringList && createdUtlevering)
+        setUtleveringList([...utleveringList, createdUtlevering])
 
       setShowCreateModal(false)
     } catch (error: any) {
@@ -72,23 +72,23 @@ const ThirdPartyPage = () => {
     }
   }
 
-  const handleEditDisclosure = async (disclosure: IDisclosureFormValues) => {
+  const handleEditUtlevering = async (utlevering: IUtleveringFormValues) => {
     try {
-      const updatedDisclosure = await updateDisclosure(disclosure)
-      setDisclosureList([
-        ...disclosureList.filter(
-          (disclosureItem: IDisclosure) => disclosureItem.id !== updatedDisclosure.id
+      const updatedUtlevering = await updateUtlevering(utlevering)
+      setUtleveringList([
+        ...utleveringList.filter(
+          (utleveringItem: IUtlevering) => utleveringItem.id !== updatedUtlevering.id
         ),
-        updatedDisclosure,
+        updatedUtlevering,
       ])
       return true
     } catch (error: any) {
-      if (isConflictError(error) && disclosure.id) {
+      if (isConflictError(error) && utlevering.id) {
         // Optimistisk låsing: utleveringen er endret av en annen bruker.
         // Hent inn gjeldende data på nytt i stedet for å overskrive i stillhet.
-        const fresh: IDisclosure = await getDisclosure(disclosure.id)
-        setDisclosureList([
-          ...disclosureList.filter((item: IDisclosure) => item.id !== fresh.id),
+        const fresh: IUtlevering = await getUtlevering(utlevering.id)
+        setUtleveringList([
+          ...utleveringList.filter((item: IUtlevering) => item.id !== fresh.id),
           fresh,
         ])
       }
@@ -97,13 +97,13 @@ const ThirdPartyPage = () => {
     }
   }
 
-  const handleDeleteDisclosure = async (disclosure: IDisclosure) => {
-    if (!disclosure) return false
+  const handleDeleteUtlevering = async (utlevering: IUtlevering) => {
+    if (!utlevering) return false
     try {
-      await deleteDisclosure(disclosure.id)
-      setDisclosureList([
-        ...disclosureList.filter(
-          (disclosureItem: IDisclosure) => disclosureItem.id !== disclosure.id
+      await deleteUtlevering(utlevering.id)
+      setUtleveringList([
+        ...utleveringList.filter(
+          (utleveringItem: IUtlevering) => utleveringItem.id !== utlevering.id
         ),
       ])
       setError(undefined)
@@ -114,29 +114,34 @@ const ThirdPartyPage = () => {
     }
   }
 
-  const initialFormValues: IDisclosureFormValues = {
-    name: '',
-    recipient: params.thirdPartyCode,
-    recipientPurpose: '',
-    description: '',
+  const initialFormValues: IUtleveringFormValues = {
+    navn: '',
+    mottaker: params.thirdPartyCode,
+    formal: '',
+    ytterligereBeskrivelse: '',
     document: undefined,
     legalBases: [],
     legalBasesOpen: false,
-    start: undefined,
-    end: undefined,
+    gyldigFra: undefined,
+    gyldigTil: undefined,
     processes: [],
-    abroad: { abroad: false, countries: [], refToAgreement: '', businessArea: '' },
-    processIds: [],
-    administrationArchiveCaseNumber: '',
-    assessedConfidentiality: undefined,
-    confidentialityDescription: '',
+    utenforEuEos: {
+      utleveresPersonopplysningerUtenforEuEos: false,
+      land: [],
+      trygdeavtalereferanse: '',
+      trygdeomrade: '',
+    },
+    behandlingIder: [],
+    p360Saksnummer: '',
+    unntakTaushetspliktVurdert: undefined,
+    unntakTaushetspliktBeskrivelse: '',
   }
 
   useEffect(() => {
     ;(async () => {
       setIsLoading(true)
       if (params.thirdPartyCode) {
-        setDisclosureList(await getDisclosuresByRecipient(params.thirdPartyCode))
+        setUtleveringList(await getUtleveringerByMottaker(params.thirdPartyCode))
         setInformationTypeList(
           (await getInformationTypesBy({ source: params.thirdPartyCode })).content
         )
@@ -177,10 +182,10 @@ const ThirdPartyPage = () => {
           <Accordion>
             <Accordion.Item
               className='bg-white'
-              open={expandedAccordion === 'disclosure'}
-              onOpenChange={(open: boolean) => handleOnOpenChange(open, 'disclosure')}
+              open={expandedAccordion === 'utlevering'}
+              onOpenChange={(open: boolean) => handleOnOpenChange(open, 'utlevering')}
             >
-              <Accordion.Header>{`Utleveringer til ekstern part (${disclosureList?.length || 0})`}</Accordion.Header>
+              <Accordion.Header>{`Utleveringer til ekstern part (${utleveringList?.length || 0})`}</Accordion.Header>
               <Accordion.Content>
                 <div className='flex justify-end'>
                   {user.canWrite() && (
@@ -198,13 +203,13 @@ const ThirdPartyPage = () => {
                     </Button>
                   )}
                 </div>
-                <AccordionDisclosure
-                  disclosureList={disclosureList}
-                  showRecipient={false}
+                <AccordionUtlevering
+                  utleveringList={utleveringList}
+                  showMottaker={false}
                   errorModal={error}
                   editable
-                  submitDeleteDisclosure={handleDeleteDisclosure}
-                  submitEditDisclosure={handleEditDisclosure}
+                  submitDeleteUtlevering={handleDeleteUtlevering}
+                  submitEditUtlevering={handleEditUtlevering}
                   onCloseModal={() => setError(undefined)}
                   expand={params.id}
                 />
@@ -260,13 +265,13 @@ const ThirdPartyPage = () => {
             title='Opprett utlevering til ekstern part'
             isOpen={showCreateModal}
             initialValues={initialFormValues}
-            submit={handleCreateDisclosure}
+            submit={handleCreateUtlevering}
             onClose={() => {
               setShowCreateModal(false)
               setError(undefined)
             }}
             errorOnCreate={error}
-            disableRecipientField={true}
+            disableMottakerField={true}
           />
         </>
       )}

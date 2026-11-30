@@ -5,7 +5,6 @@ import no.nav.data.common.exceptions.NotFoundException;
 import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.common.utils.HibernateUtils;
 import no.nav.data.common.utils.OptimisticLockingUtil;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.document.domain.DocumentData.InformationTypeUse;
 import no.nav.data.polly.document.domain.DocumentRepository;
@@ -15,6 +14,7 @@ import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.policy.domain.PolicyRepository;
 import no.nav.data.polly.settings.SettingsService;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +32,7 @@ public class DocumentService {
     private final DocumentRepository repository;
     private final InformationTypeRepository informationTypeRepository;
     private final PolicyRepository policyRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final SettingsService settingsService;
 
     // TODO: Snu avhengigheten innover
@@ -86,9 +86,9 @@ public class DocumentService {
     @Transactional
     public Document delete(UUID uuid, Integer expectedVersion) {
         var doc = repository.findById(uuid).orElseThrow(() -> new NotFoundException("Couldn't find document " + uuid));
-        var disclosures = disclosureRepository.findByDocumentId(uuid.toString());
-        if (!disclosures.isEmpty()) {
-            throw new ValidationException(String.format("Document %s is used by %d disclosure(s)", uuid, disclosures.size()));
+        var utleveringer = utleveringRepository.findByDokumentId(uuid.toString());
+        if (!utleveringer.isEmpty()) {
+            throw new ValidationException(String.format("Document %s is used by %d utlevering(er)", uuid, utleveringer.size()));
         }
         var policies = policyRepository.findByDocumentId(uuid);
         if (!policies.isEmpty()) {

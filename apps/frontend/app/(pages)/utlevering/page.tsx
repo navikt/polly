@@ -1,5 +1,5 @@
-import { DisclosureListPage } from '@/components/mainPages/disclosureListPage'
+import { UtleveringListPage } from '@/components/mainPages/utleveringListPage'
 
-const Page = () => <DisclosureListPage />
+const Page = () => <UtleveringListPage />
 
 export default Page

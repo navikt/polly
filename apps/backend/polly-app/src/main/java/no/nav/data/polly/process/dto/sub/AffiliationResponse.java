@@ -35,7 +35,7 @@ public class AffiliationResponse {
     @Singular
     private List<CodelistResponse> products;
     @Singular
-    private List<CodelistResponse> disclosureDispatchers;
+    private List<CodelistResponse> disclosureDispatchers; // TODO: avsendere
 
     public static AffiliationResponse buildFrom(Affiliation aff) {
         return AffiliationResponse.builder()

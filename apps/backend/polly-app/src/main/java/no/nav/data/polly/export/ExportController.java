@@ -52,7 +52,7 @@ public class ExportController {
     private final ProcessRepository processRepository;
     private final CodelistRequestValidator codelistRequestValidator;
     private final ProcessToDocx processToDocx;
-    private final DisclosureToExcel disclosureToExcel;
+    private final UtleveringToExcel utleveringToExcel;
     private final TeamService teamService;
     private final NomGraphClient nomGraphClient;
 
@@ -162,14 +162,14 @@ public class ExportController {
         response.flushBuffer();
     }
 
-    @Operation(summary = "Get export for all disclosure")
+    @Operation(summary = "Get export for all utleveringer")
     @ApiResponse(description = "Doc fetched")
-    @GetMapping(value = "/disclosure/alldisclosure")
-    public ResponseEntity<byte[]> getExportForAllDisclosure() {
-        log.info("Exporting all disclosure in excel format");
-        ByteArrayOutputStream excelFile = disclosureToExcel.generateExcelForAllDisclosure();
+    @GetMapping(value = "/utlevering/allutlevering")
+    public ResponseEntity<byte[]> getExportForAllUtleveringer() {
+        log.info("Exporting all utleveringer in excel format");
+        ByteArrayOutputStream excelFile = utleveringToExcel.generateExcelForAllUtleveringer();
 
-        String filename = "disclosureExport.xlsx";
+        String filename = "utleveringExport.xlsx";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentDispositionFormData("attachment", filename);
         headers.setContentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));

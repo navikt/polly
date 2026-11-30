@@ -29,19 +29,19 @@ import { checkForAvvikKeys, getMissingPolicies, getPolicyAvvik } from '@/util/pr
 import { TNavigateFunction, useNavigate } from '@/util/router'
 import {
   convertProcessToFormValues,
-  getDisclosuresByProcessId,
   getResourceById,
+  getUtleveringerByBehandlingId,
 } from '../../../api/GetAllApi'
 import {
   EBehandlingsNivaa,
   ELegalBasesUse,
   IAddDocumentToProcessFormValues,
-  IDisclosure,
   IPolicy,
   IPolicyFormValues,
   IProcess,
   IProcessFormValues,
   IProcessShort,
+  IUtlevering,
 } from '../../../constants'
 import { lastModifiedDate } from '../../../util/date-formatter'
 import { RequestRevisionForm } from '../../admin/revision/RequestRevisionForm'
@@ -79,7 +79,7 @@ type TAccordionProcessProps = {
   submitAddDocument: (document: IAddDocumentToProcessFormValues) => Promise<boolean>
   forUnderordnetBehandlinger: boolean
   overordnetBehandling?: IProcess
-  overordnetBehandlingUtleveringer?: IDisclosure[]
+  overordnetBehandlingUtleveringer?: IUtlevering[]
   onUnderordnetBehandlingerChange?: (underordnetBehandlinger: IProcessShort[]) => void
 }
 
@@ -118,7 +118,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
   const [showRevisionModal, setShowRevisionModal] = useState(false)
   const [revisionModalKey, setRevisionModalKey] = useState(0)
   const [showDeleteAllPolicyModal, setShowDeleteAllPolicyModal] = useState(false)
-  const [disclosures, setDisclosures] = useState<IDisclosure[]>([])
+  const [disclosures, setDisclosures] = useState<IUtlevering[]>([]) // TODO: utleveringer
   const purposeRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLButtonElement>(null)
   const scrollToPolicyTable = useRef(false)
@@ -260,11 +260,11 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
           searchParams.get('underordnetBehandlingId') !== ''
         ) {
           const underordnetBehandlingId = searchParams.get('underordnetBehandlingId') || ''
-          setDisclosures(await getDisclosuresByProcessId(underordnetBehandlingId))
+          setDisclosures(await getUtleveringerByBehandlingId(underordnetBehandlingId))
         }
       } else {
         if (params.processId) {
-          setDisclosures(await getDisclosuresByProcessId(params.processId))
+          setDisclosures(await getUtleveringerByBehandlingId(params.processId))
         }
       }
     })()

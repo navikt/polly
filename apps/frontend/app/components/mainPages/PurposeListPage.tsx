@@ -3,8 +3,8 @@
 import { FileWordIcon, PlusCircleIcon } from '@navikt/aksel-icons'
 import { BodyShort, Button, Heading, LocalAlert, Modal } from '@navikt/ds-react'
 import { useContext, useState } from 'react'
-import { convertDisclosureToFormValues, updateDisclosure } from '@/api/DisclosureApi'
 import { convertProcessToFormValues, createProcess } from '@/api/ProcessApi'
+import { convertUtleveringToFormValues, updateUtlevering } from '@/api/UtleveringApi'
 import { IProcessFormValues } from '@/constants'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
@@ -93,11 +93,11 @@ export const PurposeListPage = () => {
       navigate(
         genProcessPath(ESection.purpose, newProcess.purposes[0].code, newProcess, undefined, true)
       )
-      process.disclosures.forEach((disclosureItem) => {
-        updateDisclosure(
-          convertDisclosureToFormValues({
-            ...disclosureItem,
-            processIds: [...disclosureItem.processIds, newProcess.id],
+      process.disclosures.forEach((utlevering) => {
+        updateUtlevering(
+          convertUtleveringToFormValues({
+            ...utlevering,
+            behandlingIder: [...utlevering.behandlingIder, newProcess.id],
           })
         )
       })

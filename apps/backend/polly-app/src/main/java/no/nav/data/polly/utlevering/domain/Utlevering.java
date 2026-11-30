@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.domain;
+package no.nav.data.polly.utlevering.domain;
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
@@ -17,13 +17,13 @@ import no.nav.data.common.utils.DateUtil;
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.UsedInInstance;
-import no.nav.data.polly.disclosure.dto.DisclosureAbroadResponse;
-import no.nav.data.polly.disclosure.dto.DisclosureRequest;
-import no.nav.data.polly.disclosure.dto.DisclosureResponse;
-import no.nav.data.polly.disclosure.dto.DisclosureSummaryResponse;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.process.domain.repo.ProcessVeryShort;
+import no.nav.data.polly.utlevering.dto.UtleveringRequest;
+import no.nav.data.polly.utlevering.dto.UtleveringResponse;
+import no.nav.data.polly.utlevering.dto.UtleveringSummaryResponse;
+import no.nav.data.polly.utlevering.dto.UtleveringUtenforEuEosResponse;
 import org.hibernate.annotations.Type;
 
 import java.util.List;
@@ -38,11 +38,11 @@ import static no.nav.data.common.utils.StreamUtils.copyOf;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "DISCLOSURE")
-public class Disclosure extends Auditable {
+@Table(name = "UTLEVERING")
+public class Utlevering extends Auditable {
 
     @Id
-    @Column(name = "DISCLOSURE_ID")
+    @Column(name = "ID")
     @EqualsAndHashCode.Include
     @Builder.Default
     private UUID id = UUID.randomUUID();
@@ -52,72 +52,72 @@ public class Disclosure extends Auditable {
     @Builder.Default
     @Type(value = JsonBinaryType.class)
     @Column(name = "DATA", nullable = false)
-    private DisclosureData data = new DisclosureData();
+    private UtleveringData data = new UtleveringData();
 
     // TODO: Snu avhengigheten innover
-    public Disclosure convertFromRequest(DisclosureRequest request) {
-        data.setName(request.getName());
-        data.setDescription(request.getDescription());
-        data.setRecipient(request.getRecipient());
-        data.setRecipientPurpose(request.getRecipientPurpose());
-        data.setStart(DateUtil.parseStart(request.getStart()));
-        data.setEnd(DateUtil.parseEnd(request.getEnd()));
-        data.setLegalBases(convert(request.getLegalBases(), LegalBasisRequest::convertToDomain));
-        data.setDocumentId(request.getDocumentId() != null ? UUID.fromString(request.getDocumentId()) : null);
-        data.setInformationTypeIds(convert(request.getInformationTypeIds(), UUID::fromString));
-        data.setProcessIds(convert(request.getProcessIds(), UUID::fromString));
-        data.setAbroad(DisclosureAbroad.convertAbroad(request.getAbroad()));
-        data.setAdministrationArchiveCaseNumber(request.getAdministrationArchiveCaseNumber());
+    public Utlevering convertFromRequest(UtleveringRequest request) {
+        data.setNavn(request.getNavn());
+        data.setYtterligereBeskrivelse(request.getYtterligereBeskrivelse());
+        data.setMottaker(request.getMottaker());
+        data.setFormal(request.getFormal());
+        data.setGyldigFra(DateUtil.parseStart(request.getGyldigFra()));
+        data.setGyldigTil(DateUtil.parseEnd(request.getGyldigTil()));
+        data.setBehandlingsgrunnlag(convert(request.getBehandlingsgrunnlag(), LegalBasisRequest::convertToDomain));
+        data.setDokumentId(request.getDokumentId() != null ? UUID.fromString(request.getDokumentId()) : null);
+        data.setOpplysningstypIder(convert(request.getOpplysningstypIder(), UUID::fromString));
+        data.setBehandlingIder(convert(request.getBehandlingIder(), UUID::fromString));
+        data.setUtenforEuEos(UtleveringUtenforEuEos.convertUtenforEuEos(request.getUtenforEuEos()));
+        data.setP360Saksnummer(request.getP360Saksnummer());
         data.setThirdCountryReceiver(request.getThirdCountryReceiver());
-        data.setAssessedConfidentiality(request.getAssessedConfidentiality());
-        data.setConfidentialityDescription(request.getConfidentialityDescription());
-        data.setDepartment(request.getDepartment());
-        data.setNomDepartmentId(request.getNomDepartmentId());
-        data.setNomDepartmentName(request.getNomDepartmentName());
-        data.setProductTeams(copyOf(request.getProductTeams()));
+        data.setUnntakTaushetspliktVurdert(request.getUnntakTaushetspliktVurdert());
+        data.setUnntakTaushetspliktBeskrivelse(request.getUnntakTaushetspliktBeskrivelse());
+        data.setAvdeling(request.getAvdeling());
+        data.setNomAvdelingId(request.getNomAvdelingId());
+        data.setNomAvdelingNavn(request.getNomAvdelingNavn());
+        data.setTeam(copyOf(request.getTeam()));
         // Merk: version skal ALDRI kopieres fra requesten til entitet. 
         return this;
     }
 
     // TODO: Snu avhengigheten innover
-    public DisclosureResponse convertToResponse() {
-        return DisclosureResponse.builder()
+    public UtleveringResponse convertToResponse() {
+        return UtleveringResponse.builder()
                 .id(id)
-                .name(data.getName())
-                .description(data.getDescription())
-                .recipient(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getRecipient()))
-                .recipientPurpose(data.getRecipientPurpose())
-                .legalBases(convert(data.getLegalBases(), LegalBasis::convertToResponse))
-                .start(data.getStart())
-                .end(data.getEnd())
-                .documentId(data.getDocumentId())
-                .informationTypeIds(copyOf(data.getInformationTypeIds()))
-                .processIds(copyOf(data.getProcessIds()))
-                .abroad(DisclosureAbroadResponse.buildFrom(data.getAbroad() != null ? data.getAbroad() : new DisclosureAbroad()))
-                .administrationArchiveCaseNumber(data.getAdministrationArchiveCaseNumber())
+                .navn(data.getNavn())
+                .ytterligereBeskrivelse(data.getYtterligereBeskrivelse())
+                .mottaker(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getMottaker()))
+                .formal(data.getFormal())
+                .behandlingsgrunnlag(convert(data.getBehandlingsgrunnlag(), LegalBasis::convertToResponse))
+                .gyldigFra(data.getGyldigFra())
+                .gyldigTil(data.getGyldigTil())
+                .dokumentId(data.getDokumentId())
+                .opplysningstypIder(copyOf(data.getOpplysningstypIder()))
+                .behandlingIder(copyOf(data.getBehandlingIder()))
+                .utenforEuEos(UtleveringUtenforEuEosResponse.buildFrom(data.getUtenforEuEos() != null ? data.getUtenforEuEos() : new UtleveringUtenforEuEos()))
+                .p360Saksnummer(data.getP360Saksnummer())
                 .thirdCountryReceiver(data.getThirdCountryReceiver())
-                .assessedConfidentiality(data.getAssessedConfidentiality())
-                .confidentialityDescription(data.getConfidentialityDescription())
-                .department(CodelistStaticService.getCodelistResponse(ListName.DEPARTMENT, data.getDepartment()))
-                .nomDepartmentId(data.getNomDepartmentId())
-                .nomDepartmentName(data.getNomDepartmentName())
-                .productTeams(copyOf(data.getProductTeams()))
+                .unntakTaushetspliktVurdert(data.getUnntakTaushetspliktVurdert())
+                .unntakTaushetspliktBeskrivelse(data.getUnntakTaushetspliktBeskrivelse())
+                .avdeling(CodelistStaticService.getCodelistResponse(ListName.DEPARTMENT, data.getAvdeling()))
+                .nomAvdelingId(data.getNomAvdelingId())
+                .nomAvdelingNavn(data.getNomAvdelingNavn())
+                .team(copyOf(data.getTeam()))
                 .changeStamp(convertChangeStampResponse())
                 .version(getVersion())
                 .build();
     }
 
     public UsedInInstance getInstanceIdentification() {
-        return new UsedInInstance(id.toString(), data.getName());
+        return new UsedInInstance(id.toString(), data.getNavn());
     }
 
-    public DisclosureSummaryResponse convertToSummary(List<ProcessVeryShort> processes) {
-        return DisclosureSummaryResponse.builder()
+    public UtleveringSummaryResponse convertToSummary(List<ProcessVeryShort> processes) {
+        return UtleveringSummaryResponse.builder()
                 .id(id)
-                .name(data.getName())
-                .recipient(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getRecipient()))
-                .processes(convert(processes, ProcessVeryShort::toResponse))
-                .legalBases(data.getLegalBases().size())
+                .navn(data.getNavn())
+                .mottaker(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getMottaker()))
+                .behandlinger(convert(processes, ProcessVeryShort::toResponse))
+                .behandlingsgrunnlagAntall(data.getBehandlingsgrunnlag().size())
                 .build();
     }
 

@@ -219,21 +219,21 @@ const Charts = (props: TChartsProps) => {
             data={[
               {
                 label: 'Utfylt',
-                size: all.disclosures - all.disclosuresIncomplete,
+                size: all.disclosures - all.disclosuresIncomplete, // TODO: utleveringer, utleveringerIncomplete
                 color: chartColor.generalBlue,
-                onClick: () => navigate('/disclosure?filter=legalbases'),
+                onClick: () => navigate('/utlevering?filter=legalbases'), // TODO: behandlingsgrunnlag
               },
               {
                 label: 'Ufullstendig',
-                size: all.disclosuresIncomplete,
+                size: all.disclosuresIncomplete, // TODO: utleveringerIncomplete
                 color: chartColor.generalRed,
-                onClick: () => navigate('/disclosure?filter=emptylegalbases'),
+                onClick: () => navigate('/utlevering?filter=emptylegalbases'), // TODO: ingenBehandlingsgrunnlag
               },
             ]}
             size={chartSize}
           />
           <BodyLong size='small'>
-            Utleveringer: <RouteLink href={'/disclosure'}>{all.disclosures}</RouteLink>
+            Utleveringer: <RouteLink href={'/utlevering'}>{all.disclosures}</RouteLink>
           </BodyLong>
         </div>
       )}

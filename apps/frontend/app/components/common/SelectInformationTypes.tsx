@@ -1,11 +1,11 @@
 import { FieldArray, FieldArrayRenderProps, FormikProps } from 'formik'
 import { searchInformationType } from '../../api/GetAllApi'
-import { IDisclosureFormValues, IInformationTypeShort } from '../../constants'
+import { IInformationTypeShort, IUtleveringFormValues } from '../../constants'
 import CustomSearchSelect from './AsyncSelectComponents'
 import { renderTagList } from './TagList'
 
 type TSelectInformationTypesProps = {
-  formikBag: FormikProps<IDisclosureFormValues>
+  formikBag: FormikProps<IUtleveringFormValues>
 }
 
 const SelectInformationTypes = (props: TSelectInformationTypesProps) => {

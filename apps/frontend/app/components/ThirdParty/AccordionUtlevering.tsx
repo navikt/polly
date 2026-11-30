@@ -7,14 +7,14 @@ import { EListName } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { useNavigate } from '@/util/router'
-import { getAlertForDisclosure } from '../../api/AlertApi'
-import { convertDisclosureToFormValues, getDisclosure } from '../../api/GetAllApi'
+import { getAlertForUtlevering } from '../../api/AlertApi'
+import { convertUtleveringToFormValues, getUtlevering } from '../../api/GetAllApi'
 import {
-  IDisclosure,
-  IDisclosureAbroad,
-  IDisclosureFormValues,
   IInformationTypeShort,
   ILegalBasis,
+  IUtlevering,
+  IUtleveringFormValues,
+  IUtleveringUtenforEuEos,
 } from '../../constants'
 import { lastModifiedDate } from '../../util/date-formatter'
 import { shortenLinksInText } from '../../util/helper-functions'
@@ -27,74 +27,79 @@ import ModalThirdParty from './ModalThirdPartyForm'
 import LinkListInformationType from './components/LinkListInformationType'
 import LinkListProcess from './components/LinkListProcess'
 
-type TAccordionDisclosureProps = {
-  disclosureList: Array<IDisclosure>
-  showRecipient: boolean
+type TAccordionUtleveringProps = {
+  utleveringList: Array<IUtlevering>
+  showMottaker: boolean
   editable: boolean
-  submitDeleteDisclosure?: (disclosure: IDisclosure) => Promise<boolean>
-  submitEditDisclosure?: (disclosure: IDisclosureFormValues) => Promise<boolean>
+  submitDeleteUtlevering?: (utlevering: IUtlevering) => Promise<boolean>
+  submitEditUtlevering?: (utlevering: IUtleveringFormValues) => Promise<boolean>
   errorModal?: string
   onCloseModal?: () => void
   expand?: string
 }
 
-const showAbroad = (abroad: IDisclosureAbroad) => {
-  if (abroad.abroad === true) {
-    if (abroad.refToAgreement) {
+const showUtenforEuEos = (utenforEuEos: IUtleveringUtenforEuEos) => {
+  const label = 'Utleveres personopplysningene til land utenfor EU/EØS?'
+  if (utenforEuEos.utleveresPersonopplysningerUtenforEuEos === true) {
+    if (utenforEuEos.trygdeavtalereferanse) {
       return (
         <>
-          <DataText label='Utleveres personopplysningene til utlandet?'>
+          <DataText label={label}>
             <div>
               {'Ja. Referanse'}
-              {shortenLinksInText(abroad.refToAgreement)}
+              {shortenLinksInText(utenforEuEos.trygdeavtalereferanse)}
             </div>
           </DataText>
-          {abroad.businessArea && <DataText label='Trygdeområde' text={abroad.businessArea} />}
+          {utenforEuEos.trygdeomrade && (
+            <DataText label='Trygdeområde' text={utenforEuEos.trygdeomrade} />
+          )}
         </>
       )
     } else {
       return (
         <>
-          <DataText label='Utleveres personopplysningene til utlandet?'>Ja</DataText>
-          {abroad.businessArea && <DataText label='Trygdeområde' text={abroad.businessArea} />}
+          <DataText label={label}>Ja</DataText>
+          {utenforEuEos.trygdeomrade && (
+            <DataText label='Trygdeområde' text={utenforEuEos.trygdeomrade} />
+          )}
         </>
       )
     }
-  } else if (abroad.abroad === false) {
-    return <DataText label='Utleveres personopplysningene til utlandet?' text='Nei' />
+  } else if (utenforEuEos.utleveresPersonopplysningerUtenforEuEos === false) {
+    return <DataText label={label} text='Nei' />
   } else {
-    return <DataText label='Utleveres personopplysningene til utlandet?' text='Uavklart' />
+    return <DataText label={label} text='Uavklart' />
   }
 }
 
-const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
+const AccordionUtlevering = (props: TAccordionUtleveringProps) => {
   const { expand } = props
   const user: IUserContext = useContext(UserContext)
   const { utils: codelistUtils } = useContext(CodelistContext)
 
   const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false)
   const [showEditModal, setShowEditModal] = useState<boolean>(false)
-  const [selectedDisclosure, setSelectedDisclosure] = useState<IDisclosure>()
+  const [selectedUtlevering, setSelectedUtlevering] = useState<IUtlevering>()
   const [isLoading, setLoading] = useState<boolean>(false)
   const navigate = useNavigate()
   const [hasAlert, setHasAlert] = useState<boolean>(false)
   const [expanded, setExpanded] = useState<Key[]>(expand ? [expand] : [])
 
   const {
-    disclosureList,
-    showRecipient,
-    submitDeleteDisclosure,
-    submitEditDisclosure,
+    utleveringList,
+    showMottaker,
+    submitDeleteUtlevering,
+    submitEditUtlevering,
     errorModal,
     editable,
     onCloseModal,
   } = props
 
-  const renewDisclosureDetails = async (disclosureId: string) => {
+  const renewUtleveringDetails = async (utleveringId: string) => {
     setLoading(true)
-    const disc = await getDisclosure(disclosureId)
-    setSelectedDisclosure(disc)
-    const alert = await getAlertForDisclosure(disclosureId)
+    const utlevering = await getUtlevering(utleveringId)
+    setSelectedUtlevering(utlevering)
+    const alert = await getAlertForUtlevering(utleveringId)
     setHasAlert(alert.missingArt6)
     setLoading(false)
   }
@@ -102,7 +107,7 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
   useEffect(() => {
     ;(async () => {
       if (expand) {
-        renewDisclosureDetails(expand)
+        renewUtleveringDetails(expand)
       }
     })()
   }, [expand])
@@ -110,28 +115,28 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
   return (
     <Fragment>
       <Accordion>
-        {disclosureList &&
-          disclosureList
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((disclosure: IDisclosure) => {
+        {utleveringList &&
+          utleveringList
+            .sort((a, b) => a.navn.localeCompare(b.navn))
+            .map((utlevering: IUtlevering) => {
               return (
                 <Accordion.Item
-                  key={disclosure.id}
-                  open={disclosure.id === expanded[0]}
+                  key={utlevering.id}
+                  open={utlevering.id === expanded[0]}
                   onOpenChange={(expanded) => {
                     if (expanded) {
-                      renewDisclosureDetails(disclosure.id)
-                      setExpanded([disclosure.id])
+                      renewUtleveringDetails(utlevering.id)
+                      setExpanded([utlevering.id])
                     } else {
                       setExpanded([])
                     }
                   }}
                 >
-                  <Accordion.Header>{disclosure.name}</Accordion.Header>
+                  <Accordion.Header>{utlevering.navn}</Accordion.Header>
                   <Accordion.Content>
                     {editable && (
                       <div className=' w-full flex justify-end mb-5'>
-                        {selectedDisclosure &&
+                        {selectedUtlevering &&
                           hasAlert &&
                           (user.isSuperUser() || user.isAdmin()) && (
                             <Button
@@ -149,7 +154,7 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                                   : 'Varsler: Nei'
                               }
                               onClick={() =>
-                                navigate(`/alert/events/disclosure/${selectedDisclosure.id}`)
+                                navigate(`/alert/events/utlevering/${selectedUtlevering.id}`)
                               }
                             >
                               Varsler
@@ -200,34 +205,31 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                       <div className='outline-solid outline-4 outline-[#E2E2E2]'>
                         <div className='p-6'>
                           <div className='w-full'>
-                            {showRecipient && (
+                            {showMottaker && (
                               <DataText
                                 label='Mottaker'
-                                text={selectedDisclosure?.recipient.shortName}
+                                text={selectedUtlevering?.mottaker.shortName}
                               />
                             )}
-                            <DataText label='Navn på utlevering' text={selectedDisclosure?.name} />
-                            <DataText
-                              label='Formål med utlevering'
-                              text={selectedDisclosure?.recipientPurpose}
-                            />
+                            <DataText label='Navn på utlevering' text={selectedUtlevering?.navn} />
+                            <DataText label='Formål' text={selectedUtlevering?.formal} />
                             <DataText
                               label='Ytterligere beskrivelse'
-                              text={selectedDisclosure?.description}
+                              text={selectedUtlevering?.ytterligereBeskrivelse}
                             />
 
                             <DataText label='Relaterte behandlinger'>
                               <div className='mt-2'>
                                 {LinkListProcess(
-                                  selectedDisclosure?.processes ? selectedDisclosure?.processes : []
+                                  selectedUtlevering?.behandlinger ? selectedUtlevering?.behandlinger : []
                                 )}
                               </div>
                             </DataText>
 
                             <DataText label='Opplysningstyper'>
                               {LinkListInformationType(
-                                selectedDisclosure?.informationTypes
-                                  ? selectedDisclosure?.informationTypes.map(
+                                selectedUtlevering?.opplysningstyper
+                                  ? selectedUtlevering?.opplysningstyper.map(
                                       (informationType: IInformationTypeShort) => informationType
                                     )
                                   : []
@@ -235,21 +237,21 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                             </DataText>
 
                             <DataText label='Dokument'>
-                              {selectedDisclosure?.documentId && (
+                              {selectedUtlevering?.dokumentId && (
                                 <Link
-                                  href={`/document/${selectedDisclosure?.documentId}`}
+                                  href={`/document/${selectedUtlevering?.dokumentId}`}
                                   target='_blank'
                                   rel='noopener noreferrer'
                                 >
-                                  {selectedDisclosure?.document?.name}
+                                  {selectedUtlevering?.dokument?.name}
                                 </Link>
                               )}
-                              {!selectedDisclosure?.documentId && 'Ikke angitt'}
+                              {!selectedUtlevering?.dokumentId && 'Ikke angitt'}
                             </DataText>
 
-                            {selectedDisclosure?.legalBases.length ? (
+                            {selectedUtlevering?.behandlingsgrunnlag.length ? (
                               <DataText label='Behandlingsgrunnlag for hele behandlingen' text={''}>
-                                {selectedDisclosure.legalBases
+                                {selectedUtlevering.behandlingsgrunnlag
                                   .sort((a: ILegalBasis, b: ILegalBasis) =>
                                     codelistUtils
                                       .getShortname(EListName.GDPR_ARTICLE, a.gdpr.code)
@@ -278,32 +280,32 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                               </>
                             )}
                           </div>
-                          {selectedDisclosure && showAbroad(selectedDisclosure?.abroad)}
+                          {selectedUtlevering && showUtenforEuEos(selectedUtlevering?.utenforEuEos)}
 
                           <div>
                             <DataText
                               label='Hjemmel for unntak fra taushetsplikt er vurdert'
                               text={
-                                disclosure.assessedConfidentiality !== null
-                                  ? disclosure.assessedConfidentiality
+                                utlevering.unntakTaushetspliktVurdert !== null
+                                  ? utlevering.unntakTaushetspliktVurdert
                                     ? 'Ja'
                                     : 'Nei'
                                   : 'Ikke angitt'
                               }
                             />
 
-                            {disclosure.assessedConfidentiality !== null && (
+                            {utlevering.unntakTaushetspliktVurdert !== null && (
                               <DataText
                                 label={
-                                  disclosure.assessedConfidentiality
+                                  utlevering.unntakTaushetspliktVurdert
                                     ? 'Hjemmel for unntak fra taushetsplikt, og ev. referanse til vurderingen'
                                     : 'Begrunnelse for at hjemmel for unntak for taushetsplikt ikke er vurdert'
                                 }
                                 text=''
                               >
                                 {shortenLinksInText(
-                                  disclosure.confidentialityDescription
-                                    ? disclosure.confidentialityDescription
+                                  utlevering.unntakTaushetspliktBeskrivelse
+                                    ? utlevering.unntakTaushetspliktBeskrivelse
                                     : 'Ikke angitt'
                                 )}
                               </DataText>
@@ -312,22 +314,22 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
 
                           <div>
                             <DataText label='Avdeling'>
-                              {disclosure.nomDepartmentName && (
+                              {utlevering.nomAvdelingNavn && (
                                 <DotTags
-                                  items={[disclosure.nomDepartmentName]}
+                                  items={[utlevering.nomAvdelingNavn]}
                                   commaSeparator
                                   codelistUtils={codelistUtils}
                                   linkCodelist
                                   list={EListName.DEPARTMENT}
-                                  customId={disclosure.nomDepartmentId}
+                                  customId={utlevering.nomAvdelingId}
                                 />
                               )}
-                              {!disclosure.nomDepartmentName && 'Ikke angitt'}
+                              {!utlevering.nomAvdelingNavn && 'Ikke angitt'}
                             </DataText>
 
                             <DataText label='Team'>
-                              {disclosure.productTeams?.length ? (
-                                <TeamList teamIds={disclosure.productTeams} variant='list' />
+                              {utlevering.team?.length ? (
+                                <TeamList teamIds={utlevering.team} variant='list' />
                               ) : (
                                 'Ikke angitt'
                               )}
@@ -336,10 +338,10 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
                         </div>
                         <div className='flex justify-end mb-4 mr-4'>
                           <BodyShort size='small'>
-                            {selectedDisclosure && (
+                            {selectedUtlevering && (
                               <i>
-                                {`Sist endret av ${selectedDisclosure?.changeStamp?.lastModifiedBy} ,
-                              ${lastModifiedDate(selectedDisclosure?.changeStamp?.lastModifiedDate)}`}
+                                {`Sist endret av ${selectedUtlevering?.changeStamp?.lastModifiedBy} ,
+                              ${lastModifiedDate(selectedUtlevering?.changeStamp?.lastModifiedDate)}`}
                               </i>
                             )}
                           </BodyShort>
@@ -351,14 +353,14 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
               )
             })}
       </Accordion>
-      {editable && showEditModal && selectedDisclosure && (
+      {editable && showEditModal && selectedUtlevering && (
         <ModalThirdParty
           title='Rediger utlevering'
           isOpen={showEditModal}
-          initialValues={convertDisclosureToFormValues(selectedDisclosure)}
+          initialValues={convertUtleveringToFormValues(selectedUtlevering)}
           submit={async (values) => {
-            if (submitEditDisclosure && (await submitEditDisclosure(values))) {
-              renewDisclosureDetails(selectedDisclosure?.id)
+            if (submitEditUtlevering && (await submitEditUtlevering(values))) {
+              renewUtleveringDetails(selectedUtlevering?.id)
               setShowEditModal(false)
             } else {
               setShowEditModal(true)
@@ -371,7 +373,7 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
             setShowEditModal(false)
           }}
           errorOnCreate={errorModal}
-          disableRecipientField={true}
+          disableMottakerField={true}
         />
       )}
       {showDeleteModal && (
@@ -382,7 +384,7 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
         >
           <Modal.Body>
             <BodyLong size='small'>
-              Bekreft sletting av utlevering {selectedDisclosure?.name}
+              Bekreft sletting av utlevering {selectedUtlevering?.navn}
             </BodyLong>
           </Modal.Body>
 
@@ -401,8 +403,8 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
               </Button>
               <Button
                 onClick={() => {
-                  if (selectedDisclosure && submitDeleteDisclosure) {
-                    submitDeleteDisclosure(selectedDisclosure).then((response: boolean) => {
+                  if (selectedUtlevering && submitDeleteUtlevering) {
+                    submitDeleteUtlevering(selectedUtlevering).then((response: boolean) => {
                       if (response) {
                         setShowDeleteModal(false)
                       } else {
@@ -422,4 +424,4 @@ const AccordionDisclosure = (props: TAccordionDisclosureProps) => {
   )
 }
 
-export default AccordionDisclosure
+export default AccordionUtlevering

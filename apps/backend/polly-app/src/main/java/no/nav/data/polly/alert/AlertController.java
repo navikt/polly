@@ -58,11 +58,11 @@ public class AlertController {
         return ResponseEntity.ok(alerts);
     }
 
-    @Operation(summary = "Get Alerts for disclosure")
+    @Operation(summary = "Get Alerts for disclosure") // TODO: utlevering
     @ApiResponse(description = "Alerts fetched")
-    @GetMapping("/disclosure/{disclosureId}")
-    public ResponseEntity<DisclosureAlert> alertsForDisclosure(@PathVariable UUID disclosureId) {
-        var alerts = alertService.checkAlertsForDisclosure(disclosureId);
+    @GetMapping("/disclosure/{disclosureId}") // TODO: /utlevering/{utleveringId}
+    public ResponseEntity<DisclosureAlert> alertsForDisclosure(@PathVariable UUID disclosureId) { // TODO: UtleveringAlert, alertsForUtlevering, utleveringId
+        var alerts = alertService.checkAlertsForDisclosure(disclosureId); // TODO: checkAlertsForUtlevering, utleveringId
         return ResponseEntity.ok(alerts);
     }
 
@@ -72,14 +72,14 @@ public class AlertController {
     public ResponseEntity<RestResponsePage<AlertEventResponse>> alertsEvents(PageParameters parameters,
             @RequestParam(value = "processId", required = false) UUID processId,
             @RequestParam(value = "informationTypeId", required = false) UUID informationTypeId,
-            @RequestParam(value = "disclosureId", required = false) UUID disclosureId,
+            @RequestParam(value = "disclosureId", required = false) UUID disclosureId, // TODO: utleveringId
             @RequestParam(value = "type", required = false) AlertEventType type,
             @RequestParam(value = "level", required = false) AlertEventLevel level,
             @RequestParam(value = "sort", required = false) AlertSort sort,
             @RequestParam(value = "dir", required = false) SortDir dir
     ) {
         parameters.validate();
-        var request = new AlertEventRequest(processId, informationTypeId, disclosureId, type, level, parameters.getPageNumber(), parameters.getPageSize(), sort, dir);
+        var request = new AlertEventRequest(processId, informationTypeId, disclosureId, type, level, parameters.getPageNumber(), parameters.getPageSize(), sort, dir); // TODO: utleveringId
         var events = alertService.getEvents(request).map(this::convertEventResponse);
         return ResponseEntity.ok(new RestResponsePage<>(events));
     }
@@ -108,9 +108,9 @@ public class AlertController {
                 .flatMap(domainCache::getInfoType)
                 .ifPresent(it -> builder.informationType(it.convertToShortResponse()));
 
-        Optional.ofNullable(event.getDisclosureId())
-                .flatMap(domainCache::getDisclosure)
-                .ifPresent(it -> builder.disclosure(it.convertToResponse()));
+        Optional.ofNullable(event.getDisclosureId()) // TODO: getUtleveringId
+                .flatMap(domainCache::getUtlevering)
+                .ifPresent(it -> builder.disclosure(it.convertToResponse())); // TODO: utlevering
 
         return builder.build();
     }
@@ -118,7 +118,7 @@ public class AlertController {
     public static class EventPage extends RestResponsePage<AlertEventResponse> {
 
         public enum AlertSort {
-            PROCESS, INFORMATION_TYPE, DISCLOSURE, TYPE, LEVEL, TIME, USER
+            PROCESS, INFORMATION_TYPE, DISCLOSURE, TYPE, LEVEL, TIME, USER // TODO: UTLEVERING
         }
 
         public enum SortDir {

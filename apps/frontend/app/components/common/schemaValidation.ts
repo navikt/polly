@@ -18,9 +18,6 @@ import {
   ICustomizedProcess,
   IDataProcessingFormValues,
   IDatabehandlerFormValues,
-  IDisclosure,
-  IDisclosureAbroad,
-  IDisclosureFormValues,
   IDocumentInfoTypeUse,
   IDpProcessFormValues,
   IInformationTypeShort,
@@ -31,6 +28,9 @@ import {
   IPolicyFormValues,
   IProcessFormValues,
   IProcessShort,
+  IUtlevering,
+  IUtleveringFormValues,
+  IUtleveringUtenforEuEos,
   TRANSFER_GROUNDS_OUTSIDE_EU_OTHER,
 } from '../../constants'
 import { subjectCategoryExistsGen } from './schema'
@@ -238,7 +238,7 @@ const affiliationSchema: () => yup.ObjectSchema<IAffiliationFormValues> = () =>
     subDepartments: yup.array().of(yup.string().required()).required(),
     productTeams: yup.array().of(yup.string().required()).required(),
     products: yup.array().of(yup.string().required()).required(),
-    disclosureDispatchers: yup.array().of(yup.string().required()).required(),
+    disclosureDispatchers: yup.array().of(yup.string().required()).required(), // TODO: avsendere
   })
 
 export const dpProcessSchema: () => yup.ObjectSchema<IDpProcessFormValues> = () =>
@@ -313,43 +313,43 @@ export const codeListSchema: () => yup.ObjectSchema<ICode> = () =>
     version: yup.number(),
   })
 
-const disclosureAbroadSchema: () => yup.ObjectSchema<IDisclosureAbroad> = () =>
+const utleveringUtenforEuEosSchema: () => yup.ObjectSchema<IUtleveringUtenforEuEos> = () =>
   yup.object({
-    abroad: yup.boolean(),
-    countries: yup.array().of(yup.string().required()).required(),
-    refToAgreement: yup.string(),
-    businessArea: yup.string(),
+    utleveresPersonopplysningerUtenforEuEos: yup.boolean(),
+    land: yup.array().of(yup.string().required()).required(),
+    trygdeavtalereferanse: yup.string(),
+    trygdeomrade: yup.string(),
   })
 
-export const disclosureSchema: () => yup.ObjectSchema<IDisclosureFormValues> = () =>
+export const utleveringSchema: () => yup.ObjectSchema<IUtleveringFormValues> = () =>
   yup.object({
     id: yup.string(),
-    recipient: yup.string(),
-    name: yup.string().required(requiredMessage),
-    recipientPurpose: yup.string().required(requiredMessage),
-    description: yup.string(),
-    documentId: yup.string(),
-    document: ignore().nullable(),
-    legalBases: yup.array().of(legalBasisSchema().required()).required(),
-    legalBasesOpen: yup.boolean().oneOf([false], legalBasesOpenMessage).required(),
-    start: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
-    end: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
-    processes: yup.array<any>().min(1, requiredMessage).required(requiredMessage),
-    abroad: disclosureAbroadSchema().required(),
-    processIds: yup.array().of(yup.string().required()).default([]).required(),
-    informationTypes: yup.array<IInformationTypeShort>(),
-    administrationArchiveCaseNumber: yup.string(),
+    mottaker: yup.string(),
+    navn: yup.string().required(requiredMessage),
+    formal: yup.string().required(requiredMessage),
+    ytterligereBeskrivelse: yup.string(),
+    dokumentId: yup.string(),
+    document: ignore().nullable(), // TODO: dokument
+    legalBases: yup.array().of(legalBasisSchema().required()).required(), // TODO: behandlingsgrunnlag
+    legalBasesOpen: yup.boolean().oneOf([false], legalBasesOpenMessage).required(), // TODO: behandlingsgrunnlagApen?
+    gyldigFra: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
+    gyldigTil: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
+    processes: yup.array<any>().min(1, requiredMessage).required(requiredMessage), // TODO: behandlinger
+    utenforEuEos: utleveringUtenforEuEosSchema().required(),
+    behandlingIder: yup.array().of(yup.string().required()).default([]).required(),
+    informationTypes: yup.array<IInformationTypeShort>(), // TODO: opplysningstyper
+    p360Saksnummer: yup.string(),
     thirdCountryReceiver: yup.boolean(),
-    assessedConfidentiality: yup.boolean().required(requiredMessage),
-    confidentialityDescription: yup.string().when('assessedConfidentiality', {
+    unntakTaushetspliktVurdert: yup.boolean().required(requiredMessage),
+    unntakTaushetspliktBeskrivelse: yup.string().when('unntakTaushetspliktVurdert', {
       is: (value: unknown) => value === true || value === false,
       then: () => yup.string().required(requiredMessage),
       otherwise: () => yup.string(),
     }),
-    department: yup.string(),
-    nomDepartmentId: yup.string(),
-    nomDepartmentName: yup.string(),
-    productTeams: yup.array<any>(),
+    avdeling: yup.string(),
+    nomAvdelingId: yup.string(),
+    nomAvdelingNavn: yup.string(),
+    team: yup.array<any>(),
     version: yup.number(),
   })
 
@@ -439,7 +439,7 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
       subDepartments: yup.array().of(yup.string().required()).required(),
       productTeams: yup.array().of(yup.string().required()).required(),
       products: yup.array().of(yup.string().required()).required(),
-      disclosureDispatchers: yup.array().of(yup.string().required()).required(),
+      disclosureDispatchers: yup.array().of(yup.string().required()).required(), // TODO: avsendere
     }),
     commonExternalProcessResponsible: yup.string(),
     legalBases: yup.array().of(legalBasisSchema().required()).required(),
@@ -512,7 +512,7 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
       riskOwnerFunction: yup.string(),
       noDpiaReasons: yup.array().of(yup.string().required()).required(),
     }),
-    disclosures: yup.array<IDisclosure>().required(),
+    disclosures: yup.array<IUtlevering>().required(), // TODO: utleveringer
   })
 
 export const policySchema: (subjectCategoryList: ICode[]) => yup.ObjectSchema<IPolicyFormValues> = (

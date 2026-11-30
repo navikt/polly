@@ -1,10 +1,10 @@
-package no.nav.data.polly.disclosure.domain;
+package no.nav.data.polly.utlevering.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import no.nav.data.polly.disclosure.dto.DisclosureAbroadRequest;
+import no.nav.data.polly.utlevering.dto.UtleveringUtenforEuEosRequest;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -16,26 +16,26 @@ import static no.nav.data.common.utils.StreamUtils.copyOf;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class DisclosureAbroad implements Serializable {
+public class UtleveringUtenforEuEos implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private Boolean abroad;
-    private List<String> countries;
-    private String refToAgreement;
-    private String businessArea;
+    private Boolean utleveresPersonopplysningerUtenforEuEos;
+    private List<String> land;
+    private String trygdeavtalereferanse;
+    private String trygdeomrade;
 
     // TODO: Snu avhengigheten innover
-    public static DisclosureAbroad convertAbroad(DisclosureAbroadRequest request) {
+    public static UtleveringUtenforEuEos convertUtenforEuEos(UtleveringUtenforEuEosRequest request) {
         if (request == null) {
-            return new DisclosureAbroad();
+            return new UtleveringUtenforEuEos();
         }
-        return DisclosureAbroad.builder()
-                .abroad(request.getAbroad())
-                .countries(copyOf(request.getCountries()))
-                .refToAgreement(request.getRefToAgreement())
-                .businessArea(request.getBusinessArea())
+        return UtleveringUtenforEuEos.builder()
+                .utleveresPersonopplysningerUtenforEuEos(request.getUtleveresPersonopplysningerUtenforEuEos())
+                .land(copyOf(request.getLand()))
+                .trygdeavtalereferanse(request.getTrygdeavtalereferanse())
+                .trygdeomrade(request.getTrygdeomrade())
                 .build();
     }
 }

@@ -85,7 +85,7 @@ export const LastEvents = () => {
               {[
                 EObjectType.PROCESS,
                 EObjectType.INFORMATION_TYPE,
-                EObjectType.DISCLOSURE,
+                EObjectType.UTLEVERING,
                 EObjectType.DOCUMENT,
               ].map((tableName) => (
                 <Tabs.Tab
@@ -100,7 +100,7 @@ export const LastEvents = () => {
           {[
             EObjectType.PROCESS,
             EObjectType.INFORMATION_TYPE,
-            EObjectType.DISCLOSURE,
+            EObjectType.UTLEVERING,
             EObjectType.DOCUMENT,
           ].map((tableName) => (
             <Tabs.Panel key={tableName} value={tableName}>

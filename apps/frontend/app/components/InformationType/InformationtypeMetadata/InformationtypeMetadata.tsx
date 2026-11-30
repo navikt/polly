@@ -5,10 +5,10 @@ import { useContext, useState } from 'react'
 import { CodelistContext, ICodelistProps } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { TNavigateFunction, useNavigate } from '@/util/router'
-import { IDisclosure, IDocument, IInformationType, IPolicy } from '../../../constants'
+import { IDocument, IInformationType, IPolicy, IUtlevering } from '../../../constants'
 import { lastModifiedDate } from '../../../util/date-formatter'
 import Button from '../../common/Button/CustomButton'
-import TableDisclosure from '../../common/TableDisclosure'
+import TableUtlevering from '../../common/TableUtlevering'
 import { InformationTypeBannerButtons } from '../InformationTypeBannerButtons'
 import AccordionInformationType from './AccordionInformationType'
 import { DocumentTable } from './DocumentTable'
@@ -18,7 +18,7 @@ import Metadata from './Metadata'
 interface IInformationtypeMetadataProps {
   informationtype: IInformationType
   policies?: IPolicy[]
-  disclosures?: IDisclosure[]
+  utleveringer?: IUtlevering[]
   documents?: IDocument[]
 }
 
@@ -53,7 +53,7 @@ const Purposes = (props: IPurposesProps) => {
 }
 
 export const InformationtypeMetadata = (props: IInformationtypeMetadataProps) => {
-  const { informationtype, policies, disclosures, documents } = props
+  const { informationtype, policies, utleveringer, documents } = props
   const user: IUserContext = useContext(UserContext)
 
   const navigate: TNavigateFunction = useNavigate()
@@ -110,12 +110,14 @@ export const InformationtypeMetadata = (props: IInformationtypeMetadataProps) =>
               {policies && <Purposes policies={policies} codelistUtils={codelistUtils} />}
             </Tabs.Panel>
             <Tabs.Panel value='disclose'>
-              {!disclosures && (
+              {!utleveringer && (
                 <div className='flex w-full justify-center'>
                   <Loader size='3xlarge' />
                 </div>
               )}
-              {disclosures && <TableDisclosure list={disclosures} codelistUtils={codelistUtils} />}
+              {utleveringer && (
+                <TableUtlevering list={utleveringer} codelistUtils={codelistUtils} />
+              )}
             </Tabs.Panel>
             <Tabs.Panel value='document'>
               {!documents && (

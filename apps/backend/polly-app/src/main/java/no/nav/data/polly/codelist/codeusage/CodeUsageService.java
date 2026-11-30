@@ -9,8 +9,6 @@ import no.nav.data.polly.codelist.dto.CodeUsageResponse;
 import no.nav.data.polly.codelist.dto.CodelistRequestValidator;
 import no.nav.data.polly.codelist.dto.UsedInInstance;
 import no.nav.data.polly.codelist.dto.UsedInInstancePurpose;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.document.domain.DocumentRepository;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
@@ -26,6 +24,8 @@ import no.nav.data.polly.process.dpprocess.dto.DpProcessShortResponse;
 import no.nav.data.polly.process.dto.ProcessShortResponse;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,20 +47,20 @@ public class CodeUsageService {
     private final DpProcessRepository dpProcessRepository;
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final DocumentRepository documentRepository;
     private final DatabehandlerRepository databehandlerRepository;
     private final Summary summary;
     private final CodelistRequestValidator requestValidator;
 
     public CodeUsageService(ProcessRepository processRepository, DpProcessRepository dpProcessRepository, PolicyRepository policyRepository,
-            InformationTypeRepository informationTypeRepository, DisclosureRepository disclosureRepository, DocumentRepository documentRepository,
+            InformationTypeRepository informationTypeRepository, UtleveringRepository utleveringRepository, DocumentRepository documentRepository,
             DatabehandlerRepository databehandlerRepository, CodelistRequestValidator requestValidator) {
         this.processRepository = processRepository;
         this.dpProcessRepository = dpProcessRepository;
         this.policyRepository = policyRepository;
         this.informationTypeRepository = informationTypeRepository;
-        this.disclosureRepository = disclosureRepository;
+        this.utleveringRepository = utleveringRepository;
         this.documentRepository = documentRepository;
         this.databehandlerRepository = databehandlerRepository;
         List<String[]> listnames = Stream.of(ListName.values()).map(e -> new String[]{e.name()}).collect(toList());
@@ -105,7 +105,7 @@ public class CodeUsageService {
             codeUsage.setDpProcesses(findDpProcesses(listName, code));
             codeUsage.setPolicies(findPolicies(listName, code));
             codeUsage.setInformationTypes(findInformationTypes(listName, code));
-            codeUsage.setDisclosures(findDisclosures(listName, code));
+            codeUsage.setDisclosures(findUtleveringer(listName, code)); // TODO: setUtleveringer
             codeUsage.setDocuments(findDocuments(listName, code));
             codeUsage.setProcessors(findDatabehandlere(listName, code)); // TODO: databehandler 
             return codeUsage;
@@ -125,7 +125,7 @@ public class CodeUsageService {
                 case CATEGORY -> getInformationTypes(usage).forEach(it -> replaceAll(it.getData().getCategories(), oldCode, newCode));
                 case THIRD_PARTY -> {
                     getInformationTypes(usage).forEach(it -> replaceAll(it.getData().getSources(), oldCode, newCode));
-                    getDisclosures(usage).forEach(d -> d.getData().setRecipient(newCode));
+                    getUtleveringer(usage).forEach(u -> u.getData().setMottaker(newCode));
                     getProcesses(usage).forEach(d -> d.getData().setCommonExternalProcessResponsible(newCode));
                     getDpProcesses(usage).forEach(d -> d.getData().setExternalProcessResponsible(newCode));
                 }
@@ -139,13 +139,13 @@ public class CodeUsageService {
                         oldCode, newCode,
                         convert(getProcesses(usage), p -> p.getData().getLegalBases()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
-                        convert(getDisclosures(usage), p -> p.getData().getLegalBases())
+                        convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case GDPR_ARTICLE -> replaceGdprArticle(
                         oldCode, newCode,
                         convert(getProcesses(usage), p -> p.getData().getLegalBases()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
-                        convert(getDisclosures(usage), p -> p.getData().getLegalBases())
+                        convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case DEPARTMENT -> {
                     getProcesses(usage).forEach(p -> {
@@ -156,9 +156,9 @@ public class CodeUsageService {
                         p.getData().getAffiliation().setNomDepartmentId(newCode);
                         p.getData().getAffiliation().setNomDepartmentName(newCodeName);
                     });
-                    getDisclosures(usage).forEach(d -> {
-                        d.getData().setNomDepartmentId(newCode);
-                        d.getData().setNomDepartmentName(newCodeName);
+                    getUtleveringer(usage).forEach(u -> {
+                        u.getData().setNomAvdelingId(newCode);
+                        u.getData().setNomAvdelingNavn(newCodeName);
                     });
                 }
                 case SUB_DEPARTMENT -> {
@@ -238,14 +238,14 @@ public class CodeUsageService {
         }, InformationType::getInstanceIdentification);
     }
 
-    private List<UsedInInstance> findDisclosures(ListName listName, String code) {
+    private List<UsedInInstance> findUtleveringer(ListName listName, String code) {
         return convert(switch (listName) {
-            case GDPR_ARTICLE -> disclosureRepository.findByGDPRArticle(code);
-            case DEPARTMENT -> disclosureRepository.findByDepartment(code);
-            case NATIONAL_LAW -> disclosureRepository.findByNationalLaw(code);
-            case THIRD_PARTY -> disclosureRepository.findByRecipient(code);
-            default -> List.<Disclosure>of();
-        }, Disclosure::getInstanceIdentification);
+            case GDPR_ARTICLE -> utleveringRepository.findByGDPRArticle(code);
+            case DEPARTMENT -> utleveringRepository.findByNomAvdelingId(code);
+            case NATIONAL_LAW -> utleveringRepository.findByNationalLaw(code);
+            case THIRD_PARTY -> utleveringRepository.findByMottaker(code);
+            default -> List.<Utlevering>of();
+        }, Utlevering::getInstanceIdentification);
     }
 
     private List<UsedInInstance> findDocuments(ListName listName, String code) {
@@ -280,8 +280,8 @@ public class CodeUsageService {
         return dpProcessRepository.findAllById(convert(usage.getDpProcesses(), DpProcessShortResponse::getId));
     }
 
-    private List<Disclosure> getDisclosures(CodeUsageResponse usage) {
-        return disclosureRepository.findAllById(convert(usage.getDisclosures(), UsedInInstance::getIdAsUUID));
+    private List<Utlevering> getUtleveringer(CodeUsageResponse usage) {
+        return utleveringRepository.findAllById(convert(usage.getDisclosures(), UsedInInstance::getIdAsUUID)); // TODO: getUtleveringer
     }
 
     private List<Document> getDocuments(CodeUsageResponse usage) {

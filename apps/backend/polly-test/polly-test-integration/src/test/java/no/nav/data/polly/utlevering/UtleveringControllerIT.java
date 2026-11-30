@@ -1,15 +1,9 @@
-package no.nav.data.polly.disclosure;
+package no.nav.data.polly.utlevering;
 
 import no.nav.data.polly.IntegrationTestBase;
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.disclosure.DisclosureController.DisclosurePage;
-import no.nav.data.polly.disclosure.DisclosureController.DisclosureSummaryPage;
-import no.nav.data.polly.disclosure.dto.DisclosureAbroadRequest;
-import no.nav.data.polly.disclosure.dto.DisclosureAbroadResponse;
-import no.nav.data.polly.disclosure.dto.DisclosureRequest;
-import no.nav.data.polly.disclosure.dto.DisclosureResponse;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.document.domain.DocumentData;
 import no.nav.data.polly.document.domain.DocumentData.InformationTypeUse;
@@ -18,6 +12,12 @@ import no.nav.data.polly.document.dto.DocumentResponse;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
+import no.nav.data.polly.utlevering.UtleveringController.UtleveringPage;
+import no.nav.data.polly.utlevering.UtleveringController.UtleveringSummaryPage;
+import no.nav.data.polly.utlevering.dto.UtleveringRequest;
+import no.nav.data.polly.utlevering.dto.UtleveringResponse;
+import no.nav.data.polly.utlevering.dto.UtleveringUtenforEuEosRequest;
+import no.nav.data.polly.utlevering.dto.UtleveringUtenforEuEosResponse;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,59 +34,59 @@ import java.util.UUID;
 import static no.nav.data.common.utils.StreamUtils.get;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DisclosureControllerIT extends IntegrationTestBase {
+class UtleveringControllerIT extends IntegrationTestBase {
 
     @Autowired
     private TestRestTemplate restTemplate;
     private Document document;
 
     @Test
-    void createAndGetDisclosure() {
-        var disc = createDisclosureArbeidsgiverWithInformationType();
-        var resp = restTemplate.getForEntity("/disclosure/{id}", DisclosureResponse.class, disc.getId());
+    void createAndGetUtlevering() {
+        var utlevering = createUtleveringArbeidsgiverWithInformationType();
+        var resp = restTemplate.getForEntity("/utlevering/{id}", UtleveringResponse.class, utlevering.getId());
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertResponse(resp);
     }
 
-    private DisclosureResponse createDisclosureArbeidsgiverWithInformationType() {
+    private UtleveringResponse createUtleveringArbeidsgiverWithInformationType() {
         document = createAndSaveDocument();
-        var req = buildDisclosure("ARBEIDSGIVER");
-        req.setDocumentId(document.getId().toString());
-        var resp = restTemplate.postForEntity("/disclosure", req, DisclosureResponse.class);
+        var req = buildUtlevering("ARBEIDSGIVER");
+        req.setDokumentId(document.getId().toString());
+        var resp = restTemplate.postForEntity("/utlevering", req, UtleveringResponse.class);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertResponse(resp);
         return resp.getBody();
     }
 
-    private void assertResponse(ResponseEntity<DisclosureResponse> resp) {
+    private void assertResponse(ResponseEntity<UtleveringResponse> resp) {
         InformationType infoType = createAndSaveInformationType();
-        var disclosureResponse = resp.getBody();
-        assertThat(disclosureResponse).isNotNull();
-        assertThat(disclosureResponse.getChangeStamp()).isNotNull();
-        disclosureResponse.setChangeStamp(null);
+        var utleveringResponse = resp.getBody();
+        assertThat(utleveringResponse).isNotNull();
+        assertThat(utleveringResponse.getChangeStamp()).isNotNull();
+        utleveringResponse.setChangeStamp(null);
 
         InformationTypeShortResponse infoTypeRes = new InformationTypeShortResponse(infoType.getId(), infoType.getData().getName(),
                 CodelistStaticService.getCodelistResponse(ListName.SENSITIVITY, infoType.getData().getSensitivity()));
 
-       CodelistResponse department = CodelistStaticService.getCodelistResponse(ListName.DEPARTMENT, "DEP");
+       CodelistResponse avdeling = CodelistStaticService.getCodelistResponse(ListName.DEPARTMENT, "DEP");
 
-        assertThat(disclosureResponse).isEqualTo(DisclosureResponse.builder()
-                .id(disclosureResponse.getId())
+        assertThat(utleveringResponse).isEqualTo(UtleveringResponse.builder()
+                .id(utleveringResponse.getId())
                 // Optimistisk låsing: version følger med i responsen
-                .version(disclosureResponse.getVersion())
-                .name("disc name")
-                .description("disc desc")
-                .recipient(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, disclosureResponse.getRecipient().getCode()))
-                .recipientPurpose("recipient purpose")
-                .start(LocalDate.now())
-                .end(LocalDate.now())
-                .legalBasis(legalBasisResponse())
-                .productTeams(List.of())
-                .department(department)
-                .documentId(document.getId())
-                .document(DocumentResponse.builder()
+                .version(utleveringResponse.getVersion())
+                .navn("disc name")
+                .ytterligereBeskrivelse("disc desc")
+                .mottaker(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, utleveringResponse.getMottaker().getCode()))
+                .formal("recipient purpose")
+                .gyldigFra(LocalDate.now())
+                .gyldigTil(LocalDate.now())
+                .leggTilBehandlingsgrunnlag(legalBasisResponse())
+                .team(List.of())
+                .avdeling(avdeling)
+                .dokumentId(document.getId())
+                .dokument(DocumentResponse.builder()
                         .id(document.getId())
                         .version(document.getVersion())
                         .name(document.getData().getName())
@@ -96,203 +96,226 @@ class DisclosureControllerIT extends IntegrationTestBase {
                                 .informationType(infoTypeRes)
                                 .subjectCategory(CodelistStaticService.getCodelistResponse(ListName.SUBJECT_CATEGORY, "BRUKER")).build()))
                         .build())
-                .informationTypeIds(List.of())
-                .processIds(List.of())
-                .abroad(DisclosureAbroadResponse.builder()
-                        .abroad(true)
-                        .country("DNK")
-                        .refToAgreement("abroadref")
-                        .businessArea("Pesys")
+                .opplysningstypIder(List.of())
+                .behandlingIder(List.of())
+                .utenforEuEos(UtleveringUtenforEuEosResponse.builder()
+                        .utleveresPersonopplysningerUtenforEuEos(true)
+                        .leggTilLand("DNK")
+                        .trygdeavtalereferanse("abroadref")
+                        .trygdeomrade("Pesys")
                         .build())
-                .assessedConfidentiality(disclosureResponse.getAssessedConfidentiality())
-                .confidentialityDescription(disclosureResponse.getConfidentialityDescription())
+                .unntakTaushetspliktVurdert(utleveringResponse.getUnntakTaushetspliktVurdert())
+                .unntakTaushetspliktBeskrivelse(utleveringResponse.getUnntakTaushetspliktBeskrivelse())
                 .build());
     }
 
     @Test
-    void getAllDisclosure() {
-        restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-        restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-        ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure", DisclosurePage.class);
+    void getAllUtlevering() {
+        restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+        restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+        ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering", UtleveringPage.class);
 
-        assertDisclosures(resp, 2);
+        assertUtleveringer(resp, 2);
     }
 
     @Test
-    void getAllDisclosureSummary() {
+    void getAllUtleveringSummary() {
         var process = createAndSaveProcess(PURPOSE_CODE1);
-        DisclosureRequest request = buildDisclosure();
-        request.setProcessIds(List.of(process.getId().toString()));
-        var d1 = restTemplate.postForEntity("/disclosure", request, DisclosureResponse.class);
-        restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-        var resp = restTemplate.getForEntity("/disclosure/summary", DisclosureSummaryPage.class);
+        UtleveringRequest request = buildUtlevering();
+        request.setBehandlingIder(List.of(process.getId().toString()));
+        var u1 = restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+        restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+        var resp = restTemplate.getForEntity("/utlevering/summary", UtleveringSummaryPage.class);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).isNotNull();
         assertThat(resp.getBody().getContent()).hasSize(2);
-        var d1Res = get(resp.getBody().getContent(), d -> d.getId().equals(d1.getBody().getId()));
-        assertThat(d1Res.getProcesses()).hasSize(1);
-        assertThat(d1Res.getProcesses().get(0).getPurposes().get(0).getCode()).isEqualTo(PURPOSE_CODE1);
+        var u1Res = get(resp.getBody().getContent(), u -> u.getId().equals(u1.getBody().getId()));
+        assertThat(u1Res.getBehandlinger()).hasSize(1);
+        assertThat(u1Res.getBehandlinger().get(0).getPurposes().get(0).getCode()).isEqualTo(PURPOSE_CODE1);
+        assertThat(u1Res.getBehandlingsgrunnlagAntall()).isEqualTo(1);
     }
 
     @Test
-    void searchDisclosure() {
-        restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-        ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure/search/{string}", DisclosurePage.class, "disc name");
+    void searchUtlevering() {
+        restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+        ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering/search/{string}", UtleveringPage.class, "disc name");
 
-        assertDisclosures(resp, 1);
+        assertUtleveringer(resp, 1);
     }
 
     @Nested
     class GetByField {
 
         @Test
-        void getDisclosureByInfoTypeIdViaDocument() {
-            restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-            createDisclosureArbeidsgiverWithInformationType();
+        void getUtleveringByInfoTypeIdViaDocument() {
+            restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+            createUtleveringArbeidsgiverWithInformationType();
             UUID informationTypeId = document.getData().getInformationTypes().get(0).getInformationTypeId();
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?informationTypeId={infoTypeId}", DisclosurePage.class, informationTypeId);
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?opplysningstypeId={infoTypeId}", UtleveringPage.class, informationTypeId);
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
         }
 
         @Test
-        void getDisclosureByInfoTypeId() {
+        void getUtleveringByInfoTypeId() {
             InformationType infoType = createAndSaveInformationType();
-            DisclosureRequest request = buildDisclosure();
-            request.setInformationTypeIds(List.of(infoType.getId().toString()));
-            restTemplate.postForEntity("/disclosure", request, DisclosureResponse.class);
+            UtleveringRequest request = buildUtlevering();
+            request.setOpplysningstypIder(List.of(infoType.getId().toString()));
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
 
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?informationTypeId={infoTypeId}", DisclosurePage.class, infoType.getId());
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?opplysningstypeId={infoTypeId}", UtleveringPage.class, infoType.getId());
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
         }
 
         @Test
-        void getDisclosureByRecipient() {
-            restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
-            var disc = createDisclosureArbeidsgiverWithInformationType();
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?recipient={recipient}", DisclosurePage.class, disc.getRecipient().getCode());
+        void getUtleveringByMottaker() {
+            restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+            var utlevering = createUtleveringArbeidsgiverWithInformationType();
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?mottaker={mottaker}", UtleveringPage.class, utlevering.getMottaker().getCode());
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
         }
 
         @Test
-        void getDisclosureByDocumentId() {
-            createDisclosureArbeidsgiverWithInformationType();
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?documentId={docId}", DisclosurePage.class, document.getId());
+        void getUtleveringByDokumentId() {
+            createUtleveringArbeidsgiverWithInformationType();
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?dokumentId={docId}", UtleveringPage.class, document.getId());
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
         }
 
         @Test
-        void getDisclosureByProcessId() {
+        void getUtleveringByBehandling() {
             var process = createAndSaveProcess(PURPOSE_CODE1);
-            DisclosureRequest request = buildDisclosure();
-            request.setProcessIds(List.of(process.getId().toString()));
-            restTemplate.postForEntity("/disclosure", request, DisclosureResponse.class);
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?processId={processId}", DisclosurePage.class, process.getId());
+            UtleveringRequest request = buildUtlevering();
+            request.setBehandlingIder(List.of(process.getId().toString()));
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?behandlingId={processId}", UtleveringPage.class, process.getId());
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
         }
 
         @Test
-        void getDisclosureByNoLegalBases() {
-            DisclosureRequest request = buildDisclosure();
-            restTemplate.postForEntity("/disclosure", request, DisclosureResponse.class);
-            request.setLegalBases(List.of());
-            restTemplate.postForEntity("/disclosure", request, DisclosureResponse.class);
-            ResponseEntity<DisclosurePage> resp = restTemplate.getForEntity("/disclosure?emptyLegalBases=true", DisclosurePage.class);
+        void getUtleveringByIngenBehandlingsgrunnlag() {
+            UtleveringRequest request = buildUtlevering();
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+            request.setBehandlingsgrunnlag(List.of());
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?ingenBehandlingsgrunnlag=true", UtleveringPage.class);
 
-            assertDisclosures(resp, 1);
+            assertUtleveringer(resp, 1);
+        }
+
+        @Test
+        void getUtleveringByTeam() {
+            UtleveringRequest request = buildUtlevering();
+            request.setTeam(List.of("team1"));
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+            restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering/team/{team}", UtleveringPage.class, "team1");
+
+            assertUtleveringer(resp, 1);
+        }
+
+        @Test
+        void getUtleveringByNomAvdelingId() {
+            UtleveringRequest request = buildUtlevering();
+            request.setNomAvdelingId("nom-avdeling-1");
+            restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
+            restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering/avdeling/{avdeling}", UtleveringPage.class, "nom-avdeling-1");
+
+            assertUtleveringer(resp, 1);
         }
     }
 
     @Test
-    void createDisclosureValidationError() {
+    void createUtleveringValidationError() {
 
         var resp = restTemplate
-                .postForEntity("/disclosure", DisclosureRequest.builder().description("newdisclosure").recipient("SKATT").recipientPurpose("AAP")
-                        .legalBasis(LegalBasisRequest.builder().gdpr("6a").nationalLaw("eksisterer-ikke").description("desc").build())
+                .postForEntity("/utlevering", UtleveringRequest.builder().ytterligereBeskrivelse("newdisclosure").mottaker("SKATT").formal("AAP")
+                        .leggTilBehandlingsgrunnlag(LegalBasisRequest.builder().gdpr("6a").nationalLaw("eksisterer-ikke").description("desc").build())
                         .build(), String.class);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(resp.getBody()).contains("legalBases[0].nationalLaw: EKSISTERER-IKKE code not found in codelist NATIONAL_LAW");
+        assertThat(resp.getBody()).contains("behandlingsgrunnlag[0].nationalLaw: EKSISTERER-IKKE code not found in codelist NATIONAL_LAW");
     }
 
     @Test
-    void updateDisclosure() {
+    void updateUtlevering() {
         var doc = createAndSaveDocument();
-        DisclosureRequest create = buildDisclosure();
-        create.setDocumentId(doc.getId().toString());
+        UtleveringRequest create = buildUtlevering();
+        create.setDokumentId(doc.getId().toString());
 
-        ResponseEntity<DisclosureResponse> resp = restTemplate.postForEntity("/disclosure", create, DisclosureResponse.class);
+        ResponseEntity<UtleveringResponse> resp = restTemplate.postForEntity("/utlevering", create, UtleveringResponse.class);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resp.getBody()).isNotNull();
-        assertThat(resp.getBody().getDocumentId()).isEqualTo(doc.getId());
+        assertThat(resp.getBody().getDokumentId()).isEqualTo(doc.getId());
 
         String id = resp.getBody().getId().toString();
         var docUpdate = createAndSaveDocument();
-        DisclosureRequest update = buildDisclosure();
+        UtleveringRequest update = buildUtlevering();
         update.setId(id);
-        update.setDocumentId(docUpdate.getId().toString());
+        update.setDokumentId(docUpdate.getId().toString());
 
-        resp = restTemplate.exchange("/disclosure/{id}", HttpMethod.PUT, new HttpEntity<>(update), DisclosureResponse.class, id);
+        resp = restTemplate.exchange("/utlevering/{id}", HttpMethod.PUT, new HttpEntity<>(update), UtleveringResponse.class, id);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).isNotNull();
-        assertThat(resp.getBody().getDocumentId()).isEqualTo(docUpdate.getId());
+        assertThat(resp.getBody().getDokumentId()).isEqualTo(docUpdate.getId());
     }
 
     @Test
-    void updateDisclosureValidationError() {
-        ResponseEntity<DisclosureResponse> resp = restTemplate.postForEntity("/disclosure", buildDisclosure(), DisclosureResponse.class);
+    void updateUtleveringValidationError() {
+        ResponseEntity<UtleveringResponse> resp = restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resp.getBody()).isNotNull();
 
         String id = resp.getBody().getId().toString();
-        DisclosureRequest request2 = buildDisclosure();
+        UtleveringRequest request2 = buildUtlevering();
         request2.setId(id);
-        request2.setRecipient("error");
+        request2.setMottaker("error");
 
-        var response = restTemplate.exchange("/disclosure/{id}", HttpMethod.PUT, new HttpEntity<>(request2), String.class, id);
+        var response = restTemplate.exchange("/utlevering/{id}", HttpMethod.PUT, new HttpEntity<>(request2), String.class, id);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody()).contains("fieldIsInvalidCodelist -- recipient: ERROR code not found in codelist THIRD_PARTY");
+        assertThat(response.getBody()).contains("fieldIsInvalidCodelist -- mottaker: ERROR code not found in codelist THIRD_PARTY");
     }
 
-    private void assertDisclosures(ResponseEntity<DisclosurePage> resp, int i) {
+    private void assertUtleveringer(ResponseEntity<UtleveringPage> resp, int i) {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        DisclosurePage disclosurePage = resp.getBody();
-        assertThat(disclosurePage).isNotNull();
+        UtleveringPage utleveringPage = resp.getBody();
+        assertThat(utleveringPage).isNotNull();
 
-        assertThat(disclosurePage.getContent()).hasSize(i);
+        assertThat(utleveringPage.getContent()).hasSize(i);
     }
 
-    private DisclosureRequest buildDisclosure() {
-        return buildDisclosure("SKATTEETATEN");
+    private UtleveringRequest buildUtlevering() {
+        return buildUtlevering("SKATTEETATEN");
     }
 
-    private DisclosureRequest buildDisclosure(String recipient) {
-        return DisclosureRequest.builder()
-                .name("disc name")
-                .description("disc desc")
-                .recipient(recipient)
-                .recipientPurpose("recipient purpose")
-                .start(LocalDate.now().toString())
-                .end(LocalDate.now().toString())
-                .productTeams(List.of())
-                .department("DEP")
-                .legalBasis(createLegalBasisRequest())
-                .abroad(DisclosureAbroadRequest.builder()
-                        .abroad(true)
-                        .country("DNK")
-                        .businessArea("Pesys")
-                        .refToAgreement("abroadref")
+    private UtleveringRequest buildUtlevering(String mottaker) {
+        return UtleveringRequest.builder()
+                .navn("disc name")
+                .ytterligereBeskrivelse("disc desc")
+                .mottaker(mottaker)
+                .formal("recipient purpose")
+                .gyldigFra(LocalDate.now().toString())
+                .gyldigTil(LocalDate.now().toString())
+                .team(List.of())
+                .avdeling("DEP")
+                .leggTilBehandlingsgrunnlag(createLegalBasisRequest())
+                .utenforEuEos(UtleveringUtenforEuEosRequest.builder()
+                        .utleveresPersonopplysningerUtenforEuEos(true)
+                        .leggTilLand("DNK")
+                        .trygdeomrade("Pesys")
+                        .trygdeavtalereferanse("abroadref")
                         .build())
-                .assessedConfidentiality(true)
-                .confidentialityDescription("Test Aheve")
+                .unntakTaushetspliktVurdert(true)
+                .unntakTaushetspliktBeskrivelse("Test Aheve")
                 .build();
     }
 

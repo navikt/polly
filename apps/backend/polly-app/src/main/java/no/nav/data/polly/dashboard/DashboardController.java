@@ -1,32 +1,7 @@
 package no.nav.data.polly.dashboard;
 
-import static java.util.Objects.requireNonNull;
-import static no.nav.data.common.jpa.RepoUtil.doPaged;
-import static no.nav.data.common.utils.StreamUtils.convert;
-import static no.nav.data.common.utils.StreamUtils.filter;
-import static no.nav.data.common.utils.StreamUtils.nullToEmptyList;
-import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_ARTICLE_6;
-import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_ARTICLE_9;
-import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_LEGAL_BASIS;
-import static org.springframework.util.CollectionUtils.isEmpty;
-
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.LoadingCache;
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,8 +13,6 @@ import no.nav.data.polly.alert.domain.AlertRepository;
 import no.nav.data.polly.dashboard.dto.DashResponse;
 import no.nav.data.polly.dashboard.dto.DashResponse.Counter;
 import no.nav.data.polly.dashboard.dto.DashResponse.DashCount;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
 import no.nav.data.polly.process.domain.Process;
 import no.nav.data.polly.process.domain.ProcessData;
 import no.nav.data.polly.process.domain.repo.ProcessRepository;
@@ -51,6 +24,31 @@ import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
 import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessStatusFilter;
 import no.nav.data.polly.teams.TeamService;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+import static java.util.Objects.requireNonNull;
+import static no.nav.data.common.jpa.RepoUtil.doPaged;
+import static no.nav.data.common.utils.StreamUtils.convert;
+import static no.nav.data.common.utils.StreamUtils.filter;
+import static no.nav.data.common.utils.StreamUtils.nullToEmptyList;
+import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_ARTICLE_6;
+import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_ARTICLE_9;
+import static no.nav.data.polly.alert.domain.AlertEventType.MISSING_LEGAL_BASIS;
+import static org.springframework.util.CollectionUtils.isEmpty;
 
 @RestController
 @RequestMapping("/dash")
@@ -62,7 +60,7 @@ public class DashboardController {
 
     private final ProcessRepository processRepository;
     private final DpProcessRepository dpProcessRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final NomGraphClient nomGraphClient;
     private final AlertRepository alertRepository;
     private final TeamService teamService;
@@ -94,7 +92,7 @@ public class DashboardController {
             processes.forEach(p -> calcDashForProcess(filter, dash, p, filter(alerts, a -> p.getId().equals(a.getProcessId()))));
         });
         doPaged(dpProcessRepository, 50, dpProcesses -> dpProcesses.forEach(dpp -> calcDashForDpProcess(dash, dpp)));
-        doPaged(disclosureRepository, 50, disclosures -> disclosures.forEach(disc -> calcDashForDisclosure(dash, disc)));
+        doPaged(utleveringRepository, 50, utleveringer -> utleveringer.forEach(u -> calcDashForUtlevering(dash, u)));
         return dash;
     }
 
@@ -155,11 +153,11 @@ public class DashboardController {
         dashes.forEach(DashCount::dpProcesses);
     }
 
-    private void calcDashForDisclosure(DashResponse dash, Disclosure disclosure) {
+    private void calcDashForUtlevering(DashResponse dash, Utlevering utlevering) {
         DashCount dashes = dash.getAll();
-        dashes.disclosures();
-        if (isEmpty(disclosure.getData().getLegalBases())) {
-            dash.getAll().disclosuresIncomplete();
+        dashes.disclosures(); // TODO: utleveringer
+        if (isEmpty(utlevering.getData().getBehandlingsgrunnlag())) {
+            dash.getAll().disclosuresIncomplete(); // TODO: utleveringerIncomplete
         }
     }
 

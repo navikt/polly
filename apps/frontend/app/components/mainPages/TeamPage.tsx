@@ -2,25 +2,25 @@
 
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { getDisclosureByProductTeam } from '@/api/DisclosureApi'
 import { getDpProcessByProductTeam } from '@/api/DpProcessApi'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
-import { IDisclosure, IDpProcess } from '@/constants'
-import ProcessDisclosureTabs from '../Dashboard/ProcessDisclosureTabs'
+import { getUtleveringByTeam } from '@/api/UtleveringApi'
+import { IDpProcess, IUtlevering } from '@/constants'
+import ProcessUtleveringTabs from '../Dashboard/ProcessUtleveringTabs'
 import { InfoTypeTable } from '../InformationType/InfoTypeTableSimple'
 import { PageHeader } from '../common/PageHeader'
 import { ESection } from './ProcessPage'
 
 export const TeamPage = () => {
   const { teamId } = useParams<{ teamId: string }>()
-  const [disclosureData, setDisclosureData] = useState<IDisclosure[]>([])
+  const [utleveringData, setUtleveringData] = useState<IUtlevering[]>([])
   const [dpProcessData, setDpProcessData] = useState<IDpProcess[]>([])
 
   useEffect(() => {
     if (teamId) {
       ;(async () => {
-        const disclosureResponse = await getDisclosureByProductTeam(teamId)
-        if (disclosureResponse) setDisclosureData(disclosureResponse.content)
+        const utleveringResponse = await getUtleveringByTeam(teamId)
+        if (utleveringResponse) setUtleveringData(utleveringResponse.content)
         const dpProcessResponse = await getDpProcessByProductTeam(teamId)
         if (dpProcessResponse) setDpProcessData(dpProcessResponse.content)
       })()
@@ -33,9 +33,9 @@ export const TeamPage = () => {
         <>
           <PageHeader section={ESection.team} code={teamId} />
 
-          <ProcessDisclosureTabs
-            disclosureData={disclosureData}
-            setDisclosureData={setDisclosureData}
+          <ProcessUtleveringTabs
+            utleveringData={utleveringData}
+            setUtleveringData={setUtleveringData}
             dpProcessData={dpProcessData}
             section={ESection.team}
             code={teamId}

@@ -13,7 +13,7 @@ export interface IStrings {
   INFORMATION_TYPE: string
   POLICY: string
   PROCESS: string
-  DISCLOSURE: string
+  UTLEVERING: string
   DOCUMENT: string
   CODELIST: string
 
@@ -42,7 +42,7 @@ export const tekster: IStrings = {
   INFORMATION_TYPE: 'Opplysningstype',
   POLICY: 'Opplysningstype i behandling',
   PROCESS: 'Behandling',
-  DISCLOSURE: 'Utlevering',
+  UTLEVERING: 'Utlevering',
   DOCUMENT: 'Dokument',
   CODELIST: 'Kodeverk',
 

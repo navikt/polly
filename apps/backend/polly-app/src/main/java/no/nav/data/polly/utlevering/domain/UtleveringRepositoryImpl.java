@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.domain;
+package no.nav.data.polly.utlevering.domain;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -11,68 +11,68 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
-public class DisclosureRepositoryImpl implements DisclosureRepositoryCustom {
+public class UtleveringRepositoryImpl implements UtleveringRepositoryCustom {
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
 
-    public DisclosureRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate, @Lazy DisclosureRepository disclosureRepository) {
+    public UtleveringRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate, @Lazy UtleveringRepository utleveringRepository) {
         this.jdbcTemplate = jdbcTemplate;
-        this.disclosureRepository = disclosureRepository;
+        this.utleveringRepository = utleveringRepository;
     }
 
     @Override
-    public List<Disclosure> findByGDPRArticle(String gdpr) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>'{legalBases}' @> :gdpr::jsonb",
+    public List<Utlevering> findByGDPRArticle(String gdpr) { // FIXME: Oversettes
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingsgrunnlag}' @> :gdpr::jsonb",
                 new MapSqlParameterSource().addValue("gdpr", String.format("[{\"gdpr\": \"%s\"}]", gdpr)));
-        return getDisclosures(resp);
+        return getUtleveringer(resp);
     }
 
     @Override
-    public List<Disclosure> findByNationalLaw(String nationalLaw) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>'{legalBases}' @> :nationalLaw::jsonb",
+    public List<Utlevering> findByNationalLaw(String nationalLaw) { // FIXME: Oversettes
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingsgrunnlag}' @> :nationalLaw::jsonb",
                 new MapSqlParameterSource().addValue("nationalLaw", String.format("[{\"nationalLaw\": \"%s\"}]", nationalLaw)));
-        return getDisclosures(resp);
+        return getUtleveringer(resp);
     }
 
     @Override
-    public List<Disclosure> findByRecipient(String recipient) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>>'{recipient}' = :recipient ",
-                new MapSqlParameterSource().addValue("recipient", recipient));
-        return getDisclosures(resp);
+    public List<Utlevering> findByMottaker(String mottaker) {
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>>'{mottaker}' = :mottaker ",
+                new MapSqlParameterSource().addValue("mottaker", mottaker));
+        return getUtleveringer(resp);
     }
 
     @Override
-    public List<Disclosure> findByProcessId(UUID id) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>'{processIds}' ?? :processId ",
+    public List<Utlevering> findByBehandling(UUID id) {
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingIder}' ?? :processId ",
                 new MapSqlParameterSource().addValue("processId", id.toString()));
-        return getDisclosures(resp);
+        return getUtleveringer(resp);
     }
 
     @Override
-    public List<Disclosure> findByInformationTypeId(UUID informationTypeId) {
+    public List<Utlevering> findByOpplysningstype(UUID informationTypeId) {
         var resp = jdbcTemplate.queryForList("""
-                        select disclosure_id from disclosure di 
+                        select id from utlevering u 
                           where 
                             exists(select 1 from document d
-                                where di.data ->> 'documentId' = d.document_id::text and  data #>'{informationTypes}' @> :informationTypeIdJson::jsonb)
-                            or data #> '{informationTypeIds}' ?? :informationTypeId
+                                where u.data ->> 'dokumentId' = d.document_id::text and  d.data #>'{informationTypes}' @> :informationTypeIdJson::jsonb)
+                            or u.data #> '{opplysningstypIder}' ?? :informationTypeId
                                        """,
                 new MapSqlParameterSource()
                         .addValue("informationTypeIdJson", String.format("[{\"informationTypeId\": \"%s\"}]", informationTypeId))
                         .addValue("informationTypeId", informationTypeId.toString()));
-        return getDisclosures(resp);
+        return getUtleveringer(resp);
     }
 
-    private List<Disclosure> getDisclosures(List<Map<String, Object>> resp) {
+    private List<Utlevering> getUtleveringer(List<Map<String, Object>> resp) {
         List<UUID> ids = resp.stream().map(i -> ((UUID) i.values().iterator().next())).collect(Collectors.toList());
-        return disclosureRepository.findAllById(ids);
+        return utleveringRepository.findAllById(ids);
     }
 
     @Override
-    public List<Disclosure> findByProductTeam(String productTeam) {
-        var resp = jdbcTemplate.queryForList("select disclosure_id from disclosure where data #>'{productTeams}' ?? :productTeam",
-                new MapSqlParameterSource().addValue("productTeam", productTeam));
-        return getDisclosures(resp);
+    public List<Utlevering> findByTeam(String team) {
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{team}' ?? :team",
+                new MapSqlParameterSource().addValue("team", team));
+        return getUtleveringer(resp);
     }
 }
