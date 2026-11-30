@@ -221,7 +221,9 @@ const AccordionUtlevering = (props: TAccordionUtleveringProps) => {
                             <DataText label='Relaterte behandlinger'>
                               <div className='mt-2'>
                                 {LinkListProcess(
-                                  selectedUtlevering?.behandlinger ? selectedUtlevering?.behandlinger : []
+                                  selectedUtlevering?.behandlinger
+                                    ? selectedUtlevering?.behandlinger
+                                    : []
                                 )}
                               </div>
                             </DataText>

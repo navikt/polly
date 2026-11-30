@@ -11,7 +11,7 @@ import no.nav.data.polly.alert.domain.AlertEvent;
 import no.nav.data.polly.alert.domain.AlertEventType;
 import no.nav.data.polly.alert.domain.AlertRepository;
 import no.nav.data.polly.alert.domain.AlertRepositoryImpl.AlertEventRequest;
-import no.nav.data.polly.alert.dto.DisclosureAlert; // TODO: UtleveringAlert
+import no.nav.data.polly.alert.dto.DisclosureAlert;
 import no.nav.data.polly.alert.dto.InformationTypeAlert;
 import no.nav.data.polly.alert.dto.PolicyAlert;
 import no.nav.data.polly.alert.dto.ProcessAlert;

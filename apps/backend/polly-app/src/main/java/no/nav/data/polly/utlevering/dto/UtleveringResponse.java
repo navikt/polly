@@ -24,7 +24,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @JsonPropertyOrder({"id", "navn", "ytterligereBeskrivelse", "mottaker", "formal", "gyldigFra", "gyldigTil", "active",
         "dokumentId", "opplysningstypIder", "behandlingIder",
-        "document", "opplysningstyper", "behandlinger", "behandlingsgrunnlag", "utenforEuEos"}) // TODO: dokument
+        "dokument", "opplysningstyper", "behandlinger", "behandlingsgrunnlag", "utenforEuEos"})
 public class UtleveringResponse {
 
     private UUID id;

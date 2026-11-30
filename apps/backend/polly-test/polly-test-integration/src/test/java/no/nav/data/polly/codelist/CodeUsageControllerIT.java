@@ -160,7 +160,7 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
                 "NATIONAL_LAW,FTRL,0,2,2,0,1,0,0", "GDPR_ARTICLE,ART61E,0,2,2,0,1,0,0,0",
                 "TRANSFER_GROUNDS_OUTSIDE_EU,APPROVED_THIRD_COUNTRY,0,0,0,0,0,0,1"
         })
-        void replaceCodelistUsage(String list, String code, int informationTypes, int policies, int processes, int dpProcesses, int disclosures, int documents, int processors) { // TODO: utleveringer
+        void replaceCodelistUsage(String list, String code, int informationTypes, int policies, int processes, int dpProcesses, int disclosures, int documents, int processors) { // TODO: disclosures → utleveringer
             String newCode = "REPLACECODE";
             codelistService.save(List.of(createCodelist(list, newCode)));
 
