@@ -17,7 +17,7 @@ public class AlertEvent implements GenericStorageIdData, Comparable<AlertEvent> 
     private UUID id;
     private UUID processId;
     private UUID informationTypeId;
-    private UUID disclosureId;
+    private UUID disclosureId; // TODO: utleveringId
     private AlertEventType type;
     private AlertEventLevel level;
 
@@ -29,8 +29,8 @@ public class AlertEvent implements GenericStorageIdData, Comparable<AlertEvent> 
         setAlertEventType(type);
     }
 
-    public AlertEvent(UUID disclosureId, AlertEventType type) {
-        this.disclosureId = disclosureId;
+    public AlertEvent(UUID disclosureId, AlertEventType type) { // TODO: utleveringId
+        this.disclosureId = disclosureId; // TODO: utleveringId
         setAlertEventType(type);
     }
 

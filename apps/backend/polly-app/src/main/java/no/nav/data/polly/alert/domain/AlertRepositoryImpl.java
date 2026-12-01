@@ -47,9 +47,9 @@ public class AlertRepositoryImpl implements AlertRepositoryCustom {
             query += "and data ->> 'informationTypeId' = :informationTypeId ";
             params.addValue("informationTypeId", request.informationTypeId().toString());
         }
-        if (request.disclosureId() != null) {
-            query += "and data ->> 'disclosureId' = :disclosureId ";
-            params.addValue("disclosureId", request.disclosureId().toString());
+        if (request.disclosureId() != null) { // TODO: utleveringId
+            query += "and data ->> 'disclosureId' = :disclosureId "; // TODO: utleveringId
+            params.addValue("disclosureId", request.disclosureId().toString()); // TODO: utleveringId
         }
         if (request.type() != null) {
             query += "and data ->> 'type' = :type ";
@@ -78,7 +78,7 @@ public class AlertRepositoryImpl implements AlertRepositoryCustom {
         return switch (sort) {
             case PROCESS -> "(select data ->> 'name' from process p where p.process_id = cast(gs.data ->>'processId' as uuid))";
             case INFORMATION_TYPE -> "(select it.data ->> 'name' from information_type it where it.information_type_id = cast(gs.data ->>'informationTypeId' as uuid))";
-            case DISCLOSURE -> "(select d.data ->> 'name' from disclosure d where d.disclosure_id = cast(gs.data ->>'disclosureId' as uuid))";
+            case DISCLOSURE -> "(select u.data ->> 'navn' from utlevering u where u.id = cast(gs.data ->>'disclosureId' as uuid))"; // TODO: UTLEVERING, utleveringId
             case TYPE -> "data ->> 'type'";
             case LEVEL -> "data ->> 'level'";
             case TIME -> "created_date";
@@ -95,7 +95,7 @@ public class AlertRepositoryImpl implements AlertRepositoryCustom {
     }
 
     public record AlertEventRequest(
-            UUID processId, UUID informationTypeId, UUID disclosureId,
+            UUID processId, UUID informationTypeId, UUID disclosureId, // TODO: utleveringId
             AlertEventType type, AlertEventLevel level,
             int page, int pageSize, AlertSort sort, SortDir dir
     ) {

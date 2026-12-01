@@ -5,9 +5,9 @@ import { Button, Heading, Label, Loader, Search, Table, ToggleGroup } from '@nav
 import { useSearchParams } from 'next/navigation'
 import { useContext, useEffect, useMemo, useState } from 'react'
 import { searchAaregAvtale } from '@/api/AaregAvtaleApi'
-import { IDisclosureSummary, createDisclosure, getDisclosureSummaries } from '@/api/DisclosureApi'
 import { getAll } from '@/api/GetAllApi'
-import { EObjectType, IAaregAvtale, IDisclosure, IDisclosureFormValues } from '@/constants'
+import { IUtleveringSummary, createUtlevering, getUtleveringSummaries } from '@/api/UtleveringApi'
+import { EObjectType, IAaregAvtale, IUtlevering, IUtleveringFormValues } from '@/constants'
 import { EListName } from '@/constants/codelistConstant'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { useDebouncedState, useTable } from '@/util/hooks'
@@ -19,41 +19,42 @@ import { ObjectLink } from '../common/RouteLink'
 import { Cell, HeadCell, Row } from '../common/Table'
 
 enum EFilterType {
-  legalbases = 'legalbases',
-  emptylegalbases = 'emptylegalbases',
+  legalbases = 'legalbases', // TODO: behandlingsgrunnlag
+  emptylegalbases = 'emptylegalbases', // TODO: ingenBehandlingsgrunnlag
 }
 
-export const DisclosureListPage = () => {
+export const UtleveringListPage = () => {
   const user: IUserContext = useContext(UserContext)
 
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [newDisclosure, setNewDisclosure] = useState<IDisclosure>()
+  const [newUtlevering, setNewUtlevering] = useState<IUtlevering>()
   const [error, setError] = useState<string>()
-  const [disclosures, setDisclosures] = useState<IDisclosureSummary[]>([])
+  const [utleveringer, setUtleveringer] = useState<IUtleveringSummary[]>([])
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useDebouncedState('', 200)
 
-  const filteredDisclosures = useMemo(() => {
+  const filteredUtleveringer = useMemo(() => {
     const q = search.trim().toLowerCase()
-    if (!q) return disclosures
+    if (!q) return utleveringer
 
-    return disclosures.filter((d) => {
-      const nameMatch = d.name?.toLowerCase().includes(q)
-      const recipientMatch = d.recipient?.shortName?.toLowerCase().includes(q)
-      return !!nameMatch || !!recipientMatch
+    return utleveringer.filter((d) => {
+      const nameMatch = d.navn?.toLowerCase().includes(q)
+      const mottakerMatch = d.mottaker?.shortName?.toLowerCase().includes(q)
+      return !!nameMatch || !!mottakerMatch
     })
-  }, [disclosures, search])
+  }, [utleveringer, search])
 
-  const [table, sortColumn] = useTable<IDisclosureSummary, keyof IDisclosureSummary>(
-    filteredDisclosures,
+  const [table, sortColumn] = useTable<IUtleveringSummary, keyof IUtleveringSummary>(
+    filteredUtleveringer,
     {
       sorting: {
-        name: (a, b) => a.name.localeCompare(b.name),
-        legalBases: (a, b) => a.legalBases - b.legalBases,
-        recipient: (a, b) => a.recipient.shortName.localeCompare(b.recipient.shortName),
-        processes: (a, b) => a.processes.length - b.processes.length,
+        navn: (a, b) => a.navn.localeCompare(b.navn),
+        behandlingsgrunnlagAntall: (a, b) =>
+          a.behandlingsgrunnlagAntall - b.behandlingsgrunnlagAntall,
+        mottaker: (a, b) => a.mottaker.shortName.localeCompare(b.mottaker.shortName),
+        behandlinger: (a, b) => a.behandlinger.length - b.behandlinger.length,
       },
-      initialSortColumn: 'name',
+      initialSortColumn: 'navn',
     }
   )
   const [aaregAvtaler, setAaregAvtaler] = useState<IAaregAvtale[]>([])
@@ -62,32 +63,39 @@ export const DisclosureListPage = () => {
   const filter = (useSearchParams().get('filter') as EFilterType) || undefined
   const navigate = useNavigate()
 
-  const initialFormValues: IDisclosureFormValues = {
-    name: '',
-    recipient: '',
-    recipientPurpose: '',
-    description: '',
+  const initialFormValues: IUtleveringFormValues = {
+    navn: '',
+    mottaker: '',
+    formal: '',
+    ytterligereBeskrivelse: '',
     document: undefined,
     legalBases: [],
     legalBasesOpen: false,
-    start: undefined,
-    end: undefined,
+    gyldigFra: undefined,
+    gyldigTil: undefined,
     processes: [],
-    abroad: { abroad: false, countries: [], refToAgreement: '', businessArea: '' },
-    processIds: [],
-    administrationArchiveCaseNumber: '',
-    assessedConfidentiality: undefined,
-    confidentialityDescription: undefined,
+    utenforEuEos: {
+      utleveresPersonopplysningerUtenforEuEos: false,
+      land: [],
+      trygdeavtalereferanse: '',
+      trygdeomrade: '',
+    },
+    behandlingIder: [],
+    p360Saksnummer: '',
+    unntakTaushetspliktVurdert: undefined,
+    unntakTaushetspliktBeskrivelse: undefined,
   }
 
   useEffect(() => {
     ;(async () => {
-      const all = await getAll(getDisclosureSummaries)()
-      if (filter === EFilterType.emptylegalbases) setDisclosures(all.filter((d) => !d.legalBases))
-      else if (filter === EFilterType.legalbases) setDisclosures(all.filter((d) => !!d.legalBases))
-      else setDisclosures(all)
+      const all = await getAll(getUtleveringSummaries)()
+      if (filter === EFilterType.emptylegalbases)
+        setUtleveringer(all.filter((d) => !d.behandlingsgrunnlagAntall))
+      else if (filter === EFilterType.legalbases)
+        setUtleveringer(all.filter((d) => !!d.behandlingsgrunnlagAntall))
+      else setUtleveringer(all)
     })()
-  }, [filter, newDisclosure])
+  }, [filter, newUtlevering])
 
   useEffect(() => {
     let cancelled = false
@@ -114,9 +122,9 @@ export const DisclosureListPage = () => {
     }
   }, [showAaregAvtaleTable])
 
-  const handleCreateDisclosure = async (disclosure: IDisclosureFormValues) => {
+  const handleCreateUtlevering = async (utlevering: IUtleveringFormValues) => {
     try {
-      setNewDisclosure(await createDisclosure(disclosure))
+      setNewUtlevering(await createUtlevering(utlevering))
       setShowCreateModal(false)
     } catch (error: any) {
       setShowCreateModal(true)
@@ -140,11 +148,11 @@ export const DisclosureListPage = () => {
             onChange={(value) => {
               if (!value) return
               if (value === 'all') {
-                navigate('/disclosure?', { replace: true })
+                navigate('/utlevering?', { replace: true })
               } else if (value === EFilterType.legalbases) {
-                navigate('/disclosure?filter=legalbases', { replace: true })
+                navigate('/utlevering?filter=legalbases', { replace: true }) // TODO: behandlingsgrunnlag
               } else {
-                navigate('/disclosure?filter=emptylegalbases', { replace: true })
+                navigate('/utlevering?filter=emptylegalbases', { replace: true }) // TODO: ingenBehandlingsgrunnlag
               }
             }}
           >
@@ -201,20 +209,20 @@ export const DisclosureListPage = () => {
         <Table>
           <Table.Header>
             <Table.Row>
-              <HeadCell title='Navn på utlevering' column='name' tableState={[table, sortColumn]} />
+              <HeadCell title='Navn på utlevering' column='navn' tableState={[table, sortColumn]} />
               <HeadCell
                 title='Mottaker (ekstern part)'
-                column='recipient'
+                column='mottaker'
                 tableState={[table, sortColumn]}
               />
               <HeadCell
                 title='Relaterte behandlinger'
-                column='processes'
+                column='behandlinger'
                 tableState={[table, sortColumn]}
               />
               <HeadCell
-                title='Behandlingsgrunnlag'
-                column='legalBases'
+                title='Behandlingsgrunnlag for hele behandlingen'
+                column='behandlingsgrunnlagAntall'
                 tableState={[table, sortColumn]}
                 $style={{ textAlign: 'center' }}
               />
@@ -224,18 +232,18 @@ export const DisclosureListPage = () => {
             {table.data.map((data) => (
               <Row key={data.id}>
                 <Cell>
-                  <ObjectLink id={data.id} type={EObjectType.DISCLOSURE}>
-                    {data.name}
+                  <ObjectLink id={data.id} type={EObjectType.UTLEVERING}>
+                    {data.navn}
                   </ObjectLink>
                 </Cell>
                 <Cell>
-                  <ObjectLink id={data.recipient.code} type={EListName.THIRD_PARTY}>
-                    {data.recipient.shortName}
+                  <ObjectLink id={data.mottaker.code} type={EListName.THIRD_PARTY}>
+                    {data.mottaker.shortName}
                   </ObjectLink>
                 </Cell>
                 <Cell>
                   <ul className='flex flex-col pl-4 list-disc'>
-                    {data.processes.map((process) => (
+                    {data.behandlinger.map((process) => (
                       <li key={process.id} className='mr-2.5'>
                         <ObjectLink id={process.id} type={EObjectType.PROCESS}>
                           B{process.number}{' '}
@@ -246,7 +254,9 @@ export const DisclosureListPage = () => {
                     ))}
                   </ul>
                 </Cell>
-                <Cell $style={{ textAlign: 'center' }}>{data.legalBases ? 'Ja' : 'Nei'}</Cell>
+                <Cell $style={{ textAlign: 'center' }}>
+                  {data.behandlingsgrunnlagAntall ? 'Ja' : 'Nei'}
+                </Cell>
               </Row>
             ))}
           </Table.Body>
@@ -267,13 +277,13 @@ export const DisclosureListPage = () => {
         title='Opprett utlevering til ekstern part'
         isOpen={showCreateModal}
         initialValues={initialFormValues}
-        submit={handleCreateDisclosure}
+        submit={handleCreateUtlevering}
         onClose={() => {
           setShowCreateModal(false)
           setError(undefined)
         }}
         errorOnCreate={error}
-        disableRecipientField={false}
+        disableMottakerField={false}
       />
     </>
   )

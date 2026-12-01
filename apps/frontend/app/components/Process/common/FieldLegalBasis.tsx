@@ -7,10 +7,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ESensitivityLevel } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import {
-  IDisclosureFormValues,
   ILegalBasisFormValues,
   IPolicyFormValues,
   IProcessFormValues,
+  IUtleveringFormValues,
 } from '../../../constants'
 import { ListLegalBases } from '../../common/LegalBasis'
 import CardLegalBasis from '../Accordion/CardLegalBasis'
@@ -19,7 +19,7 @@ type TFieldLegalBasisProps = {
   formikBag:
     | FormikProps<IProcessFormValues>
     | FormikProps<IPolicyFormValues>
-    | FormikProps<IDisclosureFormValues>
+    | FormikProps<IUtleveringFormValues>
   openArt6OnEmpty?: boolean
   codelistUtils: ICodelistProps
   layout?: 'horizontal' | 'vertical'

@@ -94,7 +94,7 @@ public class AuditVersion {
     }
 
     private String findName(JsonNode json) {
-        // Databehandler bruker norske feltnavn ("navn"), øvrige entiteter "name"
+        // Databehandler og Utlevering bruker norske feltnavn ("navn"), øvrige entiteter "name"
         var data = json.get("data");
         if (json.has("name")) {
             return json.get("name").textValue();

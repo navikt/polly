@@ -4,11 +4,6 @@ import { isEqual } from 'lodash'
 import queryString from 'query-string'
 import { Dispatch, SetStateAction } from 'react'
 import {
-  convertDisclosureToFormValues,
-  getDisclosuresByProcessId,
-  updateDisclosure,
-} from '@/api/DisclosureApi'
-import {
   createPolicies,
   createPolicy,
   deletePoliciesByProcessId,
@@ -16,6 +11,11 @@ import {
   updatePolicy,
 } from '@/api/PolicyApi'
 import { deleteProcess, getProcess, updateProcess } from '@/api/ProcessApi'
+import {
+  convertUtleveringToFormValues,
+  getUtleveringerByBehandlingId,
+  updateUtlevering,
+} from '@/api/UtleveringApi'
 import { ESection } from '@/components/mainPages/ProcessPage'
 import {
   EBehandlingsNivaa,
@@ -51,7 +51,7 @@ export const handleDeleteProcess = async (
     setErrorProcessModal('')
     return true
   } catch (error: any) {
-    if (error.response.data.message.includes('disclosure(s)')) {
+    if (error.response.data.message.includes('utlevering(er)')) {
       setErrorProcessModal('Du kan ikke slette behandlinger med eksisterende utleveringer.')
       return false
     }
@@ -115,28 +115,28 @@ export const handleEditProcess = async (
         ])
       }
     } else {
-      const disclosures = await getDisclosuresByProcessId(updatedProcess.id)
-      const removedDisclosures = disclosures.filter(
-        (disclosure) => !values.disclosures.map((value) => value.id).includes(disclosure.id)
+      const utleveringer = await getUtleveringerByBehandlingId(updatedProcess.id)
+      const removedUtleveringer = utleveringer.filter(
+        (utlevering) => !values.disclosures.map((value) => value.id).includes(utlevering.id)
       )
-      const addedDisclosures = values.disclosures.filter(
-        (disclosure) => !disclosures.map((value) => value.id).includes(disclosure.id)
+      const addedUtleveringer = values.disclosures.filter(
+        (utlevering) => !utleveringer.map((value) => value.id).includes(utlevering.id)
       )
-      removedDisclosures.forEach((disclosure) =>
-        updateDisclosure(
-          convertDisclosureToFormValues({
-            ...disclosure,
-            processIds: [
-              ...disclosure.processIds.filter((process) => process !== updatedProcess.id),
+      removedUtleveringer.forEach((utlevering) =>
+        updateUtlevering(
+          convertUtleveringToFormValues({
+            ...utlevering,
+            behandlingIder: [
+              ...utlevering.behandlingIder.filter((process) => process !== updatedProcess.id),
             ],
           })
         )
       )
-      addedDisclosures.forEach((disclosure) =>
-        updateDisclosure(
-          convertDisclosureToFormValues({
-            ...disclosure,
-            processIds: [...disclosure.processIds, updatedProcess.id],
+      addedUtleveringer.forEach((utlevering) =>
+        updateUtlevering(
+          convertUtleveringToFormValues({
+            ...utlevering,
+            behandlingIder: [...utlevering.behandlingIder, updatedProcess.id],
           })
         )
       )

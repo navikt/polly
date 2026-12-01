@@ -3,7 +3,7 @@
 import { BodyShort, Button, Heading, Link, List, Modal } from '@navikt/ds-react'
 import { useContext } from 'react'
 import { IUserContext, UserContext } from '@/provider/userProvider'
-import { IDisclosure, IProcess } from '../../../constants'
+import { IProcess, IUtlevering } from '../../../constants'
 
 interface IDeleteProcessProps {
   onClose: () => void
@@ -11,7 +11,7 @@ interface IDeleteProcessProps {
   process: IProcess
   submitDeleteProcess: (process: IProcess) => Promise<boolean>
   errorProcessModal: string
-  disclosures: IDisclosure[]
+  disclosures: IUtlevering[] // TODO: utleveringer
 }
 
 export const DeleteProcessModal = (props: IDeleteProcessProps) => {

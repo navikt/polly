@@ -22,8 +22,8 @@ public interface AlertRepository extends JpaRepository<GenericStorage, UUID>, Al
     @Query(value = "select * from generic_storage where cast(data ->> 'processId' as uuid) in ?1 and type = 'ALERT_EVENT'", nativeQuery = true)
     List<GenericStorage> findByProcessIds(List<UUID> processIds);
 
-    @Query(value = "select * from generic_storage where data ->> 'disclosureId' = cast(?1 as text) and type = 'ALERT_EVENT'", nativeQuery = true)
-    List<GenericStorage> findByDisclosureId(UUID disclosureId);
+    @Query(value = "select * from generic_storage where data ->> 'disclosureId' = cast(?1 as text) and type = 'ALERT_EVENT'", nativeQuery = true) // TODO: utleveringId
+    List<GenericStorage> findByDisclosureId(UUID disclosureId); // TODO: findByUtleveringId, utleveringId
 
     // Merk: Ikke sjekk for optimistisk låsing
     @Modifying
@@ -39,6 +39,6 @@ public interface AlertRepository extends JpaRepository<GenericStorage, UUID>, Al
     int deleteByProcessId(UUID processId);
 
     @Modifying
-    @Query(value = "delete from generic_storage where data ->> 'disclosureId' = cast(?1 as text) and type = 'ALERT_EVENT'", nativeQuery = true)
-    int deleteByDisclosureId(UUID disclosureId);
+    @Query(value = "delete from generic_storage where data ->> 'disclosureId' = cast(?1 as text) and type = 'ALERT_EVENT'", nativeQuery = true) // TODO: utleveringId
+    int deleteByDisclosureId(UUID disclosureId); // TODO: deleteByUtleveringId, utleveringId
 }

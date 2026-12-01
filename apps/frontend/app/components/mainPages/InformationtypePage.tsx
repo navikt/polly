@@ -5,17 +5,17 @@ import { Heading, Loader } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
 import { getCodelistUsageByListName } from '@/api/CodelistApi'
-import { getDisclosuresByInformationTypeId } from '@/api/DisclosureApi'
 import { getDocumentsForInformationType } from '@/api/DocumentApi'
 import { getInformationType } from '@/api/InfoTypeApi'
 import { getPoliciesForInformationType } from '@/api/PolicyApi'
+import { getUtleveringerByOpplysningstypeId } from '@/api/UtleveringApi'
 import {
   ICategoryUsage,
   ICodeUsage,
-  IDisclosure,
   IDocument,
   IInformationType,
   IPolicy,
+  IUtlevering,
 } from '@/constants'
 import { EListName } from '@/constants/codelistConstant'
 import { IUserContext, UserContext } from '@/provider/userProvider'
@@ -36,7 +36,7 @@ const InformationtypePage = () => {
   const [informationTypeId, setInformationTypeId] = useState(params.id)
   const [informationtype, setInformationtype] = useState<IInformationType>()
   const [policies, setPolicies] = useState<IPolicy[]>()
-  const [disclosures, setDisclosures] = useState<IDisclosure[]>()
+  const [utleveringer, setUtleveringer] = useState<IUtlevering[]>()
   const [documents, setDocuments] = useState<IDocument[]>()
   const [categoryUsages, setCategoryUsages] = useState<ICodeUsage[]>()
 
@@ -57,7 +57,7 @@ const InformationtypePage = () => {
       try {
         setInformationtype(await getInformationType(informationTypeId))
         setPolicies((await getPoliciesForInformationType(informationTypeId)).content)
-        setDisclosures(await getDisclosuresByInformationTypeId(informationTypeId))
+        setUtleveringer(await getUtleveringerByOpplysningstypeId(informationTypeId))
         setDocuments((await getDocumentsForInformationType(informationTypeId)).content)
       } catch (error: any) {
         setError(error.message)
@@ -79,7 +79,7 @@ const InformationtypePage = () => {
           <InformationtypeMetadata
             informationtype={informationtype}
             policies={policies}
-            disclosures={disclosures}
+            utleveringer={utleveringer}
             documents={documents}
           />
         )}

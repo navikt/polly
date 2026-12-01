@@ -73,7 +73,7 @@ public class WebSecurityConfig {
                 "/term/**",
                 "/aaregavtale/**",
                 "/team/**",
-                "/disclosure/**",
+                "/utlevering/**",
                 "/document/**",
                 "/settings/**",
                 "/event/**",

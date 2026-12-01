@@ -1,6 +1,5 @@
 package no.nav.data.polly.alert;
 
-
 import no.nav.data.common.storage.domain.GenericStorage;
 import no.nav.data.common.storage.domain.StorageType;
 import no.nav.data.polly.IntegrationTestBase;
@@ -10,21 +9,21 @@ import no.nav.data.polly.alert.domain.AlertEvent;
 import no.nav.data.polly.alert.domain.AlertEventType;
 import no.nav.data.polly.alert.domain.AlertRepository;
 import no.nav.data.polly.alert.dto.DisclosureAlert;
-import no.nav.data.polly.disclosure.DisclosureService;
-import no.nav.data.polly.disclosure.dto.DisclosureRequest;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.informationtype.domain.InformationTypeData;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.process.domain.Process;
 import no.nav.data.polly.process.domain.ProcessData;
+import no.nav.data.polly.test.TestRestTemplate;
+import no.nav.data.polly.utlevering.UtleveringService;
+import no.nav.data.polly.utlevering.dto.UtleveringRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import no.nav.data.polly.test.TestRestTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -45,7 +44,7 @@ public class AlertIT extends IntegrationTestBase {
     @Autowired
     private AlertRepository alertRepository;
     @Autowired
-    private DisclosureService disclosureService;
+    private UtleveringService utleveringService;
 
     @BeforeEach
     void setUp() {
@@ -122,38 +121,38 @@ public class AlertIT extends IntegrationTestBase {
         }
 
         @Nested
-        class Disclosure {
+        class Disclosure { // TODO: Utlevering
 
             @Test
             void noAlerts() {
-                var discReq = createDiscReq().withLegalBases(List.of(createLegalBasisRequest()));
-                var disc = disclosureService.save(discReq);
+                var discReq = createDiscReq().withBehandlingsgrunnlag(List.of(createLegalBasisRequest()));
+                var disc = utleveringService.save(discReq);
 
-                DisclosureAlert alert = alertService.checkAlertsForDisclosure(disc.getId());
-                assertThat(alert.getDisclosureId()).isEqualTo(disc.getId());
+                DisclosureAlert alert = alertService.checkAlertsForDisclosure(disc.getId()); // TODO: UtleveringAlert, checkAlertsForUtlevering
+                assertThat(alert.getDisclosureId()).isEqualTo(disc.getId()); // TODO: getUtleveringId
                 assertThat(alert.isMissingArt6()).isFalse();
             }
 
             @Test
             void hasArt6() {
-                var disc = disclosureService.save(createDiscReq());
+                var disc = utleveringService.save(createDiscReq());
 
-                DisclosureAlert alert = alertService.checkAlertsForDisclosure(disc.getId());
-                assertThat(alert.getDisclosureId()).isEqualTo(disc.getId());
+                DisclosureAlert alert = alertService.checkAlertsForDisclosure(disc.getId()); // TODO: UtleveringAlert, checkAlertsForUtlevering
+                assertThat(alert.getDisclosureId()).isEqualTo(disc.getId()); // TODO: getUtleveringId
                 assertThat(alert.isMissingArt6()).isTrue();
             }
         }
     }
 
-    private DisclosureRequest createDiscReq() {
-        return DisclosureRequest
+    private UtleveringRequest createDiscReq() {
+        return UtleveringRequest
                 .builder()
-                .name("disc1")
-                .description("newdisclosure")
-                .recipient("SKATT")
-                .recipientPurpose("AAP")
-                .confidentialityDescription("Test Aheve")
-                .assessedConfidentiality(true)
+                .navn("disc1")
+                .ytterligereBeskrivelse("newdisclosure")
+                .mottaker("SKATT")
+                .formal("AAP")
+                .unntakTaushetspliktBeskrivelse("Test Aheve")
+                .unntakTaushetspliktVurdert(true)
                 .build();
     }
 
@@ -218,21 +217,21 @@ public class AlertIT extends IntegrationTestBase {
         }
 
         @Nested
-        class Disclosure {
+        class Disclosure { // TODO: Utlevering
 
             @Test
             void noDiscEvents() {
-                var discReq = createDiscReq().withLegalBases(List.of(createLegalBasisRequest()));
-                var disc = disclosureService.save(discReq);
+                var discReq = createDiscReq().withBehandlingsgrunnlag(List.of(createLegalBasisRequest()));
+                var disc = utleveringService.save(discReq);
 
-                var events = alertRepository.findByDisclosureId(disc.getId());
+                var events = alertRepository.findByDisclosureId(disc.getId()); // TODO: findByUtleveringId
                 assertThat(events).isEmpty();
             }
 
             @Test
             void noArt6() {
-                var disc = disclosureService.save(createDiscReq());
-                var events = alertRepository.findByDisclosureId(disc.getId());
+                var disc = utleveringService.save(createDiscReq());
+                var events = alertRepository.findByDisclosureId(disc.getId()); // TODO: findByUtleveringId
                 assertThat(events).hasSize(1);
             }
         }

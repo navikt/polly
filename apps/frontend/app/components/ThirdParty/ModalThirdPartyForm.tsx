@@ -23,7 +23,7 @@ import { KeyboardEvent, useContext, useEffect, useState } from 'react'
 import { EListName, ICountryCode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { getAvdelingOptions } from '../../api/NomApi'
-import { IDisclosureFormValues, IDocument, TOption } from '../../constants'
+import { IDocument, IUtleveringFormValues, TOption } from '../../constants'
 import BoolField from '../Process/common/BoolField'
 import FieldLegalBasis from '../Process/common/FieldLegalBasis'
 import { Error, ModalLabel } from '../common/ModalSchema'
@@ -32,7 +32,7 @@ import SelectInformationTypes from '../common/SelectInformationTypes'
 import SelectProcess from '../common/SelectProcess'
 import { renderTagList } from '../common/TagList'
 import FieldProductTeam from '../common/form/FieldProductTeam'
-import { disclosureSchema } from '../common/schemaValidation'
+import { utleveringSchema } from '../common/schemaValidation'
 
 type TFormikError = unknown
 
@@ -41,43 +41,44 @@ const pathToAnchorId = (path: string): string => path.replace(/[^a-zA-Z0-9_-]/g,
 const ANCHOR_ID_PREFIX = 'thirdparty-'
 
 const errorSummaryFieldOrder: string[] = [
-  'recipient',
-  'name',
-  'recipientPurpose',
-  'description',
+  'mottaker',
+  'navn',
+  'formal',
+  'ytterligereBeskrivelse',
   'processes',
   'informationTypes',
   'document',
-  'administrationArchiveCaseNumber',
-  'abroad.abroad',
-  'abroad.countries',
-  'abroad.refToAgreement',
-  'abroad.businessArea',
-  'assessedConfidentiality',
-  'confidentialityDescription',
-  'nomDepartmentId',
-  'productTeams',
+  'p360Saksnummer',
+  'utenforEuEos.utleveresPersonopplysningerUtenforEuEos',
+  'utenforEuEos.land',
+  'utenforEuEos.trygdeavtalereferanse',
+  'utenforEuEos.trygdeomrade',
+  'unntakTaushetspliktVurdert',
+  'unntakTaushetspliktBeskrivelse',
+  'nomAvdelingId',
+  'team',
   'legalBasesOpen',
 ]
 
 const errorSummaryFieldLabels: Record<string, string> = {
-  recipient: 'Mottaker',
-  name: 'Navn på utlevering',
-  recipientPurpose: 'Formål med utlevering',
-  description: 'Ytterligere beskrivelse',
+  mottaker: 'Mottaker',
+  navn: 'Navn på utlevering',
+  formal: 'Formål',
+  ytterligereBeskrivelse: 'Ytterligere beskrivelse',
   processes: 'Relaterte behandlinger',
   informationTypes: 'Opplysningstyper',
   document: 'Dokument',
-  administrationArchiveCaseNumber: 'Saksnummer i adminstrativt arkiv',
-  'abroad.abroad': 'Utleveres personopplysningene til utlandet?',
-  'abroad.countries': 'Land',
-  'abroad.refToAgreement': 'Oppgi referanse til trygdeavtale',
-  'abroad.businessArea': 'Trygdeområde',
-  assessedConfidentiality: 'Hjemmel for unntak fra taushetsplikt er vurdert',
-  confidentialityDescription: 'Begrunnelse / hjemmel for unntak fra taushetsplikt',
-  nomDepartmentId: 'Avdeling',
-  productTeams: 'Team (Oppslag i Teamkatalogen)',
-  legalBasesOpen: 'Behandlingsgrunnlag',
+  p360Saksnummer: 'Saksnummer i Public 360',
+  'utenforEuEos.utleveresPersonopplysningerUtenforEuEos':
+    'Utleveres personopplysningene til land utenfor EU/EØS?',
+  'utenforEuEos.land': 'Land',
+  'utenforEuEos.trygdeavtalereferanse': 'Oppgi referanse til trygdeavtale',
+  'utenforEuEos.trygdeomrade': 'Trygdeområde',
+  unntakTaushetspliktVurdert: 'Hjemmel for unntak fra taushetsplikt er vurdert',
+  unntakTaushetspliktBeskrivelse: 'Begrunnelse / hjemmel for unntak fra taushetsplikt',
+  nomAvdelingId: 'Avdeling',
+  team: 'Team (Oppslag i Teamkatalogen)',
+  legalBasesOpen: 'Behandlingsgrunnlag for hele behandlingen',
 }
 
 const errorSummaryOrderIndex = (path: string): number => {
@@ -153,30 +154,30 @@ const focusById = (anchorId: string) => {
 
 const fieldId = (fieldName: string) => `${ANCHOR_ID_PREFIX}${pathToAnchorId(fieldName)}`
 
-interface IFieldRecipientProps {
+interface IFieldMottakerProps {
   value?: string
   disabled: boolean | undefined
 }
 
-const FieldRecipient = (props: IFieldRecipientProps) => {
+const FieldMottaker = (props: IFieldMottakerProps) => {
   const { value, disabled } = props
-  const [recipientValue, setRecipientValue] = useState<string>(value ? value : '')
+  const [mottakerValue, setMottakerValue] = useState<string>(value ? value : '')
   const { utils: codelistUtils } = useContext(CodelistContext)
 
   return (
-    <Field name='recipient'>
-      {({ form }: FieldProps<IDisclosureFormValues>) => (
+    <Field name='mottaker'>
+      {({ form }: FieldProps<IUtleveringFormValues>) => (
         <Select
           className='w-full'
-          id={fieldId('recipient')}
+          id={fieldId('mottaker')}
           label=''
           hideLabel
           aria-label='Velg mottaker'
           onChange={(event) => {
-            setRecipientValue(event.target.value)
-            form.setFieldValue('recipient', event.target.value ? event.target.value : undefined)
+            setMottakerValue(event.target.value)
+            form.setFieldValue('mottaker', event.target.value ? event.target.value : undefined)
           }}
-          value={recipientValue}
+          value={mottakerValue}
           disabled={disabled}
         >
           <option value=''>Velg mottaker</option>
@@ -202,7 +203,7 @@ const FieldTextarea = (props: IFieldTextareaProps) => {
 
   return (
     <Field name={fieldName}>
-      {({ field, form }: FieldProps<string, IDisclosureFormValues>) => {
+      {({ field, form }: FieldProps<string, IUtleveringFormValues>) => {
         const fieldError = getIn(form.errors, fieldName)
         const message = typeof fieldError === 'string' ? fieldError : undefined
         const showError = !!message && (!!getIn(form.touched, fieldName) || form.submitCount > 0)
@@ -237,7 +238,7 @@ const FieldInput = (props: IFieldInputProps) => {
 
   return (
     <Field name={fieldName}>
-      {({ field, form }: FieldProps<string, IDisclosureFormValues>) => {
+      {({ field, form }: FieldProps<string, IUtleveringFormValues>) => {
         const fieldError = getIn(form.errors, fieldName)
         const message = typeof fieldError === 'string' ? fieldError : undefined
         const showError = !!message && (!!getIn(form.touched, fieldName) || form.submitCount > 0)
@@ -260,15 +261,15 @@ const FieldInput = (props: IFieldInputProps) => {
 type TModalThirdPartyProps = {
   title?: string
   isOpen: boolean
-  disableRecipientField?: boolean | undefined
-  initialValues: IDisclosureFormValues
+  disableMottakerField?: boolean | undefined
+  initialValues: IUtleveringFormValues
   errorOnCreate: any | undefined
-  submit: (values: IDisclosureFormValues) => void
+  submit: (values: IUtleveringFormValues) => void
   onClose: () => void
 }
 
 const ModalThirdParty = (props: TModalThirdPartyProps) => {
-  const { submit, errorOnCreate, onClose, isOpen, disableRecipientField, initialValues, title } =
+  const { submit, errorOnCreate, onClose, isOpen, disableMottakerField, initialValues, title } =
     props
   const [alleAvdelingOptions, setAlleAvdelingOptions] = useState<TOption[]>([])
   const { utils: codelistUtils } = useContext(CodelistContext)
@@ -286,12 +287,12 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
         onSubmit={(values) => {
           submit({
             ...values,
-            processIds: values.processes.map((process) => process.id),
+            behandlingIder: values.processes.map((process) => process.id),
           })
         }}
-        validationSchema={disclosureSchema()}
+        validationSchema={utleveringSchema()}
       >
-        {(formikBag: FormikProps<IDisclosureFormValues>) => (
+        {(formikBag: FormikProps<IUtleveringFormValues>) => (
           <>
             <Modal.Body>
               <div className='w-240 px-8'>
@@ -299,9 +300,9 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                   <div className='w-full mt-4'>
                     <ModalLabel label='Mottaker' fullwidth />
                     <div className='mt-2'>
-                      <FieldRecipient
-                        value={formikBag.values.recipient}
-                        disabled={disableRecipientField}
+                      <FieldMottaker
+                        value={formikBag.values.mottaker}
+                        disabled={disableMottakerField}
                       />
                     </div>
                   </div>
@@ -313,21 +314,18 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                       fullwidth
                     />
                     <div className='mt-2'>
-                      <FieldInput fieldName='name' fieldValue={formikBag.values.name} />
+                      <FieldInput fieldName='navn' fieldValue={formikBag.values.navn} />
                     </div>
                   </div>
 
                   <div className='w-full mt-4'>
                     <ModalLabel
-                      label='Formål med utlevering'
+                      label='Formål'
                       tooltip='Beskriv formålet med utleveringen til mottaker. Eksempel: Formålet er å bidra til at forsikringsselskap kan motta opplysninger fra Nav som er nødvendig for å behandle en forsikringssak.'
                       fullwidth
                     />
                     <div className='mt-2'>
-                      <FieldTextarea
-                        fieldName='recipientPurpose'
-                        fieldValue={formikBag.values.recipientPurpose}
-                      />
+                      <FieldTextarea fieldName='formal' fieldValue={formikBag.values.formal} />
                     </div>
                   </div>
 
@@ -339,12 +337,12 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                     />
                     <div className='mt-2'>
                       <FieldTextarea
-                        fieldName='description'
-                        fieldValue={formikBag.values.description}
+                        fieldName='ytterligereBeskrivelse'
+                        fieldValue={formikBag.values.ytterligereBeskrivelse}
                       />
                     </div>
                   </div>
-                  <Error fieldName='description' fullWidth />
+                  <Error fieldName='ytterligereBeskrivelse' fullWidth />
 
                   <div className='w-full mt-4'>
                     <ModalLabel label='Relaterte behandlinger' fullwidth />
@@ -392,7 +390,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                     />
                     <div className='mt-2' id={fieldId('document')}>
                       <Field name='document'>
-                        {({ form }: FieldProps<IDisclosureFormValues>) => (
+                        {({ form }: FieldProps<IUtleveringFormValues>) => (
                           <SelectDocument
                             form={form}
                             handleChange={(document: IDocument | undefined) => {
@@ -406,48 +404,56 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                   <Error fieldName='document' fullWidth />
 
                   <div className='w-full mt-4'>
-                    <ModalLabel label='Saksnummer i adminstrativt arkiv' fullwidth />
+                    <ModalLabel label='Saksnummer i Public 360' fullwidth />
                     <div className='mt-2'>
                       <FieldInput
-                        fieldName='administrationArchiveCaseNumber'
-                        fieldValue={formikBag.values.administrationArchiveCaseNumber}
+                        fieldName='p360Saksnummer'
+                        fieldValue={formikBag.values.p360Saksnummer}
                       />
                     </div>
                   </div>
-                  <Error fieldName='administrationArchiveCaseNumber' fullWidth />
+                  <Error fieldName='p360Saksnummer' fullWidth />
 
                   <div className='w-full mt-4'>
-                    <ModalLabel label='Utleveres personopplysningene til utlandet?' fullwidth />
-                    <div className='mt-2' id={fieldId('abroad.abroad')}>
+                    <ModalLabel
+                      label='Utleveres personopplysningene til land utenfor EU/EØS?'
+                      fullwidth
+                    />
+                    <div
+                      className='mt-2'
+                      id={fieldId('utenforEuEos.utleveresPersonopplysningerUtenforEuEos')}
+                    >
                       <BoolField
-                        fieldName='abroad.abroad'
-                        value={formikBag.values.abroad.abroad}
+                        fieldName='utenforEuEos.utleveresPersonopplysningerUtenforEuEos'
+                        value={
+                          formikBag.values.utenforEuEos.utleveresPersonopplysningerUtenforEuEos
+                        }
                         direction='horizontal'
                         justifyContent='flex-start'
                       />
                     </div>
                   </div>
 
-                  {formikBag.values.abroad.abroad && (
+                  {formikBag.values.utenforEuEos.utleveresPersonopplysningerUtenforEuEos && (
                     <>
                       <div className='w-full mt-4'>
                         <ModalLabel label='Land' fullwidth />
                         <div className='mt-2'>
                           <FieldArray
-                            name='abroad.countries'
+                            name='utenforEuEos.land'
                             render={(arrayHelpers: FieldArrayRenderProps) => (
                               <div className='w-full'>
                                 <div>
                                   <Select
                                     className='w-full'
-                                    id={fieldId('abroad.countries')}
+                                    id={fieldId('utenforEuEos.land')}
                                     label=''
                                     hideLabel
                                     aria-label='Velg land'
                                     onChange={(event) => {
                                       if (event.target.value) {
-                                        arrayHelpers.form.setFieldValue('abroad.countries', [
-                                          ...formikBag.values.abroad.countries,
+                                        arrayHelpers.form.setFieldValue('utenforEuEos.land', [
+                                          ...formikBag.values.utenforEuEos.land,
                                           event.target.value,
                                         ])
                                       }
@@ -462,7 +468,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                                       }))
                                       .filter(
                                         (code) =>
-                                          !formikBag.values.abroad.countries.includes(code.id)
+                                          !formikBag.values.utenforEuEos.land.includes(code.id)
                                       )
                                       .map((country) => (
                                         <option key={country.id} value={country.id}>
@@ -473,7 +479,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                                 </div>
                                 <div className='mt-2 flex flex-wrap gap-2'>
                                   {renderTagList(
-                                    formikBag.values.abroad.countries.map((country) =>
+                                    formikBag.values.utenforEuEos.land.map((country) =>
                                       codelistUtils.countryName(country)
                                     ),
                                     arrayHelpers
@@ -489,8 +495,8 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                         <ModalLabel label='Oppgi referanse til trygdeavtale' fullwidth />
                         <div className='mt-2'>
                           <FieldInput
-                            fieldName='abroad.refToAgreement'
-                            fieldValue={formikBag.values.abroad.refToAgreement}
+                            fieldName='utenforEuEos.trygdeavtalereferanse'
+                            fieldValue={formikBag.values.utenforEuEos.trygdeavtalereferanse}
                           />
                         </div>
                       </div>
@@ -499,8 +505,8 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                         <ModalLabel label='Trygdeområde' fullwidth />
                         <div className='mt-2'>
                           <FieldInput
-                            fieldName='abroad.businessArea'
-                            fieldValue={formikBag.values.abroad.businessArea}
+                            fieldName='utenforEuEos.trygdeomrade'
+                            fieldValue={formikBag.values.utenforEuEos.trygdeomrade}
                           />
                         </div>
                       </div>
@@ -511,21 +517,21 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                     <ModalLabel label='Hjemmel for unntak fra taushetsplikt er vurdert' fullwidth />
                     <div className='mt-2'>
                       <BoolField
-                        id={fieldId('assessedConfidentiality')}
-                        fieldName='assessedConfidentiality'
-                        value={formikBag.values.assessedConfidentiality}
+                        id={fieldId('unntakTaushetspliktVurdert')}
+                        fieldName='unntakTaushetspliktVurdert'
+                        value={formikBag.values.unntakTaushetspliktVurdert}
                         omitUndefined={true}
                         direction='horizontal'
                         justifyContent='flex-start'
                       />
                     </div>
                   </div>
-                  {formikBag.values.assessedConfidentiality !== undefined && (
+                  {formikBag.values.unntakTaushetspliktVurdert !== undefined && (
                     <>
                       <div className='w-full mt-4'>
                         <ModalLabel
                           label={
-                            formikBag.values.assessedConfidentiality
+                            formikBag.values.unntakTaushetspliktVurdert
                               ? 'Hjemmel for unntak fra taushetsplikt, og ev. referanse til vurderingen'
                               : 'Begrunnelse for at hjemmel for unntak for taushetsplikt ikke er vurdert'
                           }
@@ -533,11 +539,11 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                         />
                         <div className='mt-2'>
                           <FieldTextarea
-                            fieldName='confidentialityDescription'
-                            fieldValue={formikBag.values.confidentialityDescription}
+                            fieldName='unntakTaushetspliktBeskrivelse'
+                            fieldValue={formikBag.values.unntakTaushetspliktBeskrivelse}
                           />
                         </div>
-                        <Error fieldName='confidentialityDescription' fullWidth />
+                        <Error fieldName='unntakTaushetspliktBeskrivelse' fullWidth />
                       </div>
                     </>
                   )}
@@ -555,7 +561,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                         <div className='mt-2'>
                           <Select
                             className='w-full'
-                            id={fieldId('nomDepartmentId')}
+                            id={fieldId('nomAvdelingId')}
                             label='Velg avdeling'
                             hideLabel
                             aria-label='Velg avdeling'
@@ -563,8 +569,8 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                               const selectedValue = event.target.value
 
                               if (!selectedValue) {
-                                await formikBag.setFieldValue('nomDepartmentId', '')
-                                await formikBag.setFieldValue('nomDepartmentName', '')
+                                await formikBag.setFieldValue('nomAvdelingId', '')
+                                await formikBag.setFieldValue('nomAvdelingNavn', '')
                                 return
                               }
 
@@ -572,15 +578,15 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                                 (avdeling) => String(avdeling.value) === selectedValue
                               )
 
-                              await formikBag.setFieldValue('nomDepartmentId', selectedValue)
+                              await formikBag.setFieldValue('nomAvdelingId', selectedValue)
                               await formikBag.setFieldValue(
-                                'nomDepartmentName',
+                                'nomAvdelingNavn',
                                 typeof selected?.label === 'string'
                                   ? selected?.label
                                   : String(selected?.label ?? '')
                               )
                             }}
-                            value={formikBag.values.nomDepartmentId ?? ''}
+                            value={formikBag.values.nomAvdelingId ?? ''}
                           >
                             <option value=''>Velg avdeling</option>
                             {alleAvdelingOptions.map((department) => (
@@ -597,10 +603,10 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                             tooltip='Angi hvilke team som har forvaltningsansvaret for IT-systemene.'
                             fullwidth
                           />
-                          <div className='mt-2' id={fieldId('productTeams')}>
+                          <div className='mt-2' id={fieldId('team')}>
                             <FieldProductTeam
-                              productTeams={formikBag.values.productTeams || []}
-                              fieldName='productTeams'
+                              productTeams={formikBag.values.team || []}
+                              fieldName='team'
                             />
                           </div>
                         </div>
@@ -609,7 +615,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
 
                     <div>
                       <h3 className='text-xl font-semibold mb-4' id={fieldId('legalBasesOpen')}>
-                        Behandlingsgrunnlag
+                        Behandlingsgrunnlag for hele behandlingen
                       </h3>
                       <div className='mt-4'>
                         <FieldLegalBasis

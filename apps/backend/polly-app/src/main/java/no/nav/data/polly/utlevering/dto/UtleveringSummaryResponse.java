@@ -1,4 +1,4 @@
-package no.nav.data.polly.disclosure.dto;
+package no.nav.data.polly.utlevering.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -15,13 +15,13 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"id", "name", "description", "recipient", "processes", "legalBases"})
-public class DisclosureSummaryResponse {
+@JsonPropertyOrder({"id", "navn", "mottaker", "behandlinger", "behandlingsgrunnlagAntall"})
+public class UtleveringSummaryResponse {
 
     private UUID id;
-    private String name;
-    private CodelistResponse recipient;
-    private List<ProcessVeryShortResponse> processes;
-    private Integer legalBases;
+    private String navn;
+    private CodelistResponse mottaker;
+    private List<ProcessVeryShortResponse> behandlinger;
+    private Integer behandlingsgrunnlagAntall;
 
 }

@@ -2,15 +2,15 @@
 import { Loader } from '@navikt/ds-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { getDisclosure } from '@/api/DisclosureApi'
+import { getUtlevering } from '@/api/UtleveringApi'
 
 const Page = () => {
   const router = useRouter()
   const { id } = useParams<{ id: string }>()
 
   useEffect(() => {
-    getDisclosure(id).then((disclosure) => {
-      router.replace(`/thirdparty/${disclosure.recipient.code}/disclosure/${id}`)
+    getUtlevering(id).then((utlevering) => {
+      router.replace(`/thirdparty/${utlevering.mottaker.code}/utlevering/${id}`)
     })
   }, [id, router])
 

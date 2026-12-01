@@ -26,13 +26,13 @@ import {
   EProcessStatus,
   EPvkVurdering,
   IDatabehandler,
-  IDisclosure,
   IDpia,
   ILegalBasis,
   INomData,
   INomSeksjon,
   IProcess,
   IPvkDokumentShort,
+  IUtlevering,
 } from '../../../constants'
 import { env } from '../../../util/env'
 import {
@@ -108,11 +108,11 @@ export const processStatusText = (status: EProcessStatus | undefined) => {
 
 interface IProcessDataProps {
   process: IProcess
-  disclosures: IDisclosure[]
+  disclosures: IUtlevering[] // TODO: utleveringer
   codelistUtils: ICodelistProps
   forUnderordnetBehandlinger: boolean
   overordnetBehandling?: IProcess
-  overordnetBehandlingUtleveringer?: IDisclosure[]
+  overordnetBehandlingUtleveringer?: IUtlevering[]
 }
 
 const ProcessData = (props: IProcessDataProps) => {
@@ -637,16 +637,16 @@ const ProcessData = (props: IProcessDataProps) => {
           <div>
             {checkForAaregDispatcher(process) ? (
               <>
-                <RouteLink href={'/disclosure?process=' + process.id}>
+                <RouteLink href={'/utlevering?behandling=' + process.id}>
                   Lenke til side for utleveringer
                 </RouteLink>
               </>
             ) : (
               <ul className='list-disc pl-5'>
-                {disclosures.map((value: IDisclosure) => (
+                {disclosures.map((value: IUtlevering) => (
                   <li key={value.id}>
-                    <ObjectLink id={value.id} type={EObjectType.DISCLOSURE}>
-                      {value.recipient.shortName}: {value.name}
+                    <ObjectLink id={value.id} type={EObjectType.UTLEVERING}>
+                      {value.mottaker.shortName}: {value.navn}
                     </ObjectLink>
                   </li>
                 ))}

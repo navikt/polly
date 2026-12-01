@@ -13,8 +13,8 @@ import no.nav.data.polly.alert.AlertService;
 import no.nav.data.polly.codelist.codeusage.CodeUsageService;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodeUsageResponse;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import no.nav.data.polly.policy.domain.PolicyRepository;
 import no.nav.data.polly.process.domain.BehandlingsNivaa;
 import no.nav.data.polly.process.domain.Process;
@@ -54,7 +54,7 @@ import static no.nav.data.common.utils.StreamUtils.union;
 public class ProcessService {
 
     private final ProcessRepository processRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final ResourceService resourceService;
     private final AlertService alertService;
     private final CodeUsageService codeUsageService;
@@ -123,9 +123,9 @@ public class ProcessService {
     public Process deleteById(UUID id, Integer expectedVersion) {
         Process process = processRepository.findById(id).orElseThrow(() -> new NotFoundException("Cannot find Process with id=" + id));
         
-        List<Disclosure> disclosures = disclosureRepository.findByProcessId(id);
-        if (!disclosures.isEmpty()) {
-            throw new ValidationException(String.format("Process %s is used by %d disclosure(s)", id, disclosures.size()));
+        List<Utlevering> utleveringer = utleveringRepository.findByBehandling(id);
+        if (!utleveringer.isEmpty()) {
+            throw new ValidationException(String.format("Process %s is used by %d utlevering(er)", id, utleveringer.size()));
         }
 
         OptimisticLockingUtil.checkVersion(process, expectedVersion); // ObjectOptimisticLockingFailureException if wrong version

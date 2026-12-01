@@ -6,8 +6,8 @@ import no.nav.data.common.exceptions.NotFoundException;
 import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.common.utils.OptimisticLockingUtil;
 import no.nav.data.polly.alert.AlertService;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.document.domain.DocumentRepository;
 import no.nav.data.polly.informationtype.domain.InformationType;
@@ -31,7 +31,7 @@ public class InformationTypeService {
     private final InformationTypeRepository repository;
     private final PolicyRepository policyRepository;
     private final DocumentRepository documentRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final AlertService alertService;
 
     @Transactional
@@ -78,9 +78,9 @@ public class InformationTypeService {
         if (!documents.isEmpty()) {
             throw new ValidationException(String.format("InformationType %s is used by %d document(s)", id, documents.size()));
         }
-        List<Disclosure> disclosures = disclosureRepository.findByInformationTypeId(id);
-        if (!disclosures.isEmpty()) {
-            throw new ValidationException(String.format("InformationType %s is used by %d disclosure(s)", id, disclosures.size()));
+        List<Utlevering> utleveringer = utleveringRepository.findByOpplysningstype(id);
+        if (!utleveringer.isEmpty()) {
+            throw new ValidationException(String.format("InformationType %s is used by %d utlevering(er)", id, utleveringer.size()));
         }
         OptimisticLockingUtil.checkVersion(infoType, expectedVersion);
 

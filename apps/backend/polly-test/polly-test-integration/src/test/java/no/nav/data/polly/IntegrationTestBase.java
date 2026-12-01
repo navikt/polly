@@ -12,9 +12,8 @@ import no.nav.data.polly.IntegrationTestBase.Initializer;
 import no.nav.data.polly.codelist.CodelistStub;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.disclosure.domain.Disclosure;
-import no.nav.data.polly.disclosure.domain.DisclosureData;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
+import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
+import no.nav.data.polly.databehandler.dto.DatabehandlerRequest;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.document.domain.DocumentData;
 import no.nav.data.polly.document.domain.DocumentData.InformationTypeUse;
@@ -53,12 +52,13 @@ import no.nav.data.polly.process.dto.sub.DpiaRequest;
 import no.nav.data.polly.process.dto.sub.DpiaResponse;
 import no.nav.data.polly.process.dto.sub.RetentionRequest;
 import no.nav.data.polly.process.dto.sub.RetentionResponse;
-import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
-import no.nav.data.polly.databehandler.dto.DatabehandlerRequest;
 import no.nav.data.polly.teams.teamcat.TeamcatTeamClient;
 import no.nav.data.polly.term.catalog.CatalogTerm;
 import no.nav.data.polly.test.TestConfig;
 import no.nav.data.polly.test.TestConfig.MockFilter;
+import no.nav.data.polly.utlevering.domain.Utlevering;
+import no.nav.data.polly.utlevering.domain.UtleveringData;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -117,7 +117,7 @@ public abstract class IntegrationTestBase {
     @Autowired
     protected PolicyRepository policyRepository;
     @Autowired
-    protected DisclosureRepository disclosureRepository;
+    protected UtleveringRepository utleveringRepository;
     @Autowired
     protected DocumentRepository documentRepository;
     @Autowired
@@ -153,7 +153,7 @@ public abstract class IntegrationTestBase {
 
     private void delete() {
         genericStorageRepository.deleteAll();
-        disclosureRepository.deleteAll();
+        utleveringRepository.deleteAll();
         documentRepository.deleteAll();
         policyRepository.deleteAll();
         informationTypeRepository.deleteAll();
@@ -363,14 +363,14 @@ public abstract class IntegrationTestBase {
                 .build();
     }
 
-    protected Disclosure createDisclosure(String recipientCode, String gdpr, String nationalLaw) {
-        return Disclosure.builder()
-                .data(DisclosureData.builder()
-                        .description("disc desc")
-                        .recipient(recipientCode)
-                        .recipientPurpose("recipient purpose")
-                        .start(LocalDate.now()).end(LocalDate.now())
-                        .legalBasis(createLegalBasis(gdpr, nationalLaw, "§ 2-1"))
+    protected Utlevering createUtlevering(String mottakerCode, String gdpr, String nationalLaw) {
+        return Utlevering.builder()
+                .data(UtleveringData.builder()
+                        .ytterligereBeskrivelse("disc desc")
+                        .mottaker(mottakerCode)
+                        .formal("recipient purpose")
+                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now())
+                        .leggTilBehandlingsgrunnlag(createLegalBasis(gdpr, nationalLaw, "§ 2-1"))
                         .build())
                 .build();
     }

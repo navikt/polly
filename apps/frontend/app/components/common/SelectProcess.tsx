@@ -3,12 +3,12 @@ import { useContext } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { getProcessesByPurpose, searchProcess } from '../../api/GetAllApi'
-import { IDisclosureFormValues, IProcess, IProcessShort } from '../../constants'
+import { IProcess, IProcessShort, IUtleveringFormValues } from '../../constants'
 import CustomSearchSelect from './AsyncSelectComponents'
 import { renderTagList } from './TagList'
 
 type TSelectProcessProps = {
-  formikBag: FormikProps<IDisclosureFormValues>
+  formikBag: FormikProps<IUtleveringFormValues>
   inputId?: string
   hasError?: boolean
 }

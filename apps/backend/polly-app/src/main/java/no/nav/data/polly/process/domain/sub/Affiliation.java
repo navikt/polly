@@ -30,7 +30,7 @@ public class Affiliation implements Serializable {
     private List<String> subDepartments;
     private List<String> productTeams;
     private List<String> products;
-    private List<String> disclosureDispatchers;
+    private List<String> disclosureDispatchers; // TODO: avsendere (egentlig utleveringAvsendere)
 
     // TODO: Avhengighet utover
     public CodelistResponse getDepartmentCodeResponse() {

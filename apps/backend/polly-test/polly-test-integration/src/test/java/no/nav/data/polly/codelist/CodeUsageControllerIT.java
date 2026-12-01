@@ -107,14 +107,14 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
         @ParameterizedTest
         @CsvSource({"THIRD_PARTY,SKATTEETATEN,1", "THIRD_PARTY,ARBEIDSGIVER,0", "GDPR_ARTICLE,ART61E,1", "GDPR_ARTICLE,ART92A,0", "NATIONAL_LAW,FTRL,1",
                 "NATIONAL_LAW,OTHER_LAW,0"})
-        void findDisclosures(String list, String code, int expectedCountDisclosures) {
-            assertThat(expectedCountDisclosures).isEqualTo(countDisclosures(getForListAndCode(list, code)));
+        void findDisclosures(String list, String code, int expectedCountDisclosures) { // TODO: findUtleveringer, expectedCountUtleveringer
+            assertThat(expectedCountDisclosures).isEqualTo(countDisclosures(getForListAndCode(list, code))); // TODO: expectedCountUtleveringer, countUtleveringer
         }
 
         @ParameterizedTest
         @CsvSource({"SUBJECT_CATEGORY,BRUKER,1", "SUBJECT_CATEGORY,OTHER_SUBCAT,0"})
-        void findDocuments(String list, String code, int expectedCountDisclosures) {
-            assertThat(expectedCountDisclosures).isEqualTo(countDocuments(getForListAndCode(list, code)));
+        void findDocuments(String list, String code, int expectedCountDisclosures) { // TODO: expectedCountUtleveringer
+            assertThat(expectedCountDisclosures).isEqualTo(countDocuments(getForListAndCode(list, code))); // TODO: expectedCountUtleveringer
         }
 
         @ParameterizedTest
@@ -160,7 +160,7 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
                 "NATIONAL_LAW,FTRL,0,2,2,0,1,0,0", "GDPR_ARTICLE,ART61E,0,2,2,0,1,0,0,0",
                 "TRANSFER_GROUNDS_OUTSIDE_EU,APPROVED_THIRD_COUNTRY,0,0,0,0,0,0,1"
         })
-        void replaceCodelistUsage(String list, String code, int informationTypes, int policies, int processes, int dpProcesses, int disclosures, int documents, int processors) {
+        void replaceCodelistUsage(String list, String code, int informationTypes, int policies, int processes, int dpProcesses, int disclosures, int documents, int processors) { // TODO: disclosures → utleveringer
             String newCode = "REPLACECODE";
             codelistService.save(List.of(createCodelist(list, newCode)));
 
@@ -173,7 +173,7 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
             assertThat(replace.getPolicies()).hasSize(policies);
             assertThat(replace.getProcesses()).hasSize(processes);
             assertThat(replace.getDpProcesses()).hasSize(dpProcesses);
-            assertThat(replace.getDisclosures()).hasSize(disclosures);
+            assertThat(replace.getDisclosures()).hasSize(disclosures); // TODO: getUtleveringer, utleveringer
             assertThat(replace.getDocuments()).hasSize(documents);
             assertThat(replace.getProcessors()).hasSize(processors);
 
@@ -220,9 +220,9 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
 
         dpProcessRepository.saveAll(List.of(skattDpProcess, arbeidsgiverDpProcess));
 
-        var disclosure = createDisclosure("SKATTEETATEN", "ART61E", "FTRL");
+        var utlevering = createUtlevering("SKATTEETATEN", "ART61E", "FTRL");
         var document = createDocument("BRUKER", sivilstand.getId());
-        disclosureRepository.save(disclosure);
+        utleveringRepository.save(utlevering);
         documentRepository.save(document);
 
         var databehandler = new Databehandler().convertFromRequest(createDatabehandlerRequest());
@@ -284,8 +284,8 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
         return Objects.requireNonNull(response.getBody()).getDpProcesses().size();
     }
 
-    private int countDisclosures(ResponseEntity<CodeUsageResponse> response) {
-        return Objects.requireNonNull(response.getBody()).getDisclosures().size();
+    private int countDisclosures(ResponseEntity<CodeUsageResponse> response) { // TODO: countUtleveringer
+        return Objects.requireNonNull(response.getBody()).getDisclosures().size(); // TODO: getUtleveringer
     }
 
     private int countDocuments(ResponseEntity<CodeUsageResponse> response) {

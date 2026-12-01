@@ -42,15 +42,15 @@ import {
   getDatabehandlereByIds,
   getDatabehandlereByPageAndPageSize,
 } from '../../../api/DatabehandlerApi'
-import { getAll, getDisclosuresByRecipient, searchProcessOptions } from '../../../api/GetAllApi'
+import { getAll, getUtleveringerByMottaker, searchProcessOptions } from '../../../api/GetAllApi'
 import { writeLog } from '../../../api/LogApi'
 import {
   EBehandlingsNivaa,
   EProcessStatus,
   IDatabehandler,
-  IDisclosure,
   IProcess,
   IProcessFormValues,
+  IUtlevering,
 } from '../../../constants'
 import { env } from '../../../util/env'
 import { disableEnter } from '../../../util/helper-functions'
@@ -174,8 +174,8 @@ type TModalProcessProps = {
   onClose: () => void
   forUnderordnetBehandling?: boolean
   overordnetBehandling?: IProcess
-  overordnetBehandlingUtleveringer?: IDisclosure[]
-  underordnetBehandlingUtleveringer?: IDisclosure[]
+  overordnetBehandlingUtleveringer?: IUtlevering[]
+  underordnetBehandlingUtleveringer?: IUtlevering[]
   underordnetBehandling?: IProcess
 }
 
@@ -199,7 +199,7 @@ const ModalProcess = ({
 
   const [dataProcessors, setDataProcessors] = useState(new Map<string, string>())
   const [thirdParty, setThirdParty] = useState<string>('')
-  const [disclosures, setDisclosures] = useState<IDisclosure[]>([])
+  const [disclosures, setDisclosures] = useState<IUtlevering[]>([]) // TODO: utleveringer
   const [processorList, setProcessorList] = useState<IDatabehandler[]>([]) // TODO: databehandler
   const [legalBasesOpen, setLegalBasesOpen] = useState<boolean>(false)
   const [organizingOpen, setOrganizingOpen] = useState<boolean>(false)
@@ -234,7 +234,7 @@ const ModalProcess = ({
   useEffect(() => {
     ;(async () => {
       if (thirdParty) {
-        const result = await getDisclosuresByRecipient(thirdParty)
+        const result = await getUtleveringerByMottaker(thirdParty)
         setDisclosures(result)
       }
     })()
@@ -972,7 +972,7 @@ const ModalProcess = ({
                                         arrayHelpers.form.setFieldValue('disclosures', [
                                           ...formikBag.values.disclosures,
                                           disclosures.filter(
-                                            (disclosure) => disclosure.id === event.target.value
+                                            (utlevering) => utlevering.id === event.target.value
                                           )[0],
                                         ])
                                       }
@@ -981,22 +981,22 @@ const ModalProcess = ({
                                     <option value=''>Velg utlevering</option>
                                     {disclosures
                                       .filter(
-                                        (disclosure: IDisclosure) =>
+                                        (utlevering: IUtlevering) =>
                                           !formikBag.values.disclosures
-                                            .map((value: IDisclosure) => value.id)
-                                            .includes(disclosure.id)
+                                            .map((value: IUtlevering) => value.id)
+                                            .includes(utlevering.id)
                                       )
-                                      .map((disclosure) => (
-                                        <option key={disclosure.id} value={disclosure.id}>
-                                          {disclosure.name}
+                                      .map((utlevering) => (
+                                        <option key={utlevering.id} value={utlevering.id}>
+                                          {utlevering.navn}
                                         </option>
                                       ))}
                                   </Select>
                                   <div className='mt-2 flex flex-wrap gap-2'>
                                     {renderTagList(
                                       formikBag.values.disclosures.map(
-                                        (disclosure: IDisclosure) =>
-                                          disclosure.recipient.shortName + ':' + disclosure.name
+                                        (utlevering: IUtlevering) =>
+                                          utlevering.mottaker.shortName + ':' + utlevering.navn
                                       ),
                                       arrayHelpers
                                     )}

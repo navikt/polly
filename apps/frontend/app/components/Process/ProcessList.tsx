@@ -18,13 +18,13 @@ import {
 } from '@/util/processUtils'
 import { useLocation, useNavigate } from '@/util/router'
 import {
-  convertDisclosureToFormValues,
   convertProcessToFormValues,
+  convertUtleveringToFormValues,
   createProcess,
   getCodelistUsage,
   getProcess,
   getProcessesFor,
-  updateDisclosure,
+  updateUtlevering,
 } from '../../api/GetAllApi'
 import { getAvdelingByNomId } from '../../api/NomApi'
 import { getProcessesWithNoDepartment } from '../../api/ProcessApi'
@@ -177,10 +177,10 @@ const ProcessList = ({
         genProcessPath(ESection.purpose, newProcess.purposes[0].code, newProcess, undefined, true)
       )
       process.disclosures.forEach((d) => {
-        updateDisclosure(
-          convertDisclosureToFormValues({
+        updateUtlevering(
+          convertUtleveringToFormValues({
             ...d,
-            processIds: [...d.processIds, newProcess.id ? newProcess.id : ''],
+            behandlingIder: [...d.behandlingIder, newProcess.id ? newProcess.id : ''],
           })
         )
       })

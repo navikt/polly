@@ -28,7 +28,7 @@ const SideBar = () => (
           tooltip='En samling av opplysningstyper. Sykmelding og inntektsmelding er eksempler på dokumenter som inneholder flere opplysningstyper.'
         />
         <NavItem
-          to='/disclosure'
+          to='/utlevering'
           text='Utleveringer'
           tooltip='En samling av utleveringer av persondata fra Nav til eksterne bedrifter eller etater'
         />

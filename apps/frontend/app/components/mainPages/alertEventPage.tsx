@@ -35,10 +35,10 @@ type TState = {
   type?: EAlertEventType
   processId?: string
   informationTypeId?: string
-  disclosureId?: string
+  disclosureId?: string // TODO: utleveringId
 }
 
-type TAlertObjectType = 'informationtype' | 'process' | 'disclosure'
+type TAlertObjectType = 'informationtype' | 'process' | 'utlevering'
 
 type TAction =
   | { type: 'EVENTS'; value: IPageResponse<IAlertEvent> }
@@ -63,7 +63,7 @@ const reducer = (state: TState, action: TAction): TState => {
         ...state,
         processId: action.objectType === 'process' ? action.id : undefined,
         informationTypeId: action.objectType === 'informationtype' ? action.id : undefined,
-        disclosureId: action.objectType === 'disclosure' ? action.id : undefined,
+        disclosureId: action.objectType === 'utlevering' ? action.id : undefined, // TODO: utleveringId
       }
     case 'EVENTS':
       return {
@@ -101,7 +101,7 @@ export const AlertEventPage = () => {
     type: undefined,
     processId: objectType === 'process' ? id : undefined,
     informationTypeId: objectType === 'informationtype' ? id : undefined,
-    disclosureId: objectType === 'disclosure' ? id : undefined,
+    disclosureId: objectType === 'utlevering' ? id : undefined, // TODO: utleveringId
   })
   const setPage = (p: number) => dispatch({ type: 'PAGE', value: p })
   const setLimit = (l: number) => dispatch({ type: 'LIMIT', value: l })
@@ -116,7 +116,7 @@ export const AlertEventPage = () => {
       state.level,
       state.processId,
       state.informationTypeId,
-      state.disclosureId
+      state.disclosureId // TODO: utleveringId
     ).then((a) => dispatch({ type: 'EVENTS', value: a }))
   }, [
     state.page,
@@ -125,7 +125,7 @@ export const AlertEventPage = () => {
     state.level,
     state.processId,
     state.informationTypeId,
-    state.disclosureId,
+    state.disclosureId, // TODO: utleveringId
   ])
 
   useEffect(() => {
@@ -237,8 +237,8 @@ export const AlertEventPage = () => {
 
               <Table.DataCell textSize='small'>
                 {event.disclosure ? (
-                  <ObjectLink id={event.disclosure.id} type={EObjectType.DISCLOSURE}>
-                    {event.disclosure.name}
+                  <ObjectLink id={event.disclosure.id} type={EObjectType.UTLEVERING}>
+                    {event.disclosure.navn}
                   </ObjectLink>
                 ) : (
                   ''

@@ -46,7 +46,7 @@ public class AffiliationRequest implements Validated {
     private List<String> products;
     @Singular
     @Schema(description = "Codelist SYSTEM")
-    private List<String> disclosureDispatchers;
+    private List<String> disclosureDispatchers; // TODO: avsendere
 
     @Override
     public void format() {

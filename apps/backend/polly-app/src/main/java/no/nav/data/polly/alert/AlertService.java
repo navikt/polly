@@ -15,7 +15,6 @@ import no.nav.data.polly.alert.dto.DisclosureAlert;
 import no.nav.data.polly.alert.dto.InformationTypeAlert;
 import no.nav.data.polly.alert.dto.PolicyAlert;
 import no.nav.data.polly.alert.dto.ProcessAlert;
-import no.nav.data.polly.disclosure.domain.DisclosureRepository;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
@@ -24,6 +23,7 @@ import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyRepository;
 import no.nav.data.polly.process.domain.Process;
 import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,16 +50,16 @@ public class AlertService {
     private final ProcessRepository processRepository;
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
-    private final DisclosureRepository disclosureRepository;
+    private final UtleveringRepository utleveringRepository;
     private final AzureAdService azureAdService;
 
     public AlertService(AlertRepository alertRepository, ProcessRepository processRepository, PolicyRepository policyRepository,
-            InformationTypeRepository informationTypeRepository, DisclosureRepository disclosureRepository, AzureAdService azureAdService) {
+            InformationTypeRepository informationTypeRepository, UtleveringRepository utleveringRepository, AzureAdService azureAdService) {
         this.alertRepository = alertRepository;
         this.processRepository = processRepository;
         this.policyRepository = policyRepository;
         this.informationTypeRepository = informationTypeRepository;
-        this.disclosureRepository = disclosureRepository;
+        this.utleveringRepository = utleveringRepository;
         this.azureAdService = azureAdService;
     }
 
@@ -98,10 +98,10 @@ public class AlertService {
     }
 
     @Transactional
-    public void calculateEventsForDisclosure(UUID disclosureId) {
-        var alerts = checkAlertsForDisclosure(disclosureId);
+    public void calculateEventsForDisclosure(UUID disclosureId) { // TODO: calculateEventsForUtlevering, utleveringId
+        var alerts = checkAlertsForDisclosure(disclosureId); // TODO: checkAlertsForUtlevering, utleveringId
         var currentEvents = convertAlertsToEvents(alerts);
-        var existingEvents = convert(alertRepository.findByDisclosureId(disclosureId), GenericStorage::toAlertEvent);
+        var existingEvents = convert(alertRepository.findByDisclosureId(disclosureId), GenericStorage::toAlertEvent); // TODO: findByUtleveringId, utleveringId
         updateEvents(existingEvents, currentEvents);
     }
 
@@ -134,9 +134,9 @@ public class AlertService {
     }
 
     @Transactional
-    public void deleteEventsForDisclosure(UUID disclosureId) {
-        int deleted = alertRepository.deleteByDisclosureId(disclosureId);
-        log.info("deleted {} events for disclosure {}", deleted, disclosureId);
+    public void deleteEventsForDisclosure(UUID disclosureId) { // TODO: deleteEventsForUtlevering, utleveringId
+        int deleted = alertRepository.deleteByDisclosureId(disclosureId); // TODO: deleteByUtleveringId, utleveringId
+        log.info("deleted {} events for disclosure {}", deleted, disclosureId); // TODO: utlevering, utleveringId
     }
 
     // CONVERT TO EVENTS
@@ -170,10 +170,10 @@ public class AlertService {
         return alertEvents;
     }
 
-    private List<AlertEvent> convertAlertsToEvents(DisclosureAlert disclosureAlert) {
+    private List<AlertEvent> convertAlertsToEvents(DisclosureAlert disclosureAlert) { // TODO: UtleveringAlert, utleveringAlert
         var events = new ArrayList<AlertEvent>();
-        if (disclosureAlert.isMissingArt6()) {
-            events.add(new AlertEvent(disclosureAlert.getDisclosureId(), AlertEventType.MISSING_ARTICLE_6));
+        if (disclosureAlert.isMissingArt6()) { // TODO: utleveringAlert
+            events.add(new AlertEvent(disclosureAlert.getDisclosureId(), AlertEventType.MISSING_ARTICLE_6)); // TODO: utleveringAlert, getUtleveringId
         }
         return events;
     }
@@ -211,11 +211,11 @@ public class AlertService {
     }
 
     @Transactional(readOnly = true)
-    public DisclosureAlert checkAlertsForDisclosure(UUID disclosureId) {
-        var disclosure = disclosureRepository.findById(disclosureId)
-                .orElseThrow(() -> new NotFoundException("No disclosure for id " + disclosureId + " found"));
-        var art6 = containsArticle(disclosure.getData().getLegalBases(), ART_6_PREFIX);
-        return new DisclosureAlert(disclosure.getId(), !art6);
+    public DisclosureAlert checkAlertsForDisclosure(UUID disclosureId) { // TODO: UtleveringAlert, checkAlertsForUtlevering, utleveringId
+        var utlevering = utleveringRepository.findById(disclosureId) // TODO: utleveringId
+                .orElseThrow(() -> new NotFoundException("No disclosure for id " + disclosureId + " found")); // TODO: utlevering, utleveringId
+        var art6 = containsArticle(utlevering.getData().getBehandlingsgrunnlag(), ART_6_PREFIX);
+        return new DisclosureAlert(utlevering.getId(), !art6); // TODO: UtleveringAlert
     }
 
     private ProcessAlert checkProcess(Process process, InformationType informationType) {

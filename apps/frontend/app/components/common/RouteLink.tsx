@@ -66,8 +66,8 @@ export const urlForObject = (type: TNavigableItem, id: string, audit?: IAuditIte
       return `/databehandler/${id}`
     case EObjectType.DP_PROCESS:
       return `/dpprocess/${id}`
-    case EObjectType.DISCLOSURE:
-      return `/disclosure/${id}`
+    case EObjectType.UTLEVERING:
+      return `/utlevering/${id}`
     case EObjectType.DOCUMENT:
       return `/document/${id}`
     case EObjectType.CODELIST:

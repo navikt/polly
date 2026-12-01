@@ -13,11 +13,11 @@ import no.nav.data.common.auditing.domain.AuditVersionRepository;
 import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.common.rest.PageParameters;
 import no.nav.data.common.rest.RestResponsePage;
-import no.nav.data.polly.disclosure.domain.Disclosure;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.utlevering.domain.Utlevering;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -42,7 +42,7 @@ public class EventController {
 
     private final AuditVersionRepository repository;
     private final List<String> allowedTables = convert(
-            List.of(InformationType.class, Process.class, Policy.class, Disclosure.class, Document.class),
+            List.of(InformationType.class, Process.class, Policy.class, Utlevering.class, Document.class),
             AuditVersion::tableName);
 
     @Operation(summary = "Get events")

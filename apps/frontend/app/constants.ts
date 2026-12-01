@@ -35,7 +35,7 @@ export enum EObjectType {
   PROCESS = 'PROCESS',
   DATABEHANDLER = 'DATABEHANDLER',
   DP_PROCESS = 'DP_PROCESS',
-  DISCLOSURE = 'DISCLOSURE',
+  UTLEVERING = 'UTLEVERING',
   DOCUMENT = 'DOCUMENT',
   CODELIST = 'CODELIST',
   GENERIC_STORAGE = 'GENERIC_STORAGE',
@@ -183,7 +183,7 @@ export interface IProcessFormValues {
   profiling?: boolean
   dataProcessing: IDataProcessingFormValues
   retention: IRetention
-  disclosures: IDisclosure[]
+  disclosures: IUtlevering[] // TODO: utleveringer
   behandlingsNivaa: EBehandlingsNivaa
   overordnetBehandling?: IProcessShort
   underordnetBehandlinger?: IProcessShort[]
@@ -203,7 +203,7 @@ export interface IAffiliationFormValues {
   subDepartments: string[]
   productTeams: string[]
   products: string[]
-  disclosureDispatchers: string[]
+  disclosureDispatchers: string[] // TODO: avsendere
 }
 
 export interface INomData {
@@ -226,7 +226,7 @@ export interface IAffiliation {
   subDepartments: ICode[]
   productTeams: string[]
   products: ICode[]
-  disclosureDispatchers: ICode[]
+  disclosureDispatchers: ICode[] // TODO: avsendere
 }
 
 export interface IDpia {
@@ -345,13 +345,14 @@ export const getPolicySort = (codelistUtils: ICodelistProps): TColumnCompares<IP
   }
 }
 
-export const disclosureSort: TColumnCompares<IDisclosure> = {
-  name: (a, b) => (a.name || '').localeCompare(b.name || ''),
-  recipient: (a, b) => a.recipient.shortName.localeCompare(b.recipient.shortName),
-  recipientPurpose: (a, b) => a.recipientPurpose.localeCompare(b.recipientPurpose),
-  document: (a, b) => (a.document?.name || '').localeCompare(b.document?.name || ''),
-  description: (a, b) => a.description.localeCompare(b.description),
-  legalBases: (a, b) => a.legalBases.length - b.legalBases.length,
+export const utleveringSort: TColumnCompares<IUtlevering> = {
+  navn: (a, b) => (a.navn || '').localeCompare(b.navn || ''),
+  mottaker: (a, b) => a.mottaker.shortName.localeCompare(b.mottaker.shortName),
+  formal: (a, b) => a.formal.localeCompare(b.formal),
+  dokument: (a, b) => (a.dokument?.name || '').localeCompare(b.dokument?.name || ''),
+  ytterligereBeskrivelse: (a, b) =>
+    a.ytterligereBeskrivelse.localeCompare(b.ytterligereBeskrivelse),
+  behandlingsgrunnlag: (a, b) => a.behandlingsgrunnlag.length - b.behandlingsgrunnlag.length,
 }
 
 export const informationTypeSort: TColumnCompares<IInformationType> = {
@@ -631,63 +632,68 @@ export interface ICodeListFormValues {
   description?: string
 }
 
-export interface IDisclosureFormValues {
+export interface IUtleveringFormValues {
   id?: string
-  name?: string
-  recipient?: string
-  recipientPurpose?: string
-  description?: string
-  documentId?: string
-  document?: IDocumentFormValues
-  legalBases: ILegalBasisFormValues[]
-  legalBasesOpen: boolean
-  end?: string
-  start?: string
-  processes: IProcessShort[]
-  informationTypes?: IInformationTypeShort[]
-  abroad: IDisclosureAbroad
-  administrationArchiveCaseNumber?: string
-  thirdCountryReceiver?: boolean
-  processIds: string[]
-  assessedConfidentiality?: boolean
-  confidentialityDescription?: string
-  productTeams?: string[]
-  department?: string
-  nomDepartmentId?: string
-  nomDepartmentName?: string
+  navn?: string
+  mottaker?: string
+  formal?: string
+  ytterligereBeskrivelse?: string
+  dokumentId?: string
+  // Skjematilstand: valgt dokument, relaterte behandlinger og opplysningstyper som objekter.
+  // legalBases/legalBasesOpen deles med Process/Policy via FieldLegalBasis, og mappes til behandlingsgrunnlag mot API-et.
+  document?: IDocumentFormValues // TODO: dokument
+  legalBases: ILegalBasisFormValues[] // TODO: behandlingsgrunnlag
+  legalBasesOpen: boolean // TODO: behandlingsgrunnlagApen?
+  gyldigTil?: string // TODO: Skal fjernes
+  gyldigFra?: string // TODO: Skal fjernes
+  processes: IProcessShort[] // TODO: behandlinger
+  informationTypes?: IInformationTypeShort[] // TODO: opplysningstyper
+  utenforEuEos: IUtleveringUtenforEuEos
+  p360Saksnummer?: string
+  thirdCountryReceiver?: boolean // TODO: Skal fjernes
+  behandlingIder: string[]
+  unntakTaushetspliktVurdert?: boolean
+  unntakTaushetspliktBeskrivelse?: string
+  team?: string[]
+  avdeling?: string
+  nomAvdelingId?: string
+  nomAvdelingNavn?: string
   /** Optimistisk låsing: versjonen som sist ble lest fra backend. Sendes tilbake ved oppdatering. */
   version?: number
 }
 
-export interface IDisclosureAbroad {
-  abroad?: boolean
-  countries: string[]
-  refToAgreement?: string
-  businessArea?: string
+export interface IUtleveringUtenforEuEos {
+  utleveresPersonopplysningerUtenforEuEos?: boolean
+  land: string[]
+  trygdeavtalereferanse?: string
+  trygdeomrade?: string
 }
 
-export interface IDisclosure extends IDurationed {
+export interface IUtlevering {
   id: string
-  name: string
-  recipient: ICode
-  recipientPurpose: string
-  description: string
-  documentId?: string
-  document?: IDocument
-  legalBases: ILegalBasis[]
-  processes: IProcessShort[]
-  processIds: string[]
-  informationTypes?: IInformationTypeShort[]
-  informationTypeIds?: string[]
-  abroad: IDisclosureAbroad
-  administrationArchiveCaseNumber?: string
-  thirdCountryReceiver?: boolean
-  assessedConfidentiality?: boolean
-  confidentialityDescription?: string
-  productTeams?: string[]
-  department?: ICode
-  nomDepartmentId?: string
-  nomDepartmentName?: string
+  navn: string
+  mottaker: ICode
+  formal: string
+  ytterligereBeskrivelse: string
+  active: boolean
+  gyldigFra: string // TODO: Skal fjernes
+  gyldigTil: string // TODO: Skal fjernes
+  dokumentId?: string
+  behandlingsgrunnlag: ILegalBasis[]
+  behandlingIder: string[]
+  opplysningstypIder?: string[]
+  dokument?: IDocument
+  behandlinger: IProcessShort[]
+  opplysningstyper?: IInformationTypeShort[]
+  utenforEuEos: IUtleveringUtenforEuEos
+  p360Saksnummer?: string
+  thirdCountryReceiver?: boolean // TODO: Skal fjernes
+  unntakTaushetspliktVurdert?: boolean
+  unntakTaushetspliktBeskrivelse?: string
+  team?: string[]
+  avdeling?: ICode
+  nomAvdelingId?: string
+  nomAvdelingNavn?: string
 
   changeStamp: IChangeStamp
   /** Optimistisk låsing: versjonen som sist ble lest fra backend. */
@@ -798,7 +804,7 @@ export interface ICodeUsage {
   listName: EListName
   code: string
   inUse: boolean
-  disclosures: [IUse]
+  disclosures: [IUse] // TODO: utleveringer
   documents: [IUse]
   informationTypes: [IUse]
   policies: [IUseWithPurpose]
@@ -852,8 +858,8 @@ export interface IPolicyAlert {
   missingArt9: boolean
 }
 
-export interface IDisclosureAlert {
-  disclosureId: string
+export interface IUtleveringAlert {
+  disclosureId: string // TODO: utleveringId
   missingArt6: boolean
 }
 
@@ -861,7 +867,7 @@ export interface IAlertEvent {
   id: string
   process?: IProcessShort
   informationType?: IInformationTypeShort
-  disclosure?: IDisclosure
+  disclosure?: IUtlevering // TODO: utlevering
   type: EAlertEventType
   level: EAlertEventLevel
   changeStamp: IChangeStamp
@@ -906,8 +912,8 @@ interface IDashCount {
 }
 
 export interface IAllDashCount extends IDashCount {
-  disclosures: number
-  disclosuresIncomplete: number
+  disclosures: number // TODO: utleveringer
+  disclosuresIncomplete: number // TODO: utleveringerIncomplete
 }
 
 export interface IDepartmentDashCount extends IDashCount {

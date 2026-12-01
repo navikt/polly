@@ -4,23 +4,23 @@ import { Heading, LocalAlert, Select } from '@navikt/ds-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
-import { getDisclosureByDepartment } from '@/api/DisclosureApi'
 import { getDpProcessByDepartment } from '@/api/DpProcessApi'
 import { getAvdelingByNomId, getSeksjonerForNomAvdeling } from '@/api/NomApi'
+import { getUtleveringByAvdeling } from '@/api/UtleveringApi'
 import {
   EProcessStatus,
   EProcessStatusFilter,
   IDashboardData,
   IDepartmentDashCount,
-  IDisclosure,
   IDpProcess,
   IOrgEnhet,
   ISeksjonDashCount,
+  IUtlevering,
 } from '@/constants'
 import { EListName } from '@/constants/codelistConstant'
 import Charts from '../Charts/Charts'
 import DashboardBreadcrumbs from '../Dashboard/DashboardBreadcrumbs'
-import ProcessDisclosureTabs from '../Dashboard/ProcessDisclosureTabs'
+import ProcessUtleveringTabs from '../Dashboard/ProcessUtleveringTabs'
 import Seksjoner from '../Dashboard/Seksjoner'
 import ProcessList from '../Process/ProcessList'
 import { PageHeader } from '../common/PageHeader'
@@ -62,7 +62,7 @@ const ProcessPage = () => {
   const [siblingSeksjoner, setSiblingSeksjoner] = useState<ISeksjonDashCount[]>([])
   const [seksjonAvdelingId, setSeksjonAvdelingId] = useState<string>('')
   const [seksjonAvdelingName, setSeksjonAvdelingName] = useState<string>('')
-  const [disclosureData, setDisclosureData] = useState<IDisclosure[]>([])
+  const [utleveringData, setUtleveringData] = useState<IUtlevering[]>([])
   const [dpProcessData, setDpProcessData] = useState<IDpProcess[]>([])
   const searchParams = useSearchParams()
   const filter = (searchParams.get('filter') as EProcessStatus) || undefined
@@ -84,10 +84,10 @@ const ProcessPage = () => {
         }
 
         if (departmentCode) {
-          const [seksjonerForAvdeling, disclosureResponse, dpProcessResponse, avdelingData] =
+          const [seksjonerForAvdeling, utleveringResponse, dpProcessResponse, avdelingData] =
             await Promise.all([
               getSeksjonerForNomAvdeling(departmentCode),
-              getDisclosureByDepartment(departmentCode),
+              getUtleveringByAvdeling(departmentCode),
               getDpProcessByDepartment(departmentCode),
               getAvdelingByNomId(departmentCode),
             ])
@@ -97,7 +97,7 @@ const ProcessPage = () => {
               ? seksjonerForAvdeling.filter((s) => s.navn !== avdelingNavn)
               : seksjonerForAvdeling
           )
-          if (disclosureResponse) setDisclosureData(disclosureResponse.content)
+          if (utleveringResponse) setUtleveringData(utleveringResponse.content)
           if (dpProcessResponse) setDpProcessData(dpProcessResponse.content)
         }
 
@@ -205,9 +205,9 @@ const ProcessPage = () => {
                     </LocalAlert.Content>
                   </LocalAlert>
                 )}
-                <ProcessDisclosureTabs
-                  disclosureData={disclosureData}
-                  setDisclosureData={setDisclosureData}
+                <ProcessUtleveringTabs
+                  utleveringData={utleveringData}
+                  setUtleveringData={setUtleveringData}
                   dpProcessData={dpProcessData}
                   code={departmentCode}
                   listName={listNameForSection(section)}
@@ -273,7 +273,7 @@ const ProcessPage = () => {
                     </Heading>
                     <Seksjoner
                       data={{
-                        all: { ...seksjonChartData!, disclosures: 0, disclosuresIncomplete: 0 },
+                        all: { ...seksjonChartData!, disclosures: 0, disclosuresIncomplete: 0 }, // TODO: utleveringer, utleveringerIncomplete
                         departments: [],
                         productAreas: [],
                         seksjoner: siblingSeksjoner,

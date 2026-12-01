@@ -12,6 +12,19 @@ const nextConfig: NextConfig = {
     return [
       { source: '/processor', destination: '/databehandler', permanent: false },
       { source: '/processor/:id', destination: '/databehandler/:id', permanent: false },
+      // Gamle URL-er for utlevering (tidligere /disclosure)
+      { source: '/disclosure', destination: '/utlevering', permanent: false },
+      { source: '/disclosure/:path*', destination: '/utlevering/:path*', permanent: false },
+      {
+        source: '/thirdparty/:thirdPartyCode/disclosure/:path*',
+        destination: '/thirdparty/:thirdPartyCode/utlevering/:path*',
+        permanent: false,
+      },
+      {
+        source: '/alert/events/disclosure/:id',
+        destination: '/alert/events/utlevering/:id',
+        permanent: false,
+      },
     ]
   },
 }
