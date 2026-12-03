@@ -508,7 +508,7 @@ const ProcessData = (props: IProcessDataProps) => {
           {process.dataProcessing?.dataProcessor === false && 'Databehandler benyttes ikke'}
         </>
         <>
-          {process.dataProcessing?.dataProcessor && (
+          {process.dataProcessing && process.dataProcessing.dataProcessor && (
             <div>
               <div>Databehandler benyttes</div>
               <div>
