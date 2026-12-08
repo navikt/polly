@@ -1,4 +1,4 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 import com.nimbusds.jwt.JWTClaimsSet.Builder;
 import no.nav.data.common.security.azure.AzureConstants;
@@ -14,15 +14,15 @@ import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.dto.PolicyRequest;
 import no.nav.data.polly.policy.dto.PolicyResponse;
 import no.nav.data.polly.policy.PolicyController.PolicyPage;
-import no.nav.data.polly.process.ProcessReadController.LastEditedPage;
-import no.nav.data.polly.process.ProcessReadController.ProcessPage;
-import no.nav.data.polly.process.ProcessStateController.ProcessShortPage;
-import no.nav.data.polly.process.dto.ProcessCountResponse;
-import no.nav.data.polly.process.dto.ProcessRequest;
-import no.nav.data.polly.process.dto.ProcessResponse;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessField;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessState;
-import no.nav.data.polly.process.dto.sub.AffiliationRequest;
+import no.nav.data.polly.behandling.BehandlingReadController.LastEditedPage;
+import no.nav.data.polly.behandling.BehandlingReadController.BehandlingPage;
+import no.nav.data.polly.behandling.BehandlingStateController.BehandlingShortPage;
+import no.nav.data.polly.behandling.dto.BehandlingCountResponse;
+import no.nav.data.polly.behandling.dto.BehandlingRequest;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingField;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingState;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringRequest;
 import no.nav.data.polly.test.TestConfig.MockFilter;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -42,37 +42,37 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ProcessControllerIT extends IntegrationTestBase {
+class BehandlingControllerIT extends IntegrationTestBase {
 
     @Autowired
     private TestRestTemplate restTemplate;
     @Autowired
-    private ProcessService processService;
+    private BehandlingService behandlingService;
 
     @Test
-    void getProcess() {
-        Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+    void getBehandling() {
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessResponse> resp = restTemplate.getForEntity("/process/{id}", ProcessResponse.class, policy.getProcess().getId());
+        ResponseEntity<BehandlingResponse> resp = restTemplate.getForEntity("/behandling/{id}", BehandlingResponse.class, policy.getProcess().getId());
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessResponse processResponse = resp.getBody();
-        assertThat(processResponse).isNotNull();
+        BehandlingResponse behandlingResponse = resp.getBody();
+        assertThat(behandlingResponse).isNotNull();
 
         // Unimportant date assertion
-        assertThat(processResponse.getChangeStamp().getLastModifiedBy()).isNotNull();
-        assertThat(processResponse.getChangeStamp().getLastModifiedDate()).isNotNull();
-        processResponse.setChangeStamp(null);
+        assertThat(behandlingResponse.getChangeStamp().getLastModifiedBy()).isNotNull();
+        assertThat(behandlingResponse.getChangeStamp().getLastModifiedDate()).isNotNull();
+        behandlingResponse.setChangeStamp(null);
         // Optimistisk låsing: version er en flytende verdi, sammenlignes ikke her
-        assertThat(processResponse.getVersion()).isNotNull();
-        processResponse.setVersion(null);
-        processResponse.getPolicies().forEach(p -> p.setVersion(null));
+        assertThat(behandlingResponse.getVersion()).isNotNull();
+        behandlingResponse.setVersion(null);
+        behandlingResponse.getPolicies().forEach(p -> p.setVersion(null));
 
-        assertThat(processResponse).isEqualTo(processResponseBuilder(policy.getProcess().getId())
+        assertThat(behandlingResponse).isEqualTo(behandlingResponseBuilder(policy.getProcess().getId())
                 .policy(PolicyResponse.builder()
                         .id(policy.getId())
                         .processId(policy.getProcess().getId())
-                        .purpose(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, PURPOSE_CODE1))
+                        .purpose(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, BEHANDLINGSAKTIVITET_CODE1))
                         .informationTypeId(createAndSaveInformationType().getId())
                         .informationType(
                                 new InformationTypeShortResponse(createAndSaveInformationType().getId(), INFORMATION_TYPE_NAME,
@@ -86,52 +86,52 @@ class ProcessControllerIT extends IntegrationTestBase {
     }
 
     @Test
-    void getProcessByNumber() {
-        Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+    void getBehandlingByNumber() {
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessResponse> resp = restTemplate.getForEntity("/process/{id}", ProcessResponse.class, policy.getProcess().getData().getNumber());
+        ResponseEntity<BehandlingResponse> resp = restTemplate.getForEntity("/behandling/{id}", BehandlingResponse.class, policy.getProcess().getData().getBehandlingsnummer());
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessResponse processResponse = resp.getBody();
-        assertThat(processResponse).isNotNull();
-        assertThat(processResponse.getId()).isEqualTo(policy.getProcess().getId());
+        BehandlingResponse behandlingResponse = resp.getBody();
+        assertThat(behandlingResponse).isNotNull();
+        assertThat(behandlingResponse.getId()).isEqualTo(policy.getProcess().getId());
     }
 
     @Test
-    void getProcessShortById() {
-        Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-        Policy policy2 = createAndSavePolicy(PURPOSE_CODE2, createAndSaveInformationType());
+    void getBehandlingShortById() {
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+        Policy policy2 = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE2, createAndSaveInformationType());
 
-        ResponseEntity<ProcessPage> resp = restTemplate
-                .postForEntity("/process/shortbyid",
+        ResponseEntity<BehandlingPage> resp = restTemplate
+                .postForEntity("/behandling/shortbyid",
                         List.of(policy.getProcess().getId(), policy2.getProcess().getId()),
-                        ProcessPage.class
+                        BehandlingPage.class
                 );
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessPage respBody = resp.getBody();
+        BehandlingPage respBody = resp.getBody();
         assertThat(respBody).isNotNull();
         assertThat(respBody.getContent()).hasSize(2);
     }
 
     @Test
     void getLastEdits() {
-        createAndSaveProcess(PURPOSE_CODE1);
+        createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1);
 
         AzureUserInfo userInfo = new AzureUserInfo(new Builder().claim(StandardClaimNames.NAME, "Name Nameson").claim(AzureConstants.IDENT_CLAIM, "S123456").build(), Set.of());
 
         MdcUtils.setUser(userInfo.getIdentName());
         for (int i = 0; i < 40; i++) {
-            createAndSaveProcess(PURPOSE_CODE2 + i);
+            createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE2 + i);
         }
-        var deleted = createAndSaveProcess("deleted");
-        var deleted2 = createAndSaveProcess("deleted2");
-        processService.deleteById(deleted.getId(), null);
+        var deleted = createAndSaveBehandling("deleted");
+        var deleted2 = createAndSaveBehandling("deleted2");
+        behandlingService.deleteById(deleted.getId(), null);
         MdcUtils.clearUser();
-        processService.deleteById(deleted2.getId(), null);
+        behandlingService.deleteById(deleted2.getId(), null);
 
         MockFilter.setUser(userInfo);
-        ResponseEntity<LastEditedPage> resp = restTemplate.getForEntity("/process/myedits", LastEditedPage.class);
+        ResponseEntity<LastEditedPage> resp = restTemplate.getForEntity("/behandling/myedits", LastEditedPage.class);
         MockFilter.clearUser();
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -139,14 +139,14 @@ class ProcessControllerIT extends IntegrationTestBase {
         assertThat(resp.getBody().getNumberOfElements()).isEqualTo(20L);
         assertThat(resp.getBody().getContent().get(0).getTime()).isNotNull();
         for (int i = 0; i < 20; i++) {
-            assertThat(resp.getBody().getContent().get(i).getProcess().getPurposes().get(0).getCode()).isEqualTo(PURPOSE_CODE2 + (39 - i));
+            assertThat(resp.getBody().getContent().get(i).getBehandling().getBehandlingsaktivitet().get(0).getCode()).isEqualTo(BEHANDLINGSAKTIVITET_CODE2 + (39 - i));
         }
     }
 
     @Test
-    void searchProcess() {
-        Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-        ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process/search/{name}", ProcessPage.class, policy.getProcess().getData().getName().toLowerCase());
+    void searchBehandling() {
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+        ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling/search/{name}", BehandlingPage.class, policy.getProcess().getData().getNavn().toLowerCase());
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).isNotNull();
@@ -157,16 +157,16 @@ class ProcessControllerIT extends IntegrationTestBase {
     class State {
 
         @ParameterizedTest
-        @EnumSource(ProcessField.class)
-        void processByStateYes(ProcessField field) {
-            var p = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+        @EnumSource(BehandlingField.class)
+        void behandlingByStateYes(BehandlingField field) {
+            var p = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
             p.getData().setLegalBases(List.of());
             policyRepository.save(p);
-            p.getProcess().getData().setLegalBases(List.of());
-            p.getProcess().getData().setUsesAllInformationTypes(true);
-            processService.save(p.getProcess());
+            p.getProcess().getData().setBehandlingsgrunnlag(List.of());
+            p.getProcess().getData().setBrukerAlleOpplysningstyper(true);
+            behandlingService.save(p.getProcess());
 
-            ResponseEntity<ProcessShortPage> resp = get(field, ProcessState.YES);
+            ResponseEntity<BehandlingShortPage> resp = get(field, BehandlingState.YES);
 
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(resp.getBody()).isNotNull();
@@ -177,22 +177,22 @@ class ProcessControllerIT extends IntegrationTestBase {
             }
         }
 
-        private boolean trueAlerts(ProcessField field) {
-            return field != ProcessField.MISSING_ARTICLE_9 &&
-                    field != ProcessField.MISSING_LEGAL_BASIS &&
-                    field != ProcessField.EXCESS_INFO &&
-                    field != ProcessField.RETENTION_DATA &&
-                    field != ProcessField.DPIA_REFERENCE_MISSING;
+        private boolean trueAlerts(BehandlingField field) {
+            return field != BehandlingField.MISSING_ARTICLE_9 &&
+                    field != BehandlingField.MISSING_LEGAL_BASIS &&
+                    field != BehandlingField.EXCESS_INFO &&
+                    field != BehandlingField.LAGRINGSBEHOV_LAGRINGSTID_MISSING &&
+                    field != BehandlingField.PVK_REFERANSE_MISSING;
         }
 
         @ParameterizedTest
-        @EnumSource(ProcessField.class)
-        void processByStateNo(ProcessField field) {
-            var p = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-            p.getProcess().getData().setUsesAllInformationTypes(false);
-            processService.save(p.getProcess());
+        @EnumSource(BehandlingField.class)
+        void behandlingByStateNo(BehandlingField field) {
+            var p = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+            p.getProcess().getData().setBrukerAlleOpplysningstyper(false);
+            behandlingService.save(p.getProcess());
 
-            ResponseEntity<ProcessShortPage> resp = get(field, ProcessState.NO);
+            ResponseEntity<BehandlingShortPage> resp = get(field, BehandlingState.NO);
 
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(resp.getBody()).isNotNull();
@@ -200,19 +200,19 @@ class ProcessControllerIT extends IntegrationTestBase {
         }
 
         @ParameterizedTest
-        @EnumSource(ProcessField.class)
-        void processByStateUnknown(ProcessField field) {
-            createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-            ResponseEntity<ProcessShortPage> resp = get(field, ProcessState.UNKNOWN);
+        @EnumSource(BehandlingField.class)
+        void behandlingByStateUnknown(BehandlingField field) {
+            createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+            ResponseEntity<BehandlingShortPage> resp = get(field, BehandlingState.UNKNOWN);
 
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
             assertThat(resp.getBody()).isNotNull();
             assertThat(resp.getBody().getNumberOfElements()).isEqualTo(0L);
         }
 
-        private ResponseEntity<ProcessShortPage> get(ProcessField field, ProcessState yes) {
+        private ResponseEntity<BehandlingShortPage> get(BehandlingField field, BehandlingState yes) {
             return restTemplate
-                    .getForEntity("/process/state?processField={field}&processState={state}", ProcessShortPage.class, field, yes);
+                    .getForEntity("/behandling/state?behandlingField={field}&behandlingState={state}", BehandlingShortPage.class, field, yes);
         }
 
     }
@@ -221,145 +221,145 @@ class ProcessControllerIT extends IntegrationTestBase {
     class GetAll {
 
         @Test
-        void getAllProcess() {
-            Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-            Policy policy2 = createAndSavePolicy(PURPOSE_CODE1 + 2, createAndSaveInformationType());
+        void getAllBehandlinger() {
+            Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+            Policy policy2 = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1 + 2, createAndSaveInformationType());
 
-            ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process", ProcessPage.class);
+            ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling", BehandlingPage.class);
 
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-            ProcessPage processPage = resp.getBody();
-            assertThat(processPage).isNotNull();
+            BehandlingPage behandlingPage = resp.getBody();
+            assertThat(behandlingPage).isNotNull();
 
-            assertThat(processPage.getContent()).hasSize(2);
+            assertThat(behandlingPage.getContent()).hasSize(2);
             // dont compare fluid values
-            processPage.getContent().forEach(p -> {
+            behandlingPage.getContent().forEach(p -> {
                 p.setChangeStamp(null);
                 p.setVersion(null);
             });
-            assertThat(processPage.getContent()).contains(
-                    processResponseBuilder(policy.getProcess().getId())
-                            .name("Auto_" + PURPOSE_CODE1)
-                            .purposes(List.of(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, PURPOSE_CODE1)))
+            assertThat(behandlingPage.getContent()).contains(
+                    behandlingResponseBuilder(policy.getProcess().getId())
+                            .navn("Auto_" + BEHANDLINGSAKTIVITET_CODE1)
+                            .behandlingsaktivitet(List.of(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, BEHANDLINGSAKTIVITET_CODE1)))
                             .build(),
-                    processResponseBuilder(policy2.getProcess().getId())
-                            .name("Auto_" + PURPOSE_CODE1 + 2)
-                            .purposes(List.of(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, PURPOSE_CODE1 + 2)))
+                    behandlingResponseBuilder(policy2.getProcess().getId())
+                            .navn("Auto_" + BEHANDLINGSAKTIVITET_CODE1 + 2)
+                            .behandlingsaktivitet(List.of(CodelistStaticService.getCodelistResponse(ListName.PURPOSE, BEHANDLINGSAKTIVITET_CODE1 + 2)))
                             .build()
             );
-            assertThat(processPage.getContent().get(0).getNumber()).isEqualTo(policy2.getProcess().getData().getNumber());
+            assertThat(behandlingPage.getContent().get(0).getBehandlingsnummer()).isEqualTo(policy2.getProcess().getData().getBehandlingsnummer());
         }
 
         @Test
-        void getForProductTeam() {
-            createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+        void getForTeam() {
+            createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-            ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process?productTeam={productTeam}", ProcessPage.class, "teamid1");
+            ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling?team={team}", BehandlingPage.class, "teamid1");
 
             assertSize(resp, 1);
         }
 
         @Test
         void getForProductArea() {
-            createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+            createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-            ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process?productArea={productArea}", ProcessPage.class, "productarea1");
+            ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling?productArea={productArea}", BehandlingPage.class, "productarea1");
 
             assertSize(resp, 1);
         }
 
         @Test
         void getByDocumentId() {
-            Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+            Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-            ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process?documentId={documentId}", ProcessPage.class,
+            ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling?documentId={documentId}", BehandlingPage.class,
                     policy.getData().getDocumentIds().get(0));
 
             assertSize(resp, 1);
         }
 
         @Test
-        void getByProcessorId() { // TODO: databehandlerId
-            Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+        void getBydatabehandlerId() {
+            Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-            ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process?processorId={processorId}", ProcessPage.class,
-                    policy.getProcess().getData().getDataProcessing().getProcessors().get(0));
+            ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling?databehandlerId={databehandlerId}", BehandlingPage.class,
+                    policy.getProcess().getData().getDatabehandling().getDatabehandlere().get(0));
 
             assertSize(resp, 1);
         }
 
         @Test
         void getByGdprAndLaw() {
-            createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+            createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-            assertSize(restTemplate.getForEntity("/process?gdprArticle={gdpr}&nationalLaw={law}", ProcessPage.class, "ART61A", "FTRL"), 1);
-            assertSize(restTemplate.getForEntity("/process?gdprArticle={gdpr}", ProcessPage.class, "ART61A"), 1);
-            assertSize(restTemplate.getForEntity("/process?nationalLaw={law}", ProcessPage.class, "FTRL"), 1);
-            assertSize(restTemplate.getForEntity("/process?gdprArticle={gdpr}&nationalLaw={law}", ProcessPage.class, "ART61A", "FTRL2"), 0);
-            assertSize(restTemplate.getForEntity("/process?gdprArticle={gdpr}&nationalLaw={law}", ProcessPage.class, "ART61B", "FTRL"), 0);
+            assertSize(restTemplate.getForEntity("/behandling?gdprArticle={gdpr}&nationalLaw={law}", BehandlingPage.class, "ART61A", "FTRL"), 1);
+            assertSize(restTemplate.getForEntity("/behandling?gdprArticle={gdpr}", BehandlingPage.class, "ART61A"), 1);
+            assertSize(restTemplate.getForEntity("/behandling?nationalLaw={law}", BehandlingPage.class, "FTRL"), 1);
+            assertSize(restTemplate.getForEntity("/behandling?gdprArticle={gdpr}&nationalLaw={law}", BehandlingPage.class, "ART61A", "FTRL2"), 0);
+            assertSize(restTemplate.getForEntity("/behandling?gdprArticle={gdpr}&nationalLaw={law}", BehandlingPage.class, "ART61B", "FTRL"), 0);
         }
 
-        private void assertSize(ResponseEntity<ProcessPage> resp, int expected) {
+        private void assertSize(ResponseEntity<BehandlingPage> resp, int expected) {
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-            ProcessPage processPage = resp.getBody();
-            assertThat(processPage).isNotNull();
+            BehandlingPage behandlingPage = resp.getBody();
+            assertThat(behandlingPage).isNotNull();
 
-            assertThat(processPage.getContent()).hasSize(expected);
+            assertThat(behandlingPage.getContent()).hasSize(expected);
         }
     }
 
     @Test
-    void createProcess() {
-        ResponseEntity<ProcessResponse> resp = restTemplate
-                .postForEntity("/process", ProcessRequest.builder().name("newprocess").purpose("AAP").build(), ProcessResponse.class);
+    void createBehandling() {
+        ResponseEntity<BehandlingResponse> resp = restTemplate
+                .postForEntity("/behandling", BehandlingRequest.builder().navn("newBehandling").enBehandlingsaktivitet("AAP").build(), BehandlingResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resp.getBody()).isNotNull();
-        assertThat(resp.getBody().getName()).isEqualTo("newprocess");
-        assertThat(resp.getBody().getNumber()).isGreaterThan(100);
+        assertThat(resp.getBody().getNavn()).isEqualTo("newBehandling");
+        assertThat(resp.getBody().getBehandlingsnummer()).isGreaterThan(100);
     }
 
     @Test
-    void createProcessValidationError() {
+    void createBehandlingValidationError() {
         var resp = restTemplate
-                    .postForEntity("/process", ProcessRequest.builder().name("newprocess").purpose("AAP")
-                            .legalBases(List.of(LegalBasisRequest.builder().gdpr("6a").nationalLaw("eksisterer-ikke").description("desc").build()))
+                    .postForEntity("/behandling", BehandlingRequest.builder().navn("newBehandling").enBehandlingsaktivitet("AAP")
+                            .behandlingsgrunnlag(List.of(LegalBasisRequest.builder().gdpr("6a").nationalLaw("eksisterer-ikke").description("desc").build()))
                             .build(), String.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(resp.getBody()).contains("legalBases[0].nationalLaw: EKSISTERER-IKKE code not found in codelist NATIONAL_LAW");
+        assertThat(resp.getBody()).contains("behandlingsgrunnlag[0].nationalLaw: EKSISTERER-IKKE code not found in codelist NATIONAL_LAW");
     }
 
     @Test
-    void createProcessDuplicate() {
-        var request = ProcessRequest.builder().name("newprocess").purpose("AAP").build();
-        ResponseEntity<ProcessResponse> resp = restTemplate.postForEntity("/process", request, ProcessResponse.class);
+    void createBehandlingDuplicate() {
+        var request = BehandlingRequest.builder().navn("newBehandling").enBehandlingsaktivitet("AAP").build();
+        ResponseEntity<BehandlingResponse> resp = restTemplate.postForEntity("/behandling", request, BehandlingResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 
-        var response = restTemplate.postForEntity("/process", request, String.class);
+        var response = restTemplate.postForEntity("/behandling", request, String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         assertThat(response.getBody()).contains("nameAndPurposeExists");
     }
 
     @Test
-    void updateProcess() {
-        ResponseEntity<ProcessResponse> resp = restTemplate
-                .postForEntity("/process", ProcessRequest.builder().name("newprocess").purpose("AAP").build(), ProcessResponse.class);
+    void updateBehandling() {
+        ResponseEntity<BehandlingResponse> resp = restTemplate
+                .postForEntity("/behandling", BehandlingRequest.builder().navn("newbehandling").enBehandlingsaktivitet("AAP").build(), BehandlingResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resp.getBody()).isNotNull();
 
         String id = resp.getBody().getId().toString();
-        ProcessRequest update = ProcessRequest.builder().id(id).name("newprocess").purpose("AAP")
-                .affiliation(AffiliationRequest.builder().department("dep").build())
+        BehandlingRequest update = BehandlingRequest.builder().id(id).navn("newbehandling").enBehandlingsaktivitet("AAP")
+                .organisering(OrganiseringRequest.builder().department("dep").build())
                 .build();
-        resp = restTemplate.exchange("/process/{id}", HttpMethod.PUT, new HttpEntity<>(update), ProcessResponse.class, id);
+        resp = restTemplate.exchange("/behandling/{id}", HttpMethod.PUT, new HttpEntity<>(update), BehandlingResponse.class, id);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).isNotNull();
-        assertThat(resp.getBody().getAffiliation().getDepartment().getCode()).isEqualTo("DEP");
+        assertThat(resp.getBody().getOrganisering().getDepartment().getCode()).isEqualTo("DEP");
     }
 
     @Test
-    void updateProcessChangePurpose() {
-        ResponseEntity<ProcessResponse> resp = restTemplate
-                .postForEntity("/process", ProcessRequest.builder().name("newprocess").purpose("AAP").build(), ProcessResponse.class);
+    void updateBehandlingChangePurpose() {
+        ResponseEntity<BehandlingResponse> resp = restTemplate
+                .postForEntity("/behandling", BehandlingRequest.builder().navn("newbehandling").enBehandlingsaktivitet("AAP").build(), BehandlingResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(resp.getBody()).isNotNull();
         ResponseEntity<PolicyPage> polResp = restTemplate
@@ -372,58 +372,58 @@ class ProcessControllerIT extends IntegrationTestBase {
         assertThat(polResp.getBody().getNumberOfElements()).isEqualTo(1);
 
         String id = resp.getBody().getId().toString();
-        ProcessRequest update = ProcessRequest.builder().id(id).name("newprocess").purpose("KONTROLL")
-                .affiliation(AffiliationRequest.builder().department("dep").build())
+        BehandlingRequest update = BehandlingRequest.builder().id(id).navn("newbehandling").enBehandlingsaktivitet("KONTROLL")
+                .organisering(OrganiseringRequest.builder().department("dep").build())
                 .build();
-        var errorResp = restTemplate.exchange("/process/{id}", HttpMethod.PUT, new HttpEntity<>(update), String.class, id);
+        var errorResp = restTemplate.exchange("/behandling/{id}", HttpMethod.PUT, new HttpEntity<>(update), String.class, id);
         assertThat(errorResp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(errorResp.getBody()).isNotNull();
         assertThat(policyRepository.findById(polResp.getBody().getContent().get(0).getId()).orElseThrow().getData().getPurposes()).isEqualTo(List.of("KONTROLL"));
     }
 
     @Test
-    void countPurposes() {
-        createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-        createAndSavePolicy(PURPOSE_CODE1 + 2, createAndSaveInformationType());
+    void countBehandlingsaktivitet() {
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1 + 2, createAndSaveInformationType());
 
-        ResponseEntity<ProcessCountResponse> resp = restTemplate.getForEntity("/process/count?purpose", ProcessCountResponse.class);
+        ResponseEntity<BehandlingCountResponse> resp = restTemplate.getForEntity("/behandling/count?behandlingsaktivitet", BehandlingCountResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessCountResponse purposeResponse = resp.getBody();
+        BehandlingCountResponse purposeResponse = resp.getBody();
         assertThat(purposeResponse).isNotNull()
-                .isEqualTo(new ProcessCountResponse(Map.of(PURPOSE_CODE1, 1L, PURPOSE_CODE1 + 2, 1L, PURPOSE_CODE2, 0L)));
+                .isEqualTo(new BehandlingCountResponse(Map.of(BEHANDLINGSAKTIVITET_CODE1, 1L, BEHANDLINGSAKTIVITET_CODE1 + 2, 1L, BEHANDLINGSAKTIVITET_CODE2, 0L)));
     }
 
     @Test
-    void countDepartment() {
-        createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+    void countAvdeling() {
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessCountResponse> resp = restTemplate.getForEntity("/process/count?department", ProcessCountResponse.class);
+        ResponseEntity<BehandlingCountResponse> resp = restTemplate.getForEntity("/behandling/count?avdeling", BehandlingCountResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessCountResponse purposeResponse = resp.getBody();
+        BehandlingCountResponse purposeResponse = resp.getBody();
         assertThat(purposeResponse).isNotNull()
-                .isEqualTo(new ProcessCountResponse(Map.of("AOT", 0L, "DEP", 1L)));
+                .isEqualTo(new BehandlingCountResponse(Map.of("AOT", 0L, "DEP", 1L)));
     }
 
     @Test
-    void countSubDepartment() {
-        createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+    void countLinja() {
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessCountResponse> resp = restTemplate.getForEntity("/process/count?subDepartment", ProcessCountResponse.class);
+        ResponseEntity<BehandlingCountResponse> resp = restTemplate.getForEntity("/behandling/count?linja", BehandlingCountResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessCountResponse purposeResponse = resp.getBody();
-        assertThat(purposeResponse).isNotNull()
-                .isEqualTo(new ProcessCountResponse(Map.of("PEN", 0L, "SUBDEP", 1L)));
+        BehandlingCountResponse behCountResp = resp.getBody();
+        assertThat(behCountResp).isNotNull()
+                .isEqualTo(new BehandlingCountResponse(Map.of("PEN", 0L, "SUBDEP", 1L)));
     }
 
     @Test
     void countTeam() {
-        createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessCountResponse> resp = restTemplate.getForEntity("/process/count?team", ProcessCountResponse.class);
+        ResponseEntity<BehandlingCountResponse> resp = restTemplate.getForEntity("/behandling/count?team", BehandlingCountResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessCountResponse purposeResponse = resp.getBody();
+        BehandlingCountResponse purposeResponse = resp.getBody();
         assertThat(purposeResponse).isNotNull()
-                .isEqualTo(new ProcessCountResponse(Map.of("teamid1", 1L)));
+                .isEqualTo(new BehandlingCountResponse(Map.of("teamid1", 1L)));
     }
 
 }

@@ -16,12 +16,12 @@ import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
 import no.nav.data.polly.process.dpprocess.dto.DpProcessShortResponse;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
 import no.nav.data.polly.utlevering.domain.Utlevering;
@@ -43,7 +43,7 @@ import static no.nav.data.common.utils.StreamUtils.nullToEmptyList;
 @Service
 public class CodeUsageService {
 
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final DpProcessRepository dpProcessRepository;
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
@@ -53,10 +53,10 @@ public class CodeUsageService {
     private final Summary summary;
     private final CodelistRequestValidator requestValidator;
 
-    public CodeUsageService(ProcessRepository processRepository, DpProcessRepository dpProcessRepository, PolicyRepository policyRepository,
+    public CodeUsageService(BehandlingRepository behandlingRepository, DpProcessRepository dpProcessRepository, PolicyRepository policyRepository,
             InformationTypeRepository informationTypeRepository, UtleveringRepository utleveringRepository, DocumentRepository documentRepository,
             DatabehandlerRepository databehandlerRepository, CodelistRequestValidator requestValidator) {
-        this.processRepository = processRepository;
+        this.behandlingRepository = behandlingRepository;
         this.dpProcessRepository = dpProcessRepository;
         this.policyRepository = policyRepository;
         this.informationTypeRepository = informationTypeRepository;
@@ -101,7 +101,7 @@ public class CodeUsageService {
     public CodeUsageResponse findCodeUsage(ListName listName, String code) {
         return summary.labels(listName.name()).time(() -> {
             CodeUsageResponse codeUsage = new CodeUsageResponse(listName, code);
-            codeUsage.setProcesses(findProcesses(listName, code));
+            codeUsage.setProcesses(findBehandlinger(listName, code));
             codeUsage.setDpProcesses(findDpProcesses(listName, code));
             codeUsage.setPolicies(findPolicies(listName, code));
             codeUsage.setInformationTypes(findInformationTypes(listName, code));
@@ -119,14 +119,14 @@ public class CodeUsageService {
         if (usage.isInUse()) {
             switch (listName) {
                 case PURPOSE -> {
-                    getProcesses(usage).forEach(p -> replaceAll(p.getData().getPurposes(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getBehandlingsaktivitet(), oldCode, newCode));
                     getPolicies(usage).forEach(p -> replaceAll(p.getData().getPurposes(), oldCode, newCode));
                 }
                 case CATEGORY -> getInformationTypes(usage).forEach(it -> replaceAll(it.getData().getCategories(), oldCode, newCode));
                 case THIRD_PARTY -> {
                     getInformationTypes(usage).forEach(it -> replaceAll(it.getData().getSources(), oldCode, newCode));
                     getUtleveringer(usage).forEach(u -> u.getData().setMottaker(newCode));
-                    getProcesses(usage).forEach(d -> d.getData().setCommonExternalProcessResponsible(newCode));
+                    getBehandlinger(usage).forEach(d -> d.getData().setFellesBehandlingsansvarlig(newCode));
                     getDpProcesses(usage).forEach(d -> d.getData().setExternalProcessResponsible(newCode));
                 }
                 case SENSITIVITY -> getInformationTypes(usage).forEach(it -> it.getData().setSensitivity(newCode));
@@ -137,24 +137,24 @@ public class CodeUsageService {
                 }
                 case NATIONAL_LAW -> replaceNationalLaw(
                         oldCode, newCode,
-                        convert(getProcesses(usage), p -> p.getData().getLegalBases()),
+                        convert(getBehandlinger(usage), p -> p.getData().getBehandlingsgrunnlag()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
                         convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case GDPR_ARTICLE -> replaceGdprArticle(
                         oldCode, newCode,
-                        convert(getProcesses(usage), p -> p.getData().getLegalBases()),
+                        convert(getBehandlinger(usage), p -> p.getData().getBehandlingsgrunnlag()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
                         convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case DEPARTMENT -> {
-                    getProcesses(usage).forEach(p -> {
-                        p.getData().getAffiliation().setNomDepartmentId(newCode);
-                        p.getData().getAffiliation().setNomDepartmentName(newCodeName);
+                    getBehandlinger(usage).forEach(p -> {
+                        p.getData().getOrganisering().setNomAvdelingId(newCode);
+                        p.getData().getOrganisering().setNomAvdelingNavn(newCodeName);
                     });
                     getDpProcesses(usage).forEach(p -> {
-                        p.getData().getAffiliation().setNomDepartmentId(newCode);
-                        p.getData().getAffiliation().setNomDepartmentName(newCodeName);
+                        p.getData().getAffiliation().setNomAvdelingId(newCode); // TODO: getOrganisering
+                        p.getData().getAffiliation().setNomAvdelingNavn(newCodeName); // TODO: getOrganisering
                     });
                     getUtleveringer(usage).forEach(u -> {
                         u.getData().setNomAvdelingId(newCode);
@@ -162,13 +162,13 @@ public class CodeUsageService {
                     });
                 }
                 case SUB_DEPARTMENT -> {
-                    getProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getSubDepartments(), oldCode, newCode));
-                    getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getSubDepartments(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getOrganisering().getLinja(), oldCode, newCode));
+                    getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getLinja(), oldCode, newCode)); // TODO: getOrganisering
                 }
                 case SYSTEM -> {
                     getInformationTypes(usage).forEach(it -> it.getData().setOrgMaster(newCode));
-                    getProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getProducts(), oldCode, newCode));
-                    getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getProducts(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getOrganisering().getSystem(), oldCode, newCode));
+                    getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getSystem(), oldCode, newCode));
                 }
                 case TRANSFER_GROUNDS_OUTSIDE_EU -> { // TODO: overforingsgrunnlagUtenforEuEos
                     getDatabehandlere(usage).forEach(d -> d.getData().setOverforingsgrunnlagUtenforEuEos(newCode));
@@ -195,17 +195,17 @@ public class CodeUsageService {
                 .forEach(lb -> lb.setGdpr(newCode));
     }
 
-    private List<ProcessShortResponse> findProcesses(ListName listName, String code) {
+    private List<BehandlingShortResponse> findBehandlinger(ListName listName, String code) {
         return convert(switch (listName) {
-            case PURPOSE -> processRepository.findByPurpose(code);
-            case DEPARTMENT -> processRepository.findByDepartment(code);
-            case SUB_DEPARTMENT -> processRepository.findBySubDepartment(code);
-            case GDPR_ARTICLE -> processRepository.findByGDPRArticle(code);
-            case NATIONAL_LAW -> processRepository.findByNationalLaw(code);
-            case SYSTEM -> processRepository.findByProduct(code);
-            case THIRD_PARTY -> processRepository.findByCommonExternalProcessResponsible(code);
-            default -> List.<Process>of();
-        }, Process::convertToShortResponse);
+            case PURPOSE -> behandlingRepository.findByBehandlingsaktivitet(code);
+            case DEPARTMENT -> behandlingRepository.findByAvdeling(code);
+            case SUB_DEPARTMENT -> behandlingRepository.findByLinja(code);
+            case GDPR_ARTICLE -> behandlingRepository.findByGDPRArticle(code);
+            case NATIONAL_LAW -> behandlingRepository.findByNationalLaw(code);
+            case SYSTEM -> behandlingRepository.findBySystem(code);
+            case THIRD_PARTY -> behandlingRepository.findByFellesBehandlingsansvarlig(code);
+            default -> List.<Behandling>of();
+        }, Behandling::convertToShortResponse);
     }
 
     private List<DpProcessShortResponse> findDpProcesses(ListName listName, String code) {
@@ -272,8 +272,8 @@ public class CodeUsageService {
         return policyRepository.findAllById(convert(usage.getPolicies(), UsedInInstancePurpose::getIdAsUUID));
     }
 
-    private List<Process> getProcesses(CodeUsageResponse usage) {
-        return processRepository.findAllById(convert(usage.getProcesses(), ProcessShortResponse::getId));
+    private List<Behandling> getBehandlinger(CodeUsageResponse usage) {
+        return behandlingRepository.findAllById(convert(usage.getProcesses(), BehandlingShortResponse::getId));
     }
 
     private List<DpProcess> getDpProcesses(CodeUsageResponse usage) {
@@ -281,7 +281,7 @@ public class CodeUsageService {
     }
 
     private List<Utlevering> getUtleveringer(CodeUsageResponse usage) {
-        return utleveringRepository.findAllById(convert(usage.getDisclosures(), UsedInInstance::getIdAsUUID)); // TODO: getUtleveringer
+        return utleveringRepository.findAllById(convert(usage.getDisclosures(), UsedInInstance::getIdAsUUID));
     }
 
     private List<Document> getDocuments(CodeUsageResponse usage) {

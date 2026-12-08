@@ -44,7 +44,7 @@ const DashboardBreadcrumbs = (props: TDashboardBreadcrumbsProps) => {
     if (currentPageTitle) {
       items.push({
         label: 'Ikke valgt avdeling',
-        href: '/process/department/Ingen%20avdeling/?tab=Dashboard',
+        href: '/behandling/department/Ingen%20avdeling/?tab=Dashboard',
       })
     } else {
       items.push({ label: 'Ikke valgt avdeling' })
@@ -54,7 +54,7 @@ const DashboardBreadcrumbs = (props: TDashboardBreadcrumbsProps) => {
     if (currentPageTitle) {
       items.push({
         label: depLabel,
-        href: `/process/department/${departmentId}/?tab=Dashboard`,
+        href: `/behandling/department/${departmentId}/?tab=Dashboard`,
       })
     } else {
       items.push({ label: depLabel })

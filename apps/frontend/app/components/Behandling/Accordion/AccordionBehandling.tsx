@@ -21,26 +21,26 @@ import {
 } from '@navikt/ds-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { TPathParams } from '@/components/mainPages/ProcessPage'
+import { TPathParams } from '@/components/mainPages/BehandlingPage'
 import { ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
-import { checkForAvvikKeys, getMissingPolicies, getPolicyAvvik } from '@/util/processUtils'
+import { checkForAvvikKeys, getMissingPolicies, getPolicyAvvik } from '@/util/behandlingUtils'
 import { TNavigateFunction, useNavigate } from '@/util/router'
 import {
-  convertProcessToFormValues,
+  convertBehandlingToFormValues,
   getResourceById,
   getUtleveringerByBehandlingId,
 } from '../../../api/GetAllApi'
 import {
   EBehandlingsNivaa,
   ELegalBasesUse,
-  IAddDocumentToProcessFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
+  IBehandlingFormValues,
+  IBehandlingShort,
   IPolicy,
   IPolicyFormValues,
-  IProcess,
-  IProcessFormValues,
-  IProcessShort,
   IUtlevering,
 } from '../../../constants'
 import { lastModifiedDate } from '../../../util/date-formatter'
@@ -51,54 +51,54 @@ import UnderordnetBehandlingList from '../underordnetBehandling/underornetBehand
 import AccordionTitle from './AccordionTitle'
 import { AddBatchInformationTypesModal } from './AddBatchInformationTypesModal'
 import { AddDocumentModal } from './AddDocumentModal'
+import { BehandlingButtonGroup } from './BehandlingButtonGroup'
+import { BehandlingCreatedModal } from './BehandlingCreatedModal'
+import BehandlingData from './BehandlingData'
 import DeleteAllPolicyModal from './DeleteAllPolicyModal'
-import { DeleteProcessModal } from './DeleteProcessModal'
+import { DeleteBehandlingModal } from './DeleteBehandlingModal'
+import ModalBehandling from './ModalBehandling'
 import ModalPolicy from './ModalPolicy'
-import ModalProcess from './ModalProcess'
-import { ProcessButtonGroup } from './ProcessButtonGroup'
-import { ProcessCreatedModal } from './ProcessCreatedModal'
-import ProcessData from './ProcessData'
 import TablePolicy from './TablePolicy'
 
-type TAccordionProcessProps = {
+type TAccordionBehandlingProps = {
   codelistUtils: ICodelistProps
   isLoading: boolean
-  processList: IProcessShort[]
-  currentProcess?: IProcess
-  errorProcessModal: any | null
+  behandlingList: IBehandlingShort[]
+  currentBehandling?: IBehandling
+  errorBehandlingModal: any | null
   errorPolicyModal: string | null
   errorDocumentModal: string | null
-  setProcessList: (processes: IProcessShort[]) => void
-  onChangeProcess: (processId?: string) => void
-  submitDeleteProcess: (process: IProcess) => Promise<boolean>
-  submitEditProcess: (process: IProcessFormValues) => Promise<boolean>
+  setBehandlingList: (behandlinger: IBehandlingShort[]) => void
+  onChangeBehandling: (behandlingId?: string) => void
+  submitDeleteBehandling: (behandling: IBehandling) => Promise<boolean>
+  submitEditBehandling: (behandling: IBehandlingFormValues) => Promise<boolean>
   submitCreatePolicy: (policy: IPolicyFormValues) => Promise<boolean>
   submitEditPolicy: (policy: IPolicyFormValues) => Promise<boolean>
   submitDeletePolicy: (policy: IPolicy) => Promise<boolean>
-  submitDeleteAllPolicy: (processId: string) => Promise<boolean>
-  submitAddDocument: (document: IAddDocumentToProcessFormValues) => Promise<boolean>
+  submitDeleteAllPolicy: (behandlingId: string) => Promise<boolean>
+  submitAddDocument: (document: IAddDocumentToBehandlingFormValues) => Promise<boolean>
   forUnderordnetBehandlinger: boolean
-  overordnetBehandling?: IProcess
+  overordnetBehandling?: IBehandling
   overordnetBehandlingUtleveringer?: IUtlevering[]
-  onUnderordnetBehandlingerChange?: (underordnetBehandlinger: IProcessShort[]) => void
+  onUnderordnetBehandlingerChange?: (underordnetBehandlinger: IBehandlingShort[]) => void
 }
 
-const AccordionProcess = (props: TAccordionProcessProps) => {
+const AccordionBehandling = (props: TAccordionBehandlingProps) => {
   const {
     codelistUtils,
     isLoading,
-    currentProcess,
-    onChangeProcess,
-    submitDeleteProcess,
-    submitEditProcess,
+    currentBehandling,
+    onChangeBehandling,
+    submitDeleteBehandling,
+    submitEditBehandling,
     submitCreatePolicy,
     submitEditPolicy,
-    errorProcessModal,
+    errorBehandlingModal,
     errorPolicyModal,
     submitDeletePolicy,
     submitDeleteAllPolicy,
-    processList,
-    setProcessList,
+    behandlingList,
+    setBehandlingList,
     submitAddDocument,
     errorDocumentModal,
     forUnderordnetBehandlinger,
@@ -109,7 +109,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
   const history: TNavigateFunction = useNavigate()
   const user: IUserContext = useContext(UserContext)
 
-  const [showEditProcessModal, setShowEditProcessModal] = useState(false)
+  const [showEditBehandlingModal, setShowEditBehandlingModal] = useState(false)
   const [showCreatePolicyModal, setShowCreatePolicyModal] = useState(false)
   const [showAddBatchInfoTypesModal, setShowAddBatchInfoTypesModal] = useState(false)
   const [addDefaultDocument, setAddDefaultDocument] = useState(false)
@@ -124,45 +124,47 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
   const scrollToPolicyTable = useRef(false)
   const informationTypeRef = useRef<HTMLDivElement>(null)
   const [selectedTab, setSelectedTab] = useState<string>()
-  const [selectedTabProcessId, setSelectedTabProcessId] = useState<string>()
+  const [selectedTabBehandlingId, setSelectedTabBehandlingId] = useState<string>()
   const [editPoliciesRequest, setEditPoliciesRequest] = useState(0)
 
   const params: Readonly<Partial<TPathParams>> = useParams<TPathParams>()
   const searchParams = useSearchParams()
   const underordnetBehandlingId = searchParams.get('underordnetBehandlingId')
-  const selectedProcessId = forUnderordnetBehandlinger ? underordnetBehandlingId : params.processId
+  const selectedBehandlingId = forUnderordnetBehandlinger
+    ? underordnetBehandlingId
+    : params.behandlingId
   const previousUnderordnetBehandlingId = useRef(underordnetBehandlingId)
 
-  if (currentProcess && currentProcess.id !== selectedTabProcessId) {
-    setSelectedTabProcessId(currentProcess.id)
+  if (currentBehandling && currentBehandling.id !== selectedTabBehandlingId) {
+    setSelectedTabBehandlingId(currentBehandling.id)
     setSelectedTab(
       !forUnderordnetBehandlinger &&
         underordnetBehandlingId &&
-        currentProcess.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET
+        currentBehandling.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET
         ? 'underordnet'
         : 'opplysninger'
     )
   }
   const avvikKeys = useMemo(() => {
-    if (forUnderordnetBehandlinger && overordnetBehandling && currentProcess) {
-      return checkForAvvikKeys(overordnetBehandling, currentProcess)
+    if (forUnderordnetBehandlinger && overordnetBehandling && currentBehandling) {
+      return checkForAvvikKeys(overordnetBehandling, currentBehandling)
     }
     return []
-  }, [forUnderordnetBehandlinger, overordnetBehandling, currentProcess])
+  }, [forUnderordnetBehandlinger, overordnetBehandling, currentBehandling])
   const avvikPolicyIds = useMemo(() => {
-    if (forUnderordnetBehandlinger && overordnetBehandling && currentProcess) {
-      return getPolicyAvvik(overordnetBehandling.policies, currentProcess.policies).map(
+    if (forUnderordnetBehandlinger && overordnetBehandling && currentBehandling) {
+      return getPolicyAvvik(overordnetBehandling.policies, currentBehandling.policies).map(
         (policy) => policy.id
       )
     }
     return []
-  }, [forUnderordnetBehandlinger, overordnetBehandling, currentProcess])
+  }, [forUnderordnetBehandlinger, overordnetBehandling, currentBehandling])
   const policyNotInUnderordnet = useMemo(() => {
-    if (forUnderordnetBehandlinger && overordnetBehandling && currentProcess) {
-      return getMissingPolicies(overordnetBehandling.policies, currentProcess.policies)
+    if (forUnderordnetBehandlinger && overordnetBehandling && currentBehandling) {
+      return getMissingPolicies(overordnetBehandling.policies, currentBehandling.policies)
     }
     return []
-  }, [forUnderordnetBehandlinger, overordnetBehandling, currentProcess])
+  }, [forUnderordnetBehandlinger, overordnetBehandling, currentBehandling])
 
   useEffect(() => {
     if (forUnderordnetBehandlinger || !headerRef.current || !purposeRef.current) return
@@ -181,7 +183,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
     observer.observe(header)
 
     return () => observer.disconnect()
-  }, [forUnderordnetBehandlinger, params.processId, processList])
+  }, [forUnderordnetBehandlinger, params.behandlingId, behandlingList])
 
   const hasAccess = (): boolean => user.canWrite()
 
@@ -263,12 +265,12 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
           setDisclosures(await getUtleveringerByBehandlingId(underordnetBehandlingId))
         }
       } else {
-        if (params.processId) {
-          setDisclosures(await getUtleveringerByBehandlingId(params.processId))
+        if (params.behandlingId) {
+          setDisclosures(await getUtleveringerByBehandlingId(params.behandlingId))
         }
       }
     })()
-  }, [params.processId, searchParams])
+  }, [params.behandlingId, searchParams])
 
   useEffect(() => {
     const closedUnderordnetBehandling =
@@ -278,7 +280,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
     if (closedUnderordnetBehandling) return
     if (!forUnderordnetBehandlinger && underordnetBehandlingId) return
 
-    if (selectedProcessId && currentProcess?.id === selectedProcessId && !isLoading) {
+    if (selectedBehandlingId && currentBehandling?.id === selectedBehandlingId && !isLoading) {
       const timeoutId = window.setTimeout(() => {
         const MainSearchHeaderEl = document.querySelector(
           '.polly-white-internalheader'
@@ -302,9 +304,9 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
       return () => window.clearTimeout(timeoutId)
     }
   }, [
-    currentProcess?.id,
+    currentBehandling?.id,
     isLoading,
-    selectedProcessId,
+    selectedBehandlingId,
     forUnderordnetBehandlinger,
     underordnetBehandlingId,
   ])
@@ -317,48 +319,48 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
 
   useEffect(() => {
     ;(async () => {
-      if (currentProcess) {
-        const userIdent: string = currentProcess.changeStamp.lastModifiedBy.split(' ')[0]
+      if (currentBehandling) {
+        const userIdent: string = currentBehandling.changeStamp.lastModifiedBy.split(' ')[0]
         await getResourceById(userIdent).catch(() =>
           console.debug('Unable to get email for user that last modified')
         )
       }
     })()
-  }, [currentProcess])
+  }, [currentBehandling])
 
   const closeRevision = (): void => {
     setShowRevisionModal(false)
-    onChangeProcess(currentProcess?.id)
+    onChangeBehandling(currentBehandling?.id)
   }
 
   return (
     <div className='mt-3'>
       <Accordion>
-        {processList &&
-          processList
+        {behandlingList &&
+          behandlingList
             .sort((a, b) => {
-              if (today < a.end && today > b.end) return -1
-              else if (today > a.end && today < b.end) return 1
+              if (today < a.gyldigTil && today > b.gyldigTil) return -1
+              else if (today > a.gyldigTil && today < b.gyldigTil) return 1
 
-              const aname = a.purposes[0].shortName + ': ' + a.name.trim()
-              const bname = b.purposes[0].shortName + ': ' + b.name.trim()
+              const aname = a.behandlingsaktivitet[0].shortName + ': ' + a.navn.trim()
+              const bname = b.behandlingsaktivitet[0].shortName + ': ' + b.navn.trim()
 
               return aname.localeCompare(bname)
             })
-            .map((process: IProcessShort) => {
-              let expanded = params.processId === process.id
+            .map((behandling: IBehandlingShort) => {
+              let expanded = params.behandlingId === behandling.id
 
               if (forUnderordnetBehandlinger) {
-                expanded = searchParams.get('underordnetBehandlingId') === process.id
+                expanded = searchParams.get('underordnetBehandlingId') === behandling.id
               }
 
               return (
                 <Accordion.Item
-                  key={process.id}
+                  key={behandling.id}
                   ref={expanded ? purposeRef : undefined}
                   open={expanded}
                   onOpenChange={(open) => {
-                    onChangeProcess(open ? process.id : undefined)
+                    onChangeBehandling(open ? behandling.id : undefined)
                   }}
                   className='relative'
                 >
@@ -373,7 +375,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                   >
                     <AccordionTitle
                       codelistUtils={codelistUtils}
-                      process={process}
+                      behandling={behandling}
                       expanded={expanded}
                       noChevron
                       forUnderordnetBehandlinger={forUnderordnetBehandlinger}
@@ -389,21 +391,21 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                       </div>
                     )}
 
-                    {expanded && !isLoading && currentProcess && (
+                    {expanded && !isLoading && currentBehandling && (
                       <div>
                         <div className='px-6 pt-6'>
-                          <ProcessButtonGroup
-                            process={process}
+                          <BehandlingButtonGroup
+                            behandling={behandling}
                             hasAccess={hasAccess()}
-                            editProcess={() => setShowEditProcessModal(true)}
-                            deleteProcess={() => setShowDeleteModal(true)}
+                            editBehandling={() => setShowEditBehandlingModal(true)}
+                            deleteBehandling={() => setShowDeleteModal(true)}
                             editPolicies={() => {
                               setSelectedTab('opplysninger')
                               setEditPoliciesRequest((request) => request + 1)
                             }}
                           />
-                          <ProcessData
-                            process={currentProcess}
+                          <BehandlingData
+                            behandling={currentBehandling}
                             disclosures={disclosures}
                             codelistUtils={codelistUtils}
                             forUnderordnetBehandlinger={forUnderordnetBehandlinger}
@@ -414,7 +416,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                           <div>
                             <div className='flex justify-end'>
                               <span>
-                                <i>{`Sist endret av ${currentProcess.changeStamp.lastModifiedBy}, ${lastModifiedDate(currentProcess.changeStamp?.lastModifiedDate)}`}</i>
+                                <i>{`Sist endret av ${currentBehandling.changeStamp.lastModifiedBy}, ${lastModifiedDate(currentBehandling.changeStamp?.lastModifiedDate)}`}</i>
                               </span>
                             </div>
                           </div>
@@ -430,7 +432,9 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                                       <ExclamationmarkIcon aria-hidden className='block' />
                                     </span>
                                   }
-                                  onClick={() => history(`/alert/events/process/${process.id}`)}
+                                  onClick={() =>
+                                    history(`/alert/events/behandling/${behandling.id}`)
+                                  }
                                 >
                                   Varsler
                                 </Button>
@@ -469,23 +473,25 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                                       <AvvikTag marginRight marginTop />
                                     )}
                                   Opplysningstyper (
-                                  {currentProcess.usesAllInformationTypes &&
-                                  currentProcess.policies.length === 0
+                                  {currentBehandling.brukerAlleOpplysningstyper &&
+                                  currentBehandling.policies.length === 0
                                     ? '?'
-                                    : currentProcess.policies.length}
+                                    : currentBehandling.policies.length}
                                   )
                                 </span>
                               }
                             />
-                            {currentProcess.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET && (
+                            {currentBehandling.behandlingsNivaa ===
+                              EBehandlingsNivaa.OVERORDNET && (
                               <Tabs.Tab
                                 value='underordnet'
-                                label={`Underordnede behandlinger (${currentProcess.underordnetBehandlinger?.length})`}
+                                label={`Underordnede behandlinger (${currentBehandling.underordnetBehandlinger?.length})`}
                               />
                             )}
                           </Tabs.List>
                           <Tabs.Panel value='opplysninger'>
-                            {currentProcess.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET && (
+                            {currentBehandling.behandlingsNivaa ===
+                              EBehandlingsNivaa.UNDERORDNET && (
                               <InfoCard data-color='warning' className='mt-3'>
                                 <InfoCard.Message
                                   icon={<ExclamationmarkTriangleIcon aria-hidden />}
@@ -496,7 +502,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                               </InfoCard>
                             )}
 
-                            {currentProcess.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+                            {currentBehandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
                               avvikKeys.includes('policies') && (
                                 <InlineMessage status='info' className='my-5'>
                                   <strong>
@@ -519,7 +525,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                             )}
                             <TablePolicy
                               codelistUtils={codelistUtils}
-                              process={currentProcess}
+                              behandling={currentBehandling}
                               hasAccess={hasAccess()}
                               errorPolicyModal={errorPolicyModal}
                               errorDeleteModal={errorPolicyModal}
@@ -528,7 +534,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                               avvikPolicyIds={avvikPolicyIds}
                             />
 
-                            {currentProcess.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+                            {currentBehandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
                               policyNotInUnderordnet.length !== 0 && (
                                 <InfoCard data-color='meta-purple' className='mt-5'>
                                   <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>
@@ -555,14 +561,14 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                                 </InfoCard>
                               )}
                           </Tabs.Panel>
-                          {currentProcess.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET && (
+                          {currentBehandling.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET && (
                             <Tabs.Panel value='underordnet'>
                               <UnderordnetBehandlingList
-                                overordnetBehandling={currentProcess}
+                                overordnetBehandling={currentBehandling}
                                 overordnetBehandlingUtleveringer={disclosures}
                                 codelistUtils={codelistUtils}
-                                overordnetOgVanligBehandlingList={processList}
-                                setOverordnetOgVanligBehandlingList={setProcessList}
+                                overordnetOgVanligBehandlingList={behandlingList}
+                                setOverordnetOgVanligBehandlingList={setBehandlingList}
                                 onUnderordnetBehandlingerChange={(underordnetBehandlinger) =>
                                   onUnderordnetBehandlingerChange?.(underordnetBehandlinger)
                                 }
@@ -577,32 +583,32 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
               )
             })}
       </Accordion>
-      {!processList.length && <BodyShort className='m-4'>Ingen behandlinger</BodyShort>}
+      {!behandlingList.length && <BodyShort className='m-4'>Ingen behandlinger</BodyShort>}
 
-      {!!currentProcess && (
+      {!!currentBehandling && (
         <>
-          {showEditProcessModal && (
-            <ModalProcess
+          {showEditBehandlingModal && (
+            <ModalBehandling
               codelistUtils={codelistUtils}
-              key={currentProcess.id}
+              key={currentBehandling.id}
               title='Redigér behandling'
-              onClose={() => setShowEditProcessModal(false)}
-              isOpen={showEditProcessModal}
-              submit={async (values: IProcessFormValues) => {
-                if (await submitEditProcess(values)) {
-                  setShowEditProcessModal(false)
+              onClose={() => setShowEditBehandlingModal(false)}
+              isOpen={showEditBehandlingModal}
+              submit={async (values: IBehandlingFormValues) => {
+                if (await submitEditBehandling(values)) {
+                  setShowEditBehandlingModal(false)
                 } else {
-                  setShowEditProcessModal(true)
+                  setShowEditBehandlingModal(true)
                 }
               }}
-              errorOnCreate={errorProcessModal}
+              errorOnCreate={errorBehandlingModal}
               isEdit={true}
               initialValues={{
-                ...convertProcessToFormValues(currentProcess),
-                disclosures: disclosures,
+                ...convertBehandlingToFormValues(currentBehandling),
+                disclosures,
               }}
               overordnetBehandling={overordnetBehandling}
-              underordnetBehandling={currentProcess}
+              underordnetBehandling={currentBehandling}
               overordnetBehandlingUtleveringer={overordnetBehandlingUtleveringer}
               underordnetBehandlingUtleveringer={disclosures}
             />
@@ -615,12 +621,14 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
                 legalBasesOpen: false,
                 informationType: undefined,
                 legalBasesUse: ELegalBasesUse.INHERITED_FROM_PROCESS,
-                process: currentProcess,
-                purposes: currentProcess.purposes.map((purpose: ICode) => purpose.code),
+                process: currentBehandling,
+                purposes: currentBehandling.behandlingsaktivitet.map(
+                  (purpose: ICode) => purpose.code
+                ),
                 subjectCategories: [],
                 legalBases: [],
                 documentIds: [],
-                otherPolicies: currentProcess.policies,
+                otherPolicies: currentBehandling.policies,
               }}
               isEdit={false}
               onClose={() => setShowCreatePolicyModal(false)}
@@ -651,7 +659,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
           <DeleteAllPolicyModal
             isOpen={showDeleteAllPolicyModal}
             submitDeleteAllPolicies={() => {
-              submitDeleteAllPolicy(currentProcess.id)
+              submitDeleteAllPolicy(currentBehandling.id)
               setShowDeleteAllPolicyModal(false)
             }}
             onClose={() => {
@@ -665,10 +673,10 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
               setShowAddDocumentModal(false)
             }}
             isOpen={showAddDocumentModal}
-            submit={(formValues: IAddDocumentToProcessFormValues) =>
+            submit={(formValues: IAddDocumentToBehandlingFormValues) =>
               submitAddDocument(formValues).then(() => setShowAddDocumentModal(false))
             }
-            process={currentProcess}
+            behandling={currentBehandling}
             addDefaultDocument={addDefaultDocument}
             error={errorDocumentModal}
           />
@@ -680,20 +688,20 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
               submitAddDocument(formValues).then(() => setShowAddBatchInfoTypesModal(false))
             }
             codelistUtils={codelistUtils}
-            process={currentProcess}
+            behandling={currentBehandling}
             error={errorDocumentModal}
           />
 
-          <DeleteProcessModal
+          <DeleteBehandlingModal
             onClose={() => setShowDeleteModal(false)}
             isOpen={showDeleteModal}
-            errorProcessModal={errorProcessModal}
-            submitDeleteProcess={submitDeleteProcess}
-            process={currentProcess}
+            errorBehandlingModal={errorBehandlingModal}
+            submitDeleteBehandling={submitDeleteBehandling}
+            behandling={currentBehandling}
             disclosures={disclosures}
           />
 
-          <ProcessCreatedModal
+          <BehandlingCreatedModal
             openAddPolicy={() => setShowCreatePolicyModal(true)}
             openAddDocument={() => {
               setAddDefaultDocument(true)
@@ -710,7 +718,7 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
               <div className='w-150'>
                 <RequestRevisionForm
                   key={revisionModalKey}
-                  processId={currentProcess.id}
+                  behandlingId={currentBehandling.id}
                   close={closeRevision}
                 />
               </div>
@@ -722,4 +730,4 @@ const AccordionProcess = (props: TAccordionProcessProps) => {
   )
 }
 
-export default AccordionProcess
+export default AccordionBehandling

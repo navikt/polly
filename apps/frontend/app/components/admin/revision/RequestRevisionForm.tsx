@@ -3,50 +3,52 @@ import axios from 'axios'
 import { Form, Formik } from 'formik'
 import { useState } from 'react'
 import * as yup from 'yup'
-import { EProcessSelection, IProcessRevisionRequest } from '../../../constants'
+import { EBehandlingSelection, IBehandlingRevisionRequest } from '../../../constants'
 import { env } from '../../../util/env'
 
-const initialValues: IProcessRevisionRequest = {
-  processSelection: EProcessSelection.ONE,
-  processId: '',
+const initialValues: IBehandlingRevisionRequest = {
+  behandlingSelection: EBehandlingSelection.ONE,
+  behandlingId: '',
   department: '',
   productAreaId: '',
-  revisionText: '',
-  completedOnly: false,
+  revisjonsBegrunnelse: '',
+  ferdigOnly: false,
 }
 
-const schema: () => yup.ObjectSchema<IProcessRevisionRequest> = () => {
+const schema: () => yup.ObjectSchema<IBehandlingRevisionRequest> = () => {
   const requiredString = yup.string().required('Feltet er påkrevd')
   return yup.object({
-    processSelection: yup
-      .mixed<EProcessSelection>()
-      .oneOf(Object.values(EProcessSelection))
+    behandlingSelection: yup
+      .mixed<EBehandlingSelection>()
+      .oneOf(Object.values(EBehandlingSelection))
       .required(),
-    processId: yup
+    behandlingId: yup
       .string()
-      .when('processSelection', { is: EProcessSelection.ONE, then: () => requiredString }),
-    department: yup
-      .string()
-      .when('processSelection', { is: EProcessSelection.DEPARTMENT, then: () => requiredString }),
-    productAreaId: yup
-      .string()
-      .when('processSelection', { is: EProcessSelection.PRODUCT_AREA, then: () => requiredString }),
-    revisionText: requiredString,
-    completedOnly: yup.boolean().required(),
+      .when('behandlingSelection', { is: EBehandlingSelection.ONE, then: () => requiredString }),
+    department: yup.string().when('behandlingSelection', {
+      is: EBehandlingSelection.DEPARTMENT,
+      then: () => requiredString,
+    }),
+    productAreaId: yup.string().when('behandlingSelection', {
+      is: EBehandlingSelection.PRODUCT_AREA,
+      then: () => requiredString,
+    }),
+    revisjonsBegrunnelse: requiredString,
+    ferdigOnly: yup.boolean().required(),
   })
 }
 
-const requestRevision = async (request: IProcessRevisionRequest) => {
-  await axios.post(`${env.pollyBaseUrl}/process/revision`, request)
+const requestRevision = async (request: IBehandlingRevisionRequest) => {
+  await axios.post(`${env.pollyBaseUrl}/behandling/revision`, request)
 }
 
 interface IRequestRevisionPageProps {
   close: () => void
-  processId?: string
+  behandlingId?: string
 }
 
 export const RequestRevisionForm = (props: IRequestRevisionPageProps) => {
-  const { close, processId } = props
+  const { close, behandlingId } = props
 
   const [error, setError] = useState<string | undefined>(undefined)
   const [loading, setLoading] = useState(false)
@@ -71,7 +73,7 @@ export const RequestRevisionForm = (props: IRequestRevisionPageProps) => {
     return 'Kunne ikke sende anmodning om revidering.'
   }
 
-  const save = async (request: IProcessRevisionRequest) => {
+  const save = async (request: IBehandlingRevisionRequest) => {
     setLoading(true)
     setError(undefined)
     setDone(false)
@@ -99,7 +101,7 @@ export const RequestRevisionForm = (props: IRequestRevisionPageProps) => {
       <Formik
         initialValues={{
           ...initialValues,
-          processId: processId || '',
+          behandlingId: behandlingId || '',
         }}
         validationSchema={schema()}
         onSubmit={save}
@@ -120,14 +122,14 @@ export const RequestRevisionForm = (props: IRequestRevisionPageProps) => {
 
             <Textarea
               className='w-full mt-4'
-              name='revisionText'
+              name='revisjonsBegrunnelse'
               label='Revideringstekst'
-              value={formikBag.values.revisionText}
+              value={formikBag.values.revisjonsBegrunnelse}
               onChange={(event) => {
-                formikBag.setFieldValue('revisionText', event.target.value)
+                formikBag.setFieldValue('revisjonsBegrunnelse', event.target.value)
               }}
               minRows={6}
-              error={formikBag.errors.revisionText}
+              error={formikBag.errors.revisjonsBegrunnelse}
               disabled={loading || done}
             />
             <div className='flex justify-end mt-6 gap-4'>

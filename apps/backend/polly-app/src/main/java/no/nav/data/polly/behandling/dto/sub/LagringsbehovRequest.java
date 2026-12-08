@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,17 +13,17 @@ import static org.apache.commons.lang3.StringUtils.trimToNull;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RetentionRequest implements Validated {
+public class LagringsbehovRequest implements Validated {
 
-    private Boolean retentionPlan;
-    private Integer retentionMonths;
-    private String retentionStart;
-    private String retentionDescription;
+    private Boolean omfattesAvLagringsVedtak;
+    private Integer lagringstidMnd;
+    private String lagresFra;
+    private String referanse;
 
     @Override
     public void format() {
-        setRetentionStart(trimToNull(getRetentionStart()));
-        setRetentionDescription(trimToNull(getRetentionDescription()));
+        setLagresFra(trimToNull(getLagresFra()));
+        setReferanse(trimToNull(getReferanse()));
     }
 
     @Override

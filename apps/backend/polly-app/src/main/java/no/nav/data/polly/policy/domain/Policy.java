@@ -27,7 +27,7 @@ import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.policy.dto.PolicyRequest;
 import no.nav.data.polly.policy.dto.PolicyResponse;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import org.hibernate.annotations.Type;
 
 import java.util.UUID;
@@ -75,7 +75,7 @@ public class Policy extends Auditable {
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "PROCESS_ID", nullable = false, updatable = false)
-    private Process process;
+    private Behandling process;
 
     public void setInformationType(InformationType informationType) {
         this.informationType = informationType;

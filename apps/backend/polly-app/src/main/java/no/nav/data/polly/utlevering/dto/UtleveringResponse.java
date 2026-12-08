@@ -12,7 +12,7 @@ import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.document.dto.DocumentResponse;
 import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.legalbasis.dto.LegalBasisResponse;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -38,7 +38,7 @@ public class UtleveringResponse {
     private List<UUID> opplysningstypIder;
     private List<UUID> behandlingIder;
     private DocumentResponse dokument;
-    private List<ProcessShortResponse> behandlinger;
+    private List<BehandlingShortResponse> behandlinger;
     private List<InformationTypeShortResponse> opplysningstyper;
     @Singular("leggTilBehandlingsgrunnlag")
     private List<LegalBasisResponse> behandlingsgrunnlag;

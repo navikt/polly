@@ -12,7 +12,7 @@ import { AuditActionIcon } from './AuditComponents'
 
 export const LastEvents = () => {
   const [events, setEvents] = useState<IPageResponse<TEvent>>()
-  const [table, setTable] = useState<EObjectType>(EObjectType.PROCESS)
+  const [table, setTable] = useState<EObjectType>(EObjectType.BEHANDLING)
   const [action, setAction] = useState<string>(EAuditAction.CREATE)
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export const LastEvents = () => {
           <div className='overflow-x-auto'>
             <Tabs.List className='min-w-max'>
               {[
-                EObjectType.PROCESS,
+                EObjectType.BEHANDLING,
                 EObjectType.INFORMATION_TYPE,
                 EObjectType.UTLEVERING,
                 EObjectType.DOCUMENT,
@@ -98,7 +98,7 @@ export const LastEvents = () => {
           </div>
 
           {[
-            EObjectType.PROCESS,
+            EObjectType.BEHANDLING,
             EObjectType.INFORMATION_TYPE,
             EObjectType.UTLEVERING,
             EObjectType.DOCUMENT,

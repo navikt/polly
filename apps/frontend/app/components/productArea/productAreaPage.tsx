@@ -5,12 +5,12 @@ import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
-import { EProcessStatusFilter, IProductAreaDashCount } from '@/constants'
+import { EBehandlingsStatusFilter, IProductAreaDashCount } from '@/constants'
+import BehandlingList from '../Behandling/BehandlingList'
 import Charts from '../Charts/Charts'
 import { InfoTypeTable } from '../InformationType/InfoTypeTableSimple'
-import ProcessList from '../Process/ProcessList'
 import { PageHeader } from '../common/PageHeader'
-import { ESection } from '../mainPages/ProcessPage'
+import { ESection } from '../mainPages/BehandlingPage'
 
 export const ProductAreaPage = () => {
   const [isLoading, setIsLoading] = useState(true)
@@ -20,7 +20,7 @@ export const ProductAreaPage = () => {
   useEffect(() => {
     ;(async () => {
       setIsLoading(true)
-      const response = await getDashboard(EProcessStatusFilter.All)
+      const response = await getDashboard(EBehandlingsStatusFilter.All)
 
       if (response)
         setChartData(response.productAreas.find((p) => p.productAreaId === productAreaId))
@@ -42,7 +42,11 @@ export const ProductAreaPage = () => {
               {!isLoading && chartData && <Tabs.Tab value='dashboard' label='Dashboard' />}
             </Tabs.List>
             <Tabs.Panel value='behandlinger'>
-              <ProcessList section={ESection.productarea} code={productAreaId} isEditable={false} />
+              <BehandlingList
+                section={ESection.productarea}
+                code={productAreaId}
+                isEditable={false}
+              />
             </Tabs.Panel>
             <Tabs.Panel value='Opplysningstyper'>
               <InfoTypeTable
@@ -61,7 +65,7 @@ export const ProductAreaPage = () => {
                   </Heading>
                   <Charts
                     chartData={chartData}
-                    processStatus={EProcessStatusFilter.All}
+                    behandlingStatus={EBehandlingsStatusFilter.All}
                     type={ESection.productarea}
                     productAreaId={productAreaId}
                   />

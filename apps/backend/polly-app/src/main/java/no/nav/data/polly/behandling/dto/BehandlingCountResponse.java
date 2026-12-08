@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,7 @@ import java.util.Map;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcessCountResponse {
+public class BehandlingCountResponse {
 
     Map<String, Long> counts;
 }

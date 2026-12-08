@@ -13,32 +13,32 @@ import {
 import { useContext, useEffect, useState } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
-import { getDefaultProcessDocument, searchDocuments } from '../../../api/GetAllApi'
+import { getDefaultBehandlingDocument, searchDocuments } from '../../../api/GetAllApi'
 import {
-  IAddDocumentToProcessFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
   IDocument,
   IDocumentInfoTypeUse,
   IPolicy,
-  IProcess,
 } from '../../../constants'
 import { disableEnter } from '../../../util/helper-functions'
 import { Sensitivity } from '../../InformationType/Sensitivity'
 import CustomSearchSelect from '../../common/AsyncSelectComponents'
 import { Error, ModalLabel } from '../../common/ModalSchema'
-import { addDocumentToProcessSchema } from '../../common/schemaValidation'
+import { addDocumentToBehandlingSchema } from '../../common/schemaValidation'
 
 type TAddDocumentProps = {
   isOpen: boolean
   addDefaultDocument: boolean
-  submit: (values: IAddDocumentToProcessFormValues) => void
+  submit: (values: IAddDocumentToBehandlingFormValues) => void
   onClose: () => void
-  process: IProcess
+  behandling: IBehandling
   error: string | null
 }
 
 interface IListInformationTypesProps {
   informationTypes: IDocumentInfoTypeUse[]
-  formik: FormikProps<IAddDocumentToProcessFormValues>
+  formik: FormikProps<IAddDocumentToBehandlingFormValues>
   arrayHelpers: ArrayHelpers
 }
 
@@ -93,7 +93,7 @@ const ListInformationTypes = (props: IListInformationTypesProps) => {
 }
 
 export const AddDocumentModal = (props: TAddDocumentProps) => {
-  const { isOpen, submit, addDefaultDocument, process, error } = props
+  const { isOpen, submit, addDefaultDocument, behandling, error } = props
   const [defaultDoc, setDefaultDoc] = useState<IDocument | undefined>()
   const loading = !defaultDoc
 
@@ -118,7 +118,7 @@ export const AddDocumentModal = (props: TAddDocumentProps) => {
 
   useEffect(() => {
     ;(async () => {
-      setDefaultDoc(await getDefaultProcessDocument())
+      setDefaultDoc(await getDefaultBehandlingDocument())
     })()
   }, [])
 
@@ -165,22 +165,22 @@ export const AddDocumentModal = (props: TAddDocumentProps) => {
               document: addDefaultDocument ? defaultDoc : undefined,
               informationTypes:
                 addDefaultDocument && defaultDoc
-                  ? extractInfoTypes(defaultDoc, process.policies)
+                  ? extractInfoTypes(defaultDoc, behandling.policies)
                   : [],
-              process: process,
+              behandling,
               linkDocumentToPolicies: !addDefaultDocument,
-            } as IAddDocumentToProcessFormValues
+            } as IAddDocumentToBehandlingFormValues
           }
-          validationSchema={addDocumentToProcessSchema()}
+          validationSchema={addDocumentToBehandlingSchema()}
         >
-          {(formik: FormikProps<IAddDocumentToProcessFormValues>) => {
+          {(formik: FormikProps<IAddDocumentToBehandlingFormValues>) => {
             const selectDocument: (document: IDocument, isDefault: boolean) => void = (
               document: IDocument
             ) => {
               formik.setValues({
                 ...formik.values,
-                document: document,
-                informationTypes: extractInfoTypes(document, process.policies),
+                document,
+                informationTypes: extractInfoTypes(document, behandling.policies),
               })
             }
 
@@ -191,7 +191,7 @@ export const AddDocumentModal = (props: TAddDocumentProps) => {
                     <div className='flex flex-col gap-1'>
                       <Label size='small'>Dokument</Label>
                       <Field name='document'>
-                        {({}: FieldProps<IAddDocumentToProcessFormValues>) => (
+                        {({}: FieldProps<IAddDocumentToBehandlingFormValues>) => (
                           <>
                             <CustomSearchSelect
                               ariaLabel='Søk dokumenter'

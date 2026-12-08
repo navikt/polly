@@ -4,10 +4,10 @@ import { Tabs } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
 import { EListName } from '@/constants/codelistConstant'
+import BehandlingList from '../Behandling/BehandlingList'
 import { InfoTypeTable } from '../InformationType/InfoTypeTableSimple'
-import ProcessList from '../Process/ProcessList'
 import { PageHeader } from '../common/PageHeader'
-import { ESection } from './ProcessPage'
+import { ESection } from './BehandlingPage'
 
 export const SystemPage = () => {
   const { systemCode } = useParams<{ systemCode: string }>()
@@ -24,7 +24,7 @@ export const SystemPage = () => {
               <Tabs.Tab value='opplysningstyper' label='Opplysningstyper' />
             </Tabs.List>
             <Tabs.Panel value='behandlinger'>
-              <ProcessList
+              <BehandlingList
                 section={ESection.system}
                 code={systemCode}
                 listName={EListName.SYSTEM}

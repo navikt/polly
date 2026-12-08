@@ -16,7 +16,7 @@ import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -58,7 +58,7 @@ public class PolicyRequest implements RequestElement {
     
     // TODO: process og existingPolicy trengs sannsynligvis bare hvis arbeid gjøres i feil lag
     @JsonIgnore
-    private Process process;
+    private Behandling process;
 
     @Override
     public String getIdentifyingFields() {

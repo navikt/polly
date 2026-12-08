@@ -6,9 +6,9 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IDpProcessFormValues } from '../../constants'
 import { disableEnter } from '../../util/helper-functions'
-import BoolField from '../Process/common/BoolField'
+import BoolField from '../Behandling/common/BoolField'
 import CustomizedModalBlock from '../common/CustomizedModalBlock'
-import FieldProduct from '../common/FieldProduct'
+import FieldSystem from '../common/FieldSystem'
 import { Error, ModalLabel } from '../common/ModalSchema'
 import { dpProcessSchema } from '../common/schemaValidation'
 import FieldDescription from './common/FieldDescription'
@@ -69,7 +69,7 @@ const errorSummaryFieldLabels: Record<string, string> = {
   end: 'Sluttdato',
   art9: 'Særlige kategorier av personopplysninger',
   art10: 'Straffedommer og lovovertredelser',
-  'affiliation.products': 'System',
+  'affiliation.system': 'System',
   dataProcessingAgreements: 'Ref. til databehandleravtale',
   affiliation: 'Organisering',
   subDataProcessing: 'Underdatabehandler',
@@ -263,8 +263,12 @@ const DpProcessModal = (props: TModalDpProcessProps) => {
                     tooltip='Angi hvilke systemer som er primært i bruk i denne behandlingen.'
                     fullwidth
                   />
-                  <div className='mt-2' id={fieldId('affiliation.products')} tabIndex={-1}>
-                    <FieldProduct formikBag={formikBag} codelistUtils={codelistUtils} />
+                  <div className='mt-2' id={fieldId('affiliation.system')} tabIndex={-1}>
+                    <FieldSystem
+                      formikBag={formikBag}
+                      fieldName='affiliation'
+                      codelistUtils={codelistUtils}
+                    />
                   </div>
                 </div>
 

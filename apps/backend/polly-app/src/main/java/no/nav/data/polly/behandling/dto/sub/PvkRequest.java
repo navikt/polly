@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,7 +8,7 @@ import lombok.Singular;
 import lombok.experimental.FieldNameConstants;
 import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.Validated;
-import no.nav.data.polly.process.domain.sub.NoDpiaReason;
+import no.nav.data.polly.behandling.domain.sub.IngenPvkArsak;
 
 import java.util.List;
 import java.util.regex.Pattern;
@@ -21,32 +21,32 @@ import static org.apache.commons.lang3.StringUtils.upperCase;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class DpiaRequest implements Validated {
+public class PvkRequest implements Validated {
 
     public static final Pattern NAV_IDENT_PATTERN = Pattern.compile("[A-Z][0-9]{6}");
 
-    private Boolean needForDpia;
-    private String refToDpia;
-    private String grounds;
-    @Singular
-    private List<NoDpiaReason> noDpiaReasons;
-    private boolean processImplemented;
-    private String riskOwner;
-    private String riskOwnerFunction;
+    private Boolean behovForPvk;
+    private String referanseTilPvk;
+    private String annenBegrunnelse;
+    @Singular("enBegrunnelseForIngenPvk")
+    private List<IngenPvkArsak> begrunnelseForIngenPvk;
+    private boolean innfortINav;
+    private String risikoeier;
+    private String risikoeierAnsvar;
 
     @Override
     public void format() {
-        setGrounds(trimToNull(getGrounds()));
-        setRefToDpia(trimToNull(getRefToDpia()));
-        setRiskOwner(upperCase(trimToNull(getRiskOwner())));
-        setRiskOwnerFunction(trimToNull(getRiskOwnerFunction()));
-        if (!Boolean.FALSE.equals(needForDpia)) {
-            setNoDpiaReasons(List.of());
+        setAnnenBegrunnelse(trimToNull(getAnnenBegrunnelse()));
+        setReferanseTilPvk(trimToNull(getReferanseTilPvk()));
+        setRisikoeier(upperCase(trimToNull(getRisikoeier())));
+        setRisikoeierAnsvar(trimToNull(getRisikoeierAnsvar()));
+        if (!Boolean.FALSE.equals(behovForPvk)) {
+            setBegrunnelseForIngenPvk(List.of());
         }
     }
 
     @Override
     public void validate(FieldValidator validator) {
-        validator.checkPattern(Fields.riskOwner, riskOwner, NAV_IDENT_PATTERN);
+        validator.checkPattern(Fields.risikoeier, risikoeier, NAV_IDENT_PATTERN);
     }
 }

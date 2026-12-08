@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.domain;
+package no.nav.data.polly.process.dpprocess.domain; // TODO: no.nav.data.polly.behandling.dpprocess.domain
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Builder.Default;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
 import no.nav.data.polly.process.dpprocess.domain.sub.DpRetention;
 
 import java.io.Serial;
@@ -26,7 +26,7 @@ public class DpProcessData implements Serializable {
 
     private String name;
     @Default
-    private Affiliation affiliation = new Affiliation();
+    private Organisering affiliation = new Organisering(); // TODO: organisering
     private String externalProcessResponsible;
 
     @NotNull
@@ -36,7 +36,7 @@ public class DpProcessData implements Serializable {
 
     private List<String> dataProcessingAgreements;
     @Default
-    private DataProcessing subDataProcessing = new DataProcessing();
+    private Databehandling subDataProcessing = new Databehandling(); // TODO: databehandling
 
     private String purposeDescription;
     private String description;

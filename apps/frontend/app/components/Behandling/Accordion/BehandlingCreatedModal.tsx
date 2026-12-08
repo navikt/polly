@@ -7,7 +7,7 @@ interface IProps {
   openAddDocument: () => void
 }
 
-export const ProcessCreatedModal = (props: IProps) => {
+export const BehandlingCreatedModal = (props: IProps) => {
   const { openAddPolicy, openAddDocument } = props
   const history: TNavigateFunction = useNavigate()
   const location: TLocation<any> = useLocation()

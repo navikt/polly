@@ -8,18 +8,18 @@ import { CodelistContext, ICodelistProps } from '@/provider/kodeverkProvider'
 import { useNavigate } from '@/util/router'
 import { searchDpProcess } from '../../api/DpProcessApi'
 import {
+  searchBehandling,
   searchDocuments,
   searchInformationType,
-  searchProcess,
   searchTeam,
 } from '../../api/GetAllApi'
 import { getAvdelingSearchItem, getSeksjonSearchItem } from '../../api/NomApi'
 import {
   EObjectType,
+  IBehandling,
   IDocument,
   IDpProcess,
   IPageResponse,
-  IProcess,
   TNavigableItem,
   TSearchType,
 } from '../../constants'
@@ -101,7 +101,7 @@ const searchCodelist = (
       id: code.code,
       sortKey: code.shortName,
       label: code.shortName,
-      typeName: typeName,
+      typeName,
       type: list,
       tagColor: backgroundColor,
     }))
@@ -123,7 +123,7 @@ const getCodelistByListnameAndType = (
           sortKey: code.shortName,
           label: code.shortName,
           type: list,
-          typeName: typeName,
+          typeName,
         }) as TSearchItem
     )
 }
@@ -206,8 +206,8 @@ const MainSearch = () => {
           a: TSearchItem,
           b: TSearchItem
         ) => {
-          if (a.type === EObjectType.PROCESS && a.number === parseInt(searchParam)) return -1
-          else if (b.type === EObjectType.PROCESS && b.number === parseInt(searchParam)) return 1
+          if (a.type === EObjectType.BEHANDLING && a.number === parseInt(searchParam)) return -1
+          else if (b.type === EObjectType.BEHANDLING && b.number === parseInt(searchParam)) return 1
           return prefixBiasedSort(searchParam, a.sortKey, b.sortKey)
         }
 
@@ -302,22 +302,22 @@ const MainSearch = () => {
         if (type === 'all' || type === 'process') {
           searches.push(
             (async () => {
-              const resProcess: IPageResponse<IProcess> = await searchProcess(searchParam)
+              const resBehandling: IPageResponse<IBehandling> = await searchBehandling(searchParam)
 
               add(
-                resProcess.content.map((content: IProcess) => {
-                  const purposes: string = content.purposes
+                resBehandling.content.map((content: IBehandling) => {
+                  const purposes: string = content.behandlingsaktivitet
                     .map((purpose: ICode) => codelistUtils.getShortnameForCode(purpose))
                     .join(', ')
 
                   return {
                     id: content.id,
-                    sortKey: `${content.name} ${purposes}`,
+                    sortKey: `${content.navn} ${purposes}`,
                     typeName: 'Behandling',
                     tagColor: searchResultColor.processBackground,
-                    label: `B${content.number} ${purposes}: ${content.name}`,
-                    type: EObjectType.PROCESS,
-                    number: content.number,
+                    label: `B${content.behandlingsnummer} ${purposes}: ${content.navn}`,
+                    type: EObjectType.BEHANDLING,
+                    number: content.behandlingsnummer,
                   }
                 })
               )
@@ -328,10 +328,10 @@ const MainSearch = () => {
         if (type === 'all' || type === 'dpprocess') {
           searches.push(
             (async () => {
-              const resProcess: IPageResponse<IDpProcess> = await searchDpProcess(searchParam)
+              const resBehandling: IPageResponse<IDpProcess> = await searchDpProcess(searchParam)
 
               add(
-                resProcess.content.map((content) => {
+                resBehandling.content.map((content) => {
                   return {
                     id: content.id,
                     sortKey: content.name,

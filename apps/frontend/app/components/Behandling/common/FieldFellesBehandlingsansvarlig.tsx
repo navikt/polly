@@ -3,16 +3,14 @@ import { Field, FieldProps } from 'formik'
 import { useContext, useMemo, useState } from 'react'
 import { EListName } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 
-interface IFieldCommonExternalProcessResponsibleProps {
+interface IFieldCommonExternalBehandlingResponsibleProps {
   thirdParty?: string
   hideSelect: () => void
 }
 
-const FieldCommonExternalProcessResponsible = (
-  props: IFieldCommonExternalProcessResponsibleProps
-) => {
+const FieldFellesBehandlingsansvarlig = (props: IFieldCommonExternalBehandlingResponsibleProps) => {
   const { thirdParty, hideSelect } = props
   const { utils: codelistUtils } = useContext(CodelistContext)
 
@@ -37,8 +35,8 @@ const FieldCommonExternalProcessResponsible = (
   )
 
   return (
-    <Field name='commonExternalProcessResponsible'>
-      {({ form }: FieldProps<IProcessFormValues>) => (
+    <Field name='fellesBehandlingsansvarlig'>
+      {({ form }: FieldProps<IBehandlingFormValues>) => (
         <div className='w-full'>
           <UNSAFE_Combobox
             label='Felles behandlingsansvarlig'
@@ -50,14 +48,14 @@ const FieldCommonExternalProcessResponsible = (
               if (!isSelected) {
                 hideSelect()
                 setSelected([])
-                form.setFieldValue('commonExternalProcessResponsible', '')
+                form.setFieldValue('fellesBehandlingsansvarlig', '')
                 return
               }
 
               const option = comboboxOptions.find((o) => o.value === optionValue)
               if (option) {
                 setSelected([option])
-                form.setFieldValue('commonExternalProcessResponsible', option.value)
+                form.setFieldValue('fellesBehandlingsansvarlig', option.value)
               }
             }}
           />
@@ -67,4 +65,4 @@ const FieldCommonExternalProcessResponsible = (
   )
 }
 
-export default FieldCommonExternalProcessResponsible
+export default FieldFellesBehandlingsansvarlig

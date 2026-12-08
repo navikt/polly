@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,10 +12,10 @@ import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.RequestElement;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.sub.AiUsageDescription;
-import no.nav.data.polly.process.dto.sub.*;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.sub.KiBruk;
+import no.nav.data.polly.behandling.dto.sub.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -32,33 +32,33 @@ import static org.apache.commons.lang3.StringUtils.trimToNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class ProcessRequest implements RequestElement {
+public class BehandlingRequest implements RequestElement {
 
     private String id;
-    private String name;
-    private String description;
-    private String additionalDescription;
-    @Singular
+    private String navn;
+    private String formal;
+    private String ytterligereBeskrivelse;
+    @Singular("enBehandlingsaktivitet")
     @Schema(description = "Codelist PURPOSE")
-    private List<String> purposes;
+    private List<String> behandlingsaktivitet;
     @Schema(description = "Codelist THIRD_PARTY")
-    private String commonExternalProcessResponsible;
-    private AffiliationRequest affiliation;
+    private String fellesBehandlingsansvarlig;
+    private OrganiseringRequest organisering;
 
     @Schema(type = LOCAL_DATE, example = ORIG_START)
-    private String start;
+    private String gyldigFra;
     @Schema(type = LOCAL_DATE, example = DEFAULT_END)
-    private String end;
-    private List<LegalBasisRequest> legalBases;
+    private String gyldigTil;
+    private List<LegalBasisRequest> behandlingsgrunnlag;
 
-    private boolean usesAllInformationTypes;
-    private Boolean automaticProcessing;
-    private Boolean profiling;
-    private AiUsageDescriptionRequest aiUsageDescription;
-    private DataProcessingRequest dataProcessing;
-    private RetentionRequest retention;
-    private DpiaRequest dpia;
-    private ProcessStatus status;
+    private boolean brukerAlleOpplysningstyper;
+    private Boolean helautomatiskBehandling;
+    private Boolean benyttesProfilering;
+    private KiBrukRequest kiBruk;
+    private DatabehandlingRequest databehandling;
+    private LagringsbehovRequest lagringsbehov;
+    private PvkRequest pvk;
+    private BehandlingsStatus status;
 
     private BehandlingsNivaa behandlingsNivaa;
 
@@ -71,31 +71,31 @@ public class ProcessRequest implements RequestElement {
     private Integer version;  // For optimistisk låsing, må sendes ved oppdatering, og ikke kopieres til entity.
 
     @JsonIgnore
-    private int newProcessNumber;
+    private int nyttBehandlingsnummer;
 
     private String avviksBegrunnelse;
 
     @Override
     public String getIdentifyingFields() {
-        return name;
+        return navn;
     }
 
     @Override
     public void format() {
-        setPurposes(formatListToUppercase(getPurposes()));
-        setCommonExternalProcessResponsible(toUpperCaseAndTrim(getCommonExternalProcessResponsible()));
-        setDescription(trimToNull(getDescription()));
-        setAdditionalDescription(trimToNull(getAdditionalDescription()));
+        setBehandlingsaktivitet(formatListToUppercase(getBehandlingsaktivitet()));
+        setFellesBehandlingsansvarlig(toUpperCaseAndTrim(getFellesBehandlingsansvarlig()));
+        setFormal(trimToNull(getFormal()));
+        setYtterligereBeskrivelse(trimToNull(getYtterligereBeskrivelse()));
         setAvviksBegrunnelse(trimToNull(getAvviksBegrunnelse()));
 
-        setAffiliation(getAffiliation() != null ? getAffiliation() : new AffiliationRequest());
-        setDataProcessing(getDataProcessing() != null ? getDataProcessing() : new DataProcessingRequest());
-        setAiUsageDescription(getAiUsageDescription() != null ? getAiUsageDescription() : new AiUsageDescriptionRequest());
-        setRetention(getRetention() != null ? getRetention() : new RetentionRequest());
-        setDpia(getDpia() != null ? getDpia() : new DpiaRequest());
+        setOrganisering(getOrganisering() != null ? getOrganisering() : new OrganiseringRequest());
+        setDatabehandling(getDatabehandling() != null ? getDatabehandling() : new DatabehandlingRequest());
+        setKiBruk(getKiBruk() != null ? getKiBruk() : new KiBrukRequest());
+        setLagringsbehov(getLagringsbehov() != null ? getLagringsbehov() : new LagringsbehovRequest());
+        setPvk(getPvk() != null ? getPvk() : new PvkRequest());
 
         if (status == null) {
-            setStatus(ProcessStatus.IN_PROGRESS);
+            setStatus(BehandlingsStatus.UNDER_ARBEID);
         }
     }
 
@@ -103,19 +103,19 @@ public class ProcessRequest implements RequestElement {
     public void validate(FieldValidator validator) {
         validator.checkUUID(Fields.id, id);
         validator.checkId(this);
-        validator.checkBlank(Fields.name, name);
-        validator.checkRequiredCodelists(Fields.purposes, purposes, ListName.PURPOSE);
-        validator.checkCodelist(Fields.commonExternalProcessResponsible, commonExternalProcessResponsible, ListName.THIRD_PARTY);
-        validator.checkDate(Fields.start, start);
-        validator.checkDate(Fields.end, end);
-        validator.validateType(Fields.legalBases, legalBases);
+        validator.checkBlank(Fields.navn, navn);
+        validator.checkRequiredCodelists(Fields.behandlingsaktivitet, behandlingsaktivitet, ListName.PURPOSE);
+        validator.checkCodelist(Fields.fellesBehandlingsansvarlig, fellesBehandlingsansvarlig, ListName.THIRD_PARTY);
+        validator.checkDate(Fields.gyldigFra, gyldigFra);
+        validator.checkDate(Fields.gyldigTil, gyldigTil);
+        validator.validateType(Fields.behandlingsgrunnlag, behandlingsgrunnlag);
 
-        validator.validateType(Fields.affiliation, affiliation);
-        validator.validateType(Fields.dataProcessing, dataProcessing);
-        validator.validateType(Fields.retention, retention);
-        validator.validateType(Fields.dpia, dpia);
-        validator.validateType(Fields.aiUsageDescription, aiUsageDescription);
-        validator.checkDate(Fields.end, end);
+        validator.validateType(Fields.organisering, organisering);
+        validator.validateType(Fields.databehandling, databehandling);
+        validator.validateType(Fields.lagringsbehov, lagringsbehov);
+        validator.validateType(Fields.pvk, pvk);
+        validator.validateType(Fields.kiBruk, kiBruk);
+        validator.checkDate(Fields.gyldigTil, gyldigTil);
     }
 
 }

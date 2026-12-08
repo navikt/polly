@@ -3,7 +3,7 @@
 import { Loader } from '@navikt/ds-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
-import { getProcess } from '@/api/GetAllApi'
+import { getBehandling } from '@/api/GetAllApi'
 import { EBehandlingsNivaa } from '@/constants'
 
 const BNummer_RE = /[0-9]*/i
@@ -15,13 +15,15 @@ const Page = () => {
 
   useEffect(() => {
     if (!section || (!UUID_RE.test(section) && !BNummer_RE.test(section))) return
-    getProcess(section).then((process) => {
-      if (process.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) {
+    getBehandling(section).then((behandling) => {
+      if (behandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) {
         router.replace(
-          `/process/purpose/${process.purposes[0].code}/${process.overordnetBehandling?.id}?underordnetBehandlingId=${process.id}`
+          `/behandling/purpose/${behandling.behandlingsaktivitet[0].code}/${behandling.overordnetBehandling?.id}?underordnetBehandlingId=${behandling.id}`
         )
       } else {
-        router.replace(`/process/purpose/${process.purposes[0].code}/${process.id}`)
+        router.replace(
+          `/behandling/purpose/${behandling.behandlingsaktivitet[0].code}/${behandling.id}`
+        )
       }
     })
   }, [section, router])

@@ -1,10 +1,10 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
-public enum NoDpiaReason {
-    NO_SPECIAL_CATEGORY_PI,
-    SMALL_SCALE,
-    NO_DATASET_CONSOLIDATION,
-    NO_NEW_TECH,
-    NO_PROFILING_OR_AUTOMATION,
-    OTHER
+public enum IngenPvkArsak {
+    INGEN_SAERLIGE_KATEGORI,
+    SMA_SKALA_BEHANDLING,
+    INGEN_SAMMENSTILLING_AV_DATASET,
+    INGEN_NY_TEKNOLOGI,
+    IKKE_PROFILERING_AUTOMATISERING,
+    ANNET
 }

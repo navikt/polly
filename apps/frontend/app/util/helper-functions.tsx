@@ -1,7 +1,7 @@
 import { Link, Tooltip } from '@navikt/ds-react'
 import { KeyboardEvent } from 'react'
 import { ICode } from '@/constants/codelistConstant'
-import { IProcess } from '../constants'
+import { IBehandling } from '../constants'
 
 const isLink = (text: string): boolean => {
   const regex = /http[s]?:\/\/.*/gm
@@ -36,25 +36,25 @@ export const disableEnter = (event: KeyboardEvent) => {
   if (event.key === 'Enter') event.preventDefault()
 }
 
-export const getNoDpiaLabel = (id: string) => {
-  if (id === 'NO_SPECIAL_CATEGORY_PI') {
+export const getIngenPvkArsakLabel = (id: string) => {
+  if (id === 'INGEN_SAERLIGE_KATEGORI') {
     return 'Ingen særlige kategorier personopplysninger behandles'
-  } else if (id === 'SMALL_SCALE') {
+  } else if (id === 'SMA_SKALA_BEHANDLING') {
     return 'Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)'
-  } else if (id === 'NO_DATASET_CONSOLIDATION') {
+  } else if (id === 'INGEN_SAMMENSTILLING_AV_DATASET') {
     return 'Ingen sammenstilling av datasett på tvers av formål'
-  } else if (id === 'NO_NEW_TECH') {
+  } else if (id === 'INGEN_NY_TEKNOLOGI') {
     return 'Ingen bruk av teknologi på nye måter eller ny teknologi'
-  } else if (id === 'NO_PROFILING_OR_AUTOMATION') {
+  } else if (id === 'IKKE_PROFILERING_AUTOMATISERING') {
     return 'Ingen bruk av profilering eller automatisering'
-  } else if (id === 'OTHER') {
+  } else if (id === 'ANNET') {
     return 'Annet'
   }
   return ''
 }
 
-export const checkForAaregDispatcher = (process: IProcess) => {
-  return process.affiliation.disclosureDispatchers.find(
+export const checkForAaregDispatcher = (behandling: IBehandling) => {
+  return behandling.organisering.avsender.find(
     (disclosureDispatcher: ICode) => disclosureDispatcher.shortName === 'Aa-reg'
   )
 }

@@ -24,12 +24,12 @@ import { EListName, ICountryCode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { getAvdelingOptions } from '../../api/NomApi'
 import { IDocument, IUtleveringFormValues, TOption } from '../../constants'
-import BoolField from '../Process/common/BoolField'
-import FieldLegalBasis from '../Process/common/FieldLegalBasis'
+import BoolField from '../Behandling/common/BoolField'
+import FieldLegalBasis from '../Behandling/common/FieldLegalBasis'
 import { Error, ModalLabel } from '../common/ModalSchema'
+import SelectBehandling from '../common/SelectBehandling'
 import SelectDocument from '../common/SelectDocument'
 import SelectInformationTypes from '../common/SelectInformationTypes'
-import SelectProcess from '../common/SelectProcess'
 import { renderTagList } from '../common/TagList'
 import FieldProductTeam from '../common/form/FieldProductTeam'
 import { utleveringSchema } from '../common/schemaValidation'
@@ -287,7 +287,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
         onSubmit={(values) => {
           submit({
             ...values,
-            behandlingIder: values.processes.map((process) => process.id),
+            behandlingIder: values.processes.map((behandling) => behandling.id),
           })
         }}
         validationSchema={utleveringSchema()}
@@ -347,7 +347,7 @@ const ModalThirdParty = (props: TModalThirdPartyProps) => {
                   <div className='w-full mt-4'>
                     <ModalLabel label='Relaterte behandlinger' fullwidth />
                     <div className='mt-2 w-full'>
-                      <SelectProcess
+                      <SelectBehandling
                         formikBag={formikBag}
                         inputId={fieldId('processes')}
                         hasError={

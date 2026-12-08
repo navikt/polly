@@ -5,34 +5,34 @@ import { Label, Select } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { ChangeEvent, FunctionComponent, SetStateAction, useContext } from 'react'
 import Button from '@/components/common/Button/CustomButton'
-import { ESection, TPathParams, listNameForSection } from '@/components/mainPages/ProcessPage'
-import { EProcessStatus, IProcess } from '@/constants'
+import { ESection, TPathParams, listNameForSection } from '@/components/mainPages/BehandlingPage'
+import { EBehandlingsStatus, IBehandling } from '@/constants'
 import { UserContext } from '@/provider/userProvider'
-import { genProcessPath, genUnderordnetProcessPath } from '@/util/processUtils'
+import { genBehandlingPath, genUnderordnetBehandlingPath } from '@/util/behandlingUtils'
 import { useNavigate } from '@/util/router'
 import { theme } from '@/util/theme'
-import ExportProcessModal from '../Export/ExportProcessModal'
+import ExportBehandlingModal from '../Export/ExportBehandlingModal'
 
 type TProps = {
   isEditable: boolean
   exportHref: string
-  setErrorProcessModal: (value: string) => void
-  setCreateProcessModalKey: (value: SetStateAction<number>) => void
-  setShowCreateProcessModal: (value: boolean) => void
+  setErrorBehandlingModal: (value: string) => void
+  setCreateBehandlingModalKey: (value: SetStateAction<number>) => void
+  setShowCreateBehandlingModal: (value: boolean) => void
   forUnderordnetBehandling: boolean
-  filter?: EProcessStatus
-  process?: IProcess
+  filter?: EBehandlingsStatus
+  behandling?: IBehandling
 }
 
-const ProcessPageButtonGroup: FunctionComponent<TProps> = ({
+const BehandlingPageButtonGroup: FunctionComponent<TProps> = ({
   isEditable,
   exportHref,
-  setErrorProcessModal,
-  setCreateProcessModalKey,
-  setShowCreateProcessModal,
+  setErrorBehandlingModal,
+  setCreateBehandlingModalKey,
+  setShowCreateBehandlingModal,
   forUnderordnetBehandling,
   filter,
-  process,
+  behandling,
 }) => {
   const params = useParams<TPathParams>()
   const { section, code } = params
@@ -55,35 +55,35 @@ const ProcessPageButtonGroup: FunctionComponent<TProps> = ({
           value={filter ?? ''}
           onChange={(event: ChangeEvent<HTMLSelectElement>) => {
             let path = ''
-            if (forUnderordnetBehandling && process) {
-              path = genUnderordnetProcessPath(
+            if (forUnderordnetBehandling && behandling) {
+              path = genUnderordnetBehandlingPath(
                 section,
                 navCode,
-                process,
+                behandling,
                 undefined,
-                event.target.value as EProcessStatus | undefined
+                event.target.value as EBehandlingsStatus | undefined
               )
             } else {
-              path = genProcessPath(
+              path = genBehandlingPath(
                 section,
                 navCode,
-                process,
-                event.target.value as EProcessStatus | undefined
+                behandling,
+                event.target.value as EBehandlingsStatus | undefined
               )
             }
             navigate(path, { scroll: false })
           }}
         >
           <option value=''>Alle behandlinger</option>
-          <option value={EProcessStatus.IN_PROGRESS}>Behandlinger under arbeid</option>
-          <option value={EProcessStatus.NEEDS_REVISION}>Trenger revidering</option>
-          <option value={EProcessStatus.COMPLETED}>Ferdig dokumenterte behandlinger</option>
+          <option value={EBehandlingsStatus.UNDER_ARBEID}>Behandlinger under arbeid</option>
+          <option value={EBehandlingsStatus.TRENGER_REVISJON}>Trenger revidering</option>
+          <option value={EBehandlingsStatus.FERDIG}>Ferdig dokumenterte behandlinger</option>
         </Select>
       </div>
 
       <div className='flex flex-wrap gap-2 justify-start sm:justify-end w-full sm:w-auto'>
         {!forUnderordnetBehandling && (
-          <ExportProcessModal
+          <ExportBehandlingModal
             listName={listName}
             code={code}
             marginRight={true}
@@ -100,9 +100,9 @@ const ProcessPageButtonGroup: FunctionComponent<TProps> = ({
               </span>
             }
             onClick={() => {
-              setErrorProcessModal('')
-              setCreateProcessModalKey((k) => k + 1)
-              setShowCreateProcessModal(true)
+              setErrorBehandlingModal('')
+              setCreateBehandlingModalKey((k) => k + 1)
+              setShowCreateBehandlingModal(true)
             }}
           >
             Opprett ny {forUnderordnetBehandling ? 'underordnet ' : ''}behandling
@@ -112,4 +112,4 @@ const ProcessPageButtonGroup: FunctionComponent<TProps> = ({
     </div>
   )
 }
-export default ProcessPageButtonGroup
+export default BehandlingPageButtonGroup

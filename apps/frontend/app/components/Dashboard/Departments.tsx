@@ -2,16 +2,16 @@
 
 import { BodyShort, Button, Label, Loader, Tooltip } from '@navikt/ds-react'
 import { useEffect, useState } from 'react'
-import { genProcessPath } from '@/util/processUtils'
+import { genBehandlingPath } from '@/util/behandlingUtils'
 import { getAllNomAvdelinger, getAvdelingByNomId } from '../../api/NomApi'
 import {
   IDepartmentDashCount as DepartmentProcess,
-  EProcessStatus,
+  EBehandlingsStatus,
   IDashboardData,
   IOrgEnhet,
 } from '../../constants'
 import RouteLink from '../common/RouteLink'
-import { ESection } from '../mainPages/ProcessPage'
+import { ESection } from '../mainPages/BehandlingPage'
 
 interface ITextWithNumberProps {
   label: string
@@ -58,7 +58,7 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
           <div className='flex flex-col items-start justify-around w-80 h-28'>
             <RouteLink
               href={
-                genProcessPath(
+                genBehandlingPath(
                   ESection.department,
                   department.department || 'Ingen avdeling',
                   undefined
@@ -72,11 +72,11 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
             </RouteLink>
 
             <RouteLink
-              href={genProcessPath(
+              href={genBehandlingPath(
                 ESection.department,
                 department.department || 'Ingen avdeling',
                 undefined,
-                EProcessStatus.COMPLETED
+                EBehandlingsStatus.FERDIG
               )}
               style={{ textDecoration: 'none', color: 'inherit' }}
               className='w-full'
@@ -84,11 +84,11 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
               <TextWithNumber label='Ferdig dokumentert' number={department.processesCompleted} />
             </RouteLink>
             <RouteLink
-              href={genProcessPath(
+              href={genBehandlingPath(
                 ESection.department,
                 department.department || 'Ingen avdeling',
                 undefined,
-                EProcessStatus.IN_PROGRESS
+                EBehandlingsStatus.UNDER_ARBEID
               )}
               style={{ textDecoration: 'none', color: 'inherit' }}
               className='w-full'
@@ -96,11 +96,11 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
               <TextWithNumber label='Under arbeid' number={department.processesInProgress} />
             </RouteLink>
             <RouteLink
-              href={genProcessPath(
+              href={genBehandlingPath(
                 ESection.department,
                 department.department || 'Ingen avdeling',
                 undefined,
-                EProcessStatus.NEEDS_REVISION
+                EBehandlingsStatus.TRENGER_REVISJON
               )}
               style={{ textDecoration: 'none', color: 'inherit' }}
               className='w-full'

@@ -28,30 +28,30 @@ import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyData;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.AiUsageDescription;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
-import no.nav.data.polly.process.domain.sub.NoDpiaReason;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.KiBruk;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
+import no.nav.data.polly.behandling.domain.sub.IngenPvkArsak;
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.process.dpprocess.domain.DpProcessData;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
 import no.nav.data.polly.process.dpprocess.dto.sub.DpRetentionResponse;
-import no.nav.data.polly.process.dto.ProcessResponse;
-import no.nav.data.polly.process.dto.ProcessResponse.ProcessResponseBuilder;
-import no.nav.data.polly.process.dto.sub.AffiliationRequest;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
-import no.nav.data.polly.process.dto.sub.AiUsageDescriptionRequest;
-import no.nav.data.polly.process.dto.sub.DataProcessingRequest;
-import no.nav.data.polly.process.dto.sub.DataProcessingResponse;
-import no.nav.data.polly.process.dto.sub.DpiaRequest;
-import no.nav.data.polly.process.dto.sub.DpiaResponse;
-import no.nav.data.polly.process.dto.sub.RetentionRequest;
-import no.nav.data.polly.process.dto.sub.RetentionResponse;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
+import no.nav.data.polly.behandling.dto.BehandlingResponse.BehandlingResponseBuilder;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringRequest;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
+import no.nav.data.polly.behandling.dto.sub.KiBrukRequest;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingRequest;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingResponse;
+import no.nav.data.polly.behandling.dto.sub.PvkRequest;
+import no.nav.data.polly.behandling.dto.sub.PvkResponse;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovRequest;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovResponse;
 import no.nav.data.polly.teams.teamcat.TeamcatTeamClient;
 import no.nav.data.polly.term.catalog.CatalogTerm;
 import no.nav.data.polly.test.TestConfig;
@@ -87,8 +87,8 @@ import java.util.stream.IntStream;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static no.nav.data.polly.codelist.CodelistStaticService.getCodelist;
-import static no.nav.data.polly.process.domain.sub.Dpia.convertDpia;
-import static no.nav.data.polly.process.domain.sub.Retention.convertRetention;
+import static no.nav.data.polly.behandling.domain.sub.Pvk.convertPvk;
+import static no.nav.data.polly.behandling.domain.sub.Lagringsbehov.convertLagringsbehov;
 
 @ActiveProfiles("test")
 @ExtendWith(WiremockExtension.class)
@@ -97,12 +97,12 @@ import static no.nav.data.polly.process.domain.sub.Retention.convertRetention;
 public abstract class IntegrationTestBase {
 
     protected static final UUID INFORMATION_TYPE_ID_1 = UUID.fromString("fe566351-da4d-43b0-a2e9-b09e41ff8aa7");
-    protected static final String PROCESS_NAME_1 = "Saksbehandling";
-    protected static final UUID PROCESS_ID_1 = UUID.fromString("60db8589-f383-4405-82f1-148b0333899b");
-    protected static final UUID PROCESS_ID_2 = UUID.fromString("0045b96b-8af8-4b1f-8bc5-81a6bde8506d");
-    protected static final UUID DATABEHANDLER_ID1 = UUID.fromString("106045a5-582f-4214-a2f4-14bd758e70e2");
-    protected static final String PURPOSE_CODE1 = "KONTROLL";
-    protected static final String PURPOSE_CODE2 = "AAP";
+    protected static final String BEHANDLING_NAVN_1 = "Saksbehandling";
+    protected static final UUID BEHANDLING_ID_1 = UUID.fromString("60db8589-f383-4405-82f1-148b0333899b");
+    protected static final UUID BEHANDLING_ID_2 = UUID.fromString("0045b96b-8af8-4b1f-8bc5-81a6bde8506d");
+    protected static final UUID DATABEHANDLER_ID_1 = UUID.fromString("106045a5-582f-4214-a2f4-14bd758e70e2");
+    protected static final String BEHANDLINGSAKTIVITET_CODE1 = "KONTROLL";
+    protected static final String BEHANDLINGSAKTIVITET_CODE2 = "AAP";
     protected static final String INFORMATION_TYPE_NAME = "Sivilstand";
 
     private static final PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:11.3");
@@ -111,7 +111,7 @@ public abstract class IntegrationTestBase {
     @Autowired
     protected InformationTypeRepository informationTypeRepository;
     @Autowired
-    protected ProcessRepository processRepository;
+    protected BehandlingRepository behandlingRepository;
     @Autowired
     protected DpProcessRepository dpProcessRepository;
     @Autowired
@@ -133,7 +133,7 @@ public abstract class IntegrationTestBase {
         postgreSQLContainer.start();
     }
 
-    private final Map<String, Process> process = new HashMap<>();
+    private final Map<String, Behandling> behandling = new HashMap<>();
     private InformationType informationType;
 
     @BeforeEach
@@ -157,7 +157,7 @@ public abstract class IntegrationTestBase {
         documentRepository.deleteAll();
         policyRepository.deleteAll();
         informationTypeRepository.deleteAll();
-        processRepository.deleteAll();
+        behandlingRepository.deleteAll();
         dpProcessRepository.deleteAll();
         databehandlerRepository.deleteAll();
     }
@@ -169,7 +169,7 @@ public abstract class IntegrationTestBase {
 
     protected List<Policy> createAndSavePolicy(int rows, BiConsumer<Integer, Policy> callback) {
         return IntStream.range(0, rows).mapToObj(i -> {
-            Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+            Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
             callback.accept(i, policy);
             // Optimistisk låsing: save() returnerer en ny managed instans med oppdatert version,
             // og den må brukes videre. Prosessen lagres ikke på nytt her - den er allerede lagret,
@@ -181,11 +181,11 @@ public abstract class IntegrationTestBase {
     protected Policy createAndSavePolicy(String purpose, InformationType informationType) {
         Policy policy = createPolicy(purpose, "BRUKER", List.of(createLegalBasis()));
         policy.setInformationType(informationType);
-        return addPolicy(createAndSaveProcess(purpose), policy);
+        return addPolicy(createAndSaveBehandling(purpose), policy);
     }
 
-    protected Policy addPolicy(Process process, Policy policy) {
-        process.addPolicy(policy);
+    protected Policy addPolicy(Behandling behandling, Policy policy) {
+        behandling.addPolicy(policy);
         return policyRepository.save(policy);
     }
 
@@ -242,108 +242,108 @@ public abstract class IntegrationTestBase {
         return createInformationType(UUID.randomUUID(), name, sensitivity, system, category, source);
     }
 
-    protected Process createProcess(String name, String purpose, String department, String subDepartment, List<LegalBasis> legalBases, String product,
-            String commonExternalProcessResponsible, String transferGroundsOutsideEU) {
-        return processRepository.save(Process.builder()
+    protected Behandling createBehandling(String navn, String behandlingsaktivitet, String nomAvdelingId, String linja, List<LegalBasis> behandlingsgrunnlag,
+            String system, String fellesBehandlingsansvarlig) {
+        return behandlingRepository.save(Behandling.builder()
                 .behandlingsNivaa(BehandlingsNivaa.VANLIG)
-                .data(ProcessData.builder()
-                        .name(name)
-                        .purpose(purpose)
-                        .start(LocalDate.now()).end(LocalDate.now())
-                        .affiliation(Affiliation.builder()
-                                .department(department)
-                                .nomDepartmentId(department)
-                                .nomDepartmentName(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, department)).getShortName())
-                                .subDepartments(List.of(subDepartment))
-                                .productTeams(List.of("ProductTeam"))
-                                .products(List.of(product))
+                .data(BehandlingData.builder()
+                        .navn(navn)
+                        .enBehandlingsaktivitet(behandlingsaktivitet)
+                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now())
+                        .organisering(Organisering.builder()
+                                .department(nomAvdelingId)
+                                .nomAvdelingId(nomAvdelingId)
+                                .nomAvdelingNavn(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, nomAvdelingId)).getShortName())
+                                .linja(List.of(linja))
+                                .team(List.of("ProductTeam"))
+                                .system(List.of(system))
                                 .build())
-                        .commonExternalProcessResponsible(commonExternalProcessResponsible)
-                        .aiUsageDescription(AiUsageDescription.builder().startDate(LocalDate.now()).endDate(LocalDate.now()).build())
-                        .legalBases(legalBases)
-                        .dataProcessing(DataProcessing.builder().dataProcessor(true).build()) // TODO: databehandling, databehandlerBenyttes
+                        .fellesBehandlingsansvarlig(fellesBehandlingsansvarlig)
+                        .kiBruk(KiBruk.builder().gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
+                        .behandlingsgrunnlag(behandlingsgrunnlag)
+                        .databehandling(Databehandling.builder().benyttesDatabehandler(true).build())
                         .build())
                 .build());
     }
 
-    protected DpProcess createDpProcess(String department, String subDepartment, String product,
-            String externalProcessResponsible, String transferGroundsOutsideEU) {
+    protected DpProcess createDpProcess(String department, String linja, String system,
+            String fellesBehandlingsansvarlig) {
         return dpProcessRepository.save(DpProcess.builder()
                 .data(DpProcessData.builder()
                         .name("dpnavn")
                         .start(LocalDate.now()).end(LocalDate.now())
-                        .affiliation(Affiliation.builder()
+                        .affiliation(Organisering.builder()
                                 .department(department)
-                                .nomDepartmentId(department)
-                                .nomDepartmentName(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, department)).getShortName())
-                                .subDepartments(List.of(subDepartment))
-                                .productTeams(List.of("ProductTeam"))
-                                .products(List.of(product))
+                                .nomAvdelingId(department)
+                                .nomAvdelingNavn(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, department)).getShortName())
+                                .linja(List.of(linja))
+                                .team(List.of("ProductTeam"))
+                                .system(List.of(system))
                                 .build())
-                        .externalProcessResponsible(externalProcessResponsible)
-                        .subDataProcessing(DataProcessing.builder().dataProcessor(true).build()) // TODO: databehandling, databehandlerBenyttes
+                        .externalProcessResponsible(fellesBehandlingsansvarlig)
+                        .subDataProcessing(Databehandling.builder().benyttesDatabehandler(true).build()) // TODO: databehandling
                         .build())
                 .build());
     }
 
-    protected Process createAndSaveProcess(String purpose) {
-        return process.computeIfAbsent(purpose,
-                (p) -> processRepository
-                        .save(Process.builder()
+    protected Behandling createAndSaveBehandling(String behandlingsaktivitet) {
+        return behandling.computeIfAbsent(behandlingsaktivitet,
+                (b) -> behandlingRepository
+                        .save(Behandling.builder()
                                 .behandlingsNivaa(BehandlingsNivaa.VANLIG)
-                                .data(ProcessData.builder()
-                                        .name("Auto_" + purpose).purpose(purpose)
-                                        .description("process description")
-                                        .additionalDescription("additional description")
-                                        .affiliation(affiliationRequest().convertToAffiliation())
-                                        .commonExternalProcessResponsible("SKATT")
-                                        .start(LocalDate.now()).end(LocalDate.now()).legalBasis(createLegalBasis())
-                                        .usesAllInformationTypes(true)
-                                        .automaticProcessing(true)
-                                        .profiling(true)
-                                        .dataProcessing(DataProcessingRequest.convertToDataProcessingNullSafe(dataProcessingRequest()))
-                                        .aiUsageDescription(aiUsageDescriptionRequest().convertToAiUsageDescription())
-                                        .retention(convertRetention(retentionRequest()))
-                                        .dpia(convertDpia(dpiaRequest()))
-                                        .status(ProcessStatus.IN_PROGRESS)
+                                .data(BehandlingData.builder()
+                                        .navn("Auto_" + behandlingsaktivitet).enBehandlingsaktivitet(behandlingsaktivitet)
+                                        .formal("behandling description")
+                                        .ytterligereBeskrivelse("additional description")
+                                        .organisering(organiseringRequest().convertToOrganisering())
+                                        .fellesBehandlingsansvarlig("SKATT")
+                                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).etBehandlingsgrunnlag(createLegalBasis())
+                                        .brukerAlleOpplysningstyper(true)
+                                        .helautomatiskBehandling(true)
+                                        .benyttesProfilering(true)
+                                        .databehandling(DatabehandlingRequest.convertToDatabehandlingNullSafe(databehandlingRequest()))
+                                        .kiBruk(kiBrukRequest().convertToKiBruk())
+                                        .lagringsbehov(convertLagringsbehov(lagringsbehovRequest()))
+                                        .pvk(convertPvk(pvkRequest()))
+                                        .status(BehandlingsStatus.UNDER_ARBEID)
                                         .build())
                                 .build()));
     }
 
-    protected AffiliationRequest affiliationRequest() {
-        return AffiliationRequest.builder()
-                .productTeams(List.of("teamid1"))
-                .products(List.of("PESYS"))
+    protected OrganiseringRequest organiseringRequest() {
+        return OrganiseringRequest.builder()
+                .team(List.of("teamid1"))
+                .system(List.of("PESYS"))
                 .department("DEP")
-                .nomDepartmentId("DEP")
-                .nomDepartmentName(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")).getShortName())
-                .subDepartment("SUBDEP")
+                .nomAvdelingId("DEP")
+                .nomAvdelingNavn(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")).getShortName())
+                .enLinja("SUBDEP")
                 .build();
     }
 
-    protected DpiaRequest dpiaRequest() {
-        return DpiaRequest.builder().needForDpia(true)
-                .refToDpia("ref123").grounds("default")
-                .noDpiaReason(NoDpiaReason.NO_NEW_TECH)
-                .processImplemented(true).riskOwner("A123457")
-                .riskOwnerFunction("teamlead").build();
+    protected PvkRequest pvkRequest() {
+        return PvkRequest.builder().behovForPvk(true)
+                .referanseTilPvk("ref123").annenBegrunnelse("default")
+                .enBegrunnelseForIngenPvk(IngenPvkArsak.INGEN_NY_TEKNOLOGI)
+                .innfortINav(true).risikoeier("A123457")
+                .risikoeierAnsvar("teamlead").build();
     }
 
-    protected RetentionRequest retentionRequest() {
-        return RetentionRequest.builder().retentionPlan(true).retentionMonths(24).retentionStart("Birth").retentionDescription("ret desc").build();
+    protected LagringsbehovRequest lagringsbehovRequest() {
+        return LagringsbehovRequest.builder().omfattesAvLagringsVedtak(true).lagringstidMnd(24).lagresFra("Birth").referanse("ret desc").build();
     }
 
-    protected AiUsageDescriptionRequest aiUsageDescriptionRequest() {
-        return AiUsageDescriptionRequest.builder()
-                .aiUsage(true)
-                .startDate(LocalDate.now().toString()).endDate(LocalDate.now().toString())
+    protected KiBrukRequest kiBrukRequest() {
+        return KiBrukRequest.builder()
+                .benyttesKi(true)
+                .gyldigFra(LocalDate.now().toString()).gyldigTil(LocalDate.now().toString())
                 .build();
     }
 
-    protected DataProcessingRequest dataProcessingRequest() {
-        return DataProcessingRequest.builder()
-                .dataProcessor(true) // TODO: databehandlerBenyttes
-                .processor(DATABEHANDLER_ID1.toString()) // TODO: databehandler
+    protected DatabehandlingRequest databehandlingRequest() {
+        return DatabehandlingRequest.builder()
+                .benyttesDatabehandler(true)
+                .enDatabehandler(DATABEHANDLER_ID_1.toString())
                 .build();
     }
 
@@ -404,57 +404,57 @@ public abstract class IntegrationTestBase {
         return createLegalBasis().convertToResponse();
     }
 
-    protected ProcessResponseBuilder processResponseBuilder(UUID processId) {
-        return ProcessResponse.builder()
-                .id(processId)
-                .name("Auto_" + PURPOSE_CODE1)
-                .description("process description")
-                .additionalDescription("additional description")
-                .purposes(List.of(CodelistResponse.buildFrom(getCodelist(ListName.PURPOSE, PURPOSE_CODE1))))
-                .affiliation(affiliationResponse())
-                .commonExternalProcessResponsible(CodelistResponse.buildFrom(getCodelist(ListName.THIRD_PARTY, "SKATT")))
-                .start(LocalDate.now())
-                .end(LocalDate.now())
-                .legalBasis(legalBasisResponse())
-                .usesAllInformationTypes(true)
-                .automaticProcessing(true)
-                .profiling(true)
-                .aiUsageDescription(AiUsageDescription.builder().aiUsage(true).startDate(LocalDate.now()).endDate(LocalDate.now()).build())
-                .dataProcessing(dataProcessingResponse())
-                .retention(retentionResponse())
-                .dpia(dpiaResponse())
-                .status(ProcessStatus.IN_PROGRESS)
+    protected BehandlingResponseBuilder behandlingResponseBuilder(UUID behandlingId) {
+        return BehandlingResponse.builder()
+                .id(behandlingId)
+                .navn("Auto_" + BEHANDLINGSAKTIVITET_CODE1)
+                .formal("behandling description")
+                .ytterligereBeskrivelse("additional description")
+                .behandlingsaktivitet(List.of(CodelistResponse.buildFrom(getCodelist(ListName.PURPOSE, BEHANDLINGSAKTIVITET_CODE1))))
+                .organisering(organiseringResponse())
+                .fellesBehandlingsansvarlig(CodelistResponse.buildFrom(getCodelist(ListName.THIRD_PARTY, "SKATT")))
+                .gyldigFra(LocalDate.now())
+                .gyldigTil(LocalDate.now())
+                .etBehandlingsgrunnlag(legalBasisResponse())
+                .brukerAlleOpplysningstyper(true)
+                .helautomatiskBehandling(true)
+                .benyttesProfilering(true)
+                .kiBruk(KiBruk.builder().benyttesKi(true).gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
+                .databehandling(databehandlingResponse())
+                .lagringsbehov(lagringsbehovResponse())
+                .pvk(pvkResponse())
+                .status(BehandlingsStatus.UNDER_ARBEID)
                 .behandlingsNivaa(BehandlingsNivaa.VANLIG)
                 ;
     }
 
-    protected AffiliationResponse affiliationResponse() {
-        return AffiliationResponse.builder()
+    protected OrganiseringResponse organiseringResponse() {
+        return OrganiseringResponse.builder()
                 .department(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")))
-                .nomDepartmentId("DEP")
-                .nomDepartmentName(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")).getShortName())
+                .nomAvdelingId("DEP")
+                .nomAvdelingNavn(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")).getShortName())
                 .seksjoner(List.of())
                 .fylker(List.of())
                 .navKontorer(List.of())
-                .subDepartment(CodelistResponse.buildFrom(getCodelist(ListName.SUB_DEPARTMENT, "SUBDEP")))
-                .productTeam("teamid1")
-                .product(CodelistResponse.buildFrom(getCodelist(ListName.SYSTEM, "PESYS")))
+                .enLinja(CodelistResponse.buildFrom(getCodelist(ListName.SUB_DEPARTMENT, "SUBDEP")))
+                .etTeam("teamid1")
+                .etSystem(CodelistResponse.buildFrom(getCodelist(ListName.SYSTEM, "PESYS")))
                 .build();
     }
 
-    protected DataProcessingResponse dataProcessingResponse() {
-        return DataProcessingResponse.builder()
-                .dataProcessor(true)
-                .processor(DATABEHANDLER_ID1) // TODO: databehandler
+    protected DatabehandlingResponse databehandlingResponse() {
+        return DatabehandlingResponse.builder()
+                .benyttesDatabehandler(true)
+                .enDatabehandler(DATABEHANDLER_ID_1)
                 .build();
     }
 
-    protected RetentionResponse retentionResponse() {
-        return RetentionResponse.builder()
-                .retentionPlan(true)
-                .retentionMonths(24)
-                .retentionStart("Birth")
-                .retentionDescription("ret desc")
+    protected LagringsbehovResponse lagringsbehovResponse() {
+        return LagringsbehovResponse.builder()
+                .omfattesAvLagringsVedtak(true)
+                .lagringstidMnd(24)
+                .lagresFra("Birth")
+                .referanse("ret desc")
                 .build();
     }
 
@@ -465,15 +465,15 @@ public abstract class IntegrationTestBase {
                 .build();
     }
 
-    protected DpiaResponse dpiaResponse() {
-        return DpiaResponse.builder()
-                .needForDpia(true)
-                .refToDpia("ref123")
-                .grounds("default")
-                .noDpiaReason(NoDpiaReason.NO_NEW_TECH)
-                .processImplemented(true)
-                .riskOwner("A123457")
-                .riskOwnerFunction("teamlead")
+    protected PvkResponse pvkResponse() {
+        return PvkResponse.builder()
+                .behovForPvk(true)
+                .referanseTilPvk("ref123")
+                .annenBegrunnelse("default")
+                .enBegrunnelseForIngenPvk(IngenPvkArsak.INGEN_NY_TEKNOLOGI)
+                .innfortINav(true)
+                .risikoeier("A123457")
+                .risikoeierAnsvar("teamlead")
                 .build();
     }
 

@@ -1,20 +1,20 @@
 import { Textarea } from '@navikt/ds-react'
 import { Field, FieldProps } from 'formik'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 
-const FieldAdditionalDescription = () => (
-  <Field name='additionalDescription'>
-    {({ field, form }: FieldProps<string, IProcessFormValues>) => (
+const FieldYtterligereBeskrivelse = () => (
+  <Field name='ytterligereBeskrivelse'>
+    {({ field, form }: FieldProps<string, IBehandlingFormValues>) => (
       <Textarea
-        id='additionalDescription'
+        id='ytterligereBeskrivelse'
         className='w-full'
         label=''
         hideLabel
         {...field}
-        error={!!form.errors.additionalDescription && form.touched.additionalDescription}
+        error={!!form.errors.ytterligereBeskrivelse && form.touched.ytterligereBeskrivelse}
       />
     )}
   </Field>
 )
 
-export default FieldAdditionalDescription
+export default FieldYtterligereBeskrivelse

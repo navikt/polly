@@ -44,8 +44,8 @@ public class UtleveringRepositoryImpl implements UtleveringRepositoryCustom {
 
     @Override
     public List<Utlevering> findByBehandling(UUID id) {
-        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingIder}' ?? :processId ",
-                new MapSqlParameterSource().addValue("processId", id.toString()));
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingIder}' ?? :behandlingId ",
+                new MapSqlParameterSource().addValue("behandlingId", id.toString()));
         return getUtleveringer(resp);
     }
 

@@ -1,7 +1,7 @@
 import { DatePicker, useDatepicker } from '@navikt/ds-react'
 import { useField, useFormikContext } from 'formik'
 import { FunctionComponent, useEffect, useState } from 'react'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 import { Error } from '../../common/ModalSchema'
 import AvvikTag from '../common/AvvikTag'
 
@@ -42,8 +42,8 @@ export const EndDate: FunctionComponent<TProps> = ({ hasEndDateAvvik }) => {
     return `${yyyy}-${mm}-${dd}`
   }
 
-  const [field, meta, helpers] = useField<string | undefined>('aiUsageDescription.endDate')
-  const formik = useFormikContext<IProcessFormValues>()
+  const [field, meta, helpers] = useField<string | undefined>('kiBruk.gyldigTil')
+  const formik = useFormikContext<IBehandlingFormValues>()
   const [textValue, setTextValue] = useState<string>(() => ymdToDmy(field.value))
 
   useEffect(() => {
@@ -98,7 +98,7 @@ export const EndDate: FunctionComponent<TProps> = ({ hasEndDateAvvik }) => {
           />
         </DatePicker>
       </div>
-      <Error fieldName='aiUsageDescription.endDate' />
+      <Error fieldName='kiBruk.gyldigTil' />
     </div>
   )
 }

@@ -1,11 +1,11 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import no.nav.data.polly.process.dto.sub.RetentionRequest;
-import no.nav.data.polly.process.dto.sub.RetentionResponse;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovRequest;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovResponse;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -14,36 +14,36 @@ import java.io.Serializable;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Retention implements Serializable {
+public class Lagringsbehov implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private Boolean retentionPlan;
-    private Integer retentionMonths;
-    private String retentionStart;
-    private String retentionDescription;
+    private Boolean omfattesAvLagringsVedtak;
+    private Integer lagringstidMnd;
+    private String lagresFra;
+    private String referanse;
 
     // TODO: Snu avhengigheten innover
-    public RetentionResponse convertToResponse() {
-        return RetentionResponse.builder()
-                .retentionPlan(getRetentionPlan())
-                .retentionMonths(getRetentionMonths())
-                .retentionStart(getRetentionStart())
-                .retentionDescription(getRetentionDescription())
+    public LagringsbehovResponse convertToResponse() {
+        return LagringsbehovResponse.builder()
+                .omfattesAvLagringsVedtak(getOmfattesAvLagringsVedtak())
+                .lagringstidMnd(getLagringstidMnd())
+                .lagresFra(getLagresFra())
+                .referanse(getReferanse())
                 .build();
     }
 
     // TODO: Snu avhengigheten innover
-    public static Retention convertRetention(RetentionRequest retention) {
-        if (retention == null) {
-            return new Retention();
+    public static Lagringsbehov convertLagringsbehov(LagringsbehovRequest lagringsbehov) {
+        if (lagringsbehov == null) {
+            return new Lagringsbehov();
         }
-        return Retention.builder()
-                .retentionPlan(retention.getRetentionPlan())
-                .retentionMonths(retention.getRetentionMonths())
-                .retentionStart(retention.getRetentionStart())
-                .retentionDescription(retention.getRetentionDescription())
+        return Lagringsbehov.builder()
+                .omfattesAvLagringsVedtak(lagringsbehov.getOmfattesAvLagringsVedtak())
+                .lagringstidMnd(lagringsbehov.getLagringstidMnd())
+                .lagresFra(lagringsbehov.getLagresFra())
+                .referanse(lagringsbehov.getReferanse())
                 .build();
     }
 }

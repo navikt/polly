@@ -4,7 +4,7 @@ import { Heading } from '@navikt/ds-react'
 import { useContext, useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
 import { getSettings } from '@/api/SettingsApi'
-import { EProcessStatusFilter, IDashboardData, ISettings } from '@/constants'
+import { EBehandlingsStatusFilter, IDashboardData, ISettings } from '@/constants'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { LastEvents } from '../admin/audit/LastEvents'
 import { RecentEditsByUser } from '../admin/audit/RecentEditsByUser'
@@ -30,7 +30,7 @@ export const MainPage = () => {
   }, [])
 
   useEffect(() => {
-    getDashboard(EProcessStatusFilter.All).then(setDashboardData)
+    getDashboard(EBehandlingsStatusFilter.All).then(setDashboardData)
   }, [])
 
   return (

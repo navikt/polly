@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -10,11 +10,11 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"retentionPlan", "retentionMonths", "retentionStart", "retentionDescription"})
-public class RetentionResponse {
+@JsonPropertyOrder({"omfattesAvLagringsVedtak", "lagringstidMnd", "lagresFra", "referanse"})
+public class LagringsbehovResponse {
 
-    private Boolean retentionPlan;
-    private Integer retentionMonths;
-    private String retentionStart;
-    private String retentionDescription;
+    private Boolean omfattesAvLagringsVedtak;
+    private Integer lagringstidMnd;
+    private String lagresFra;
+    private String referanse;
 }

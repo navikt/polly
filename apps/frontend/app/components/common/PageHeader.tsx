@@ -10,7 +10,7 @@ import { getTeam } from '../../api/GetAllApi'
 import { getAvdelingByNomId, getByNomId } from '../../api/NomApi'
 import { ITeam } from '../../constants'
 import { productAreaLink, teamLink } from '../../util/config'
-import { ESection, listNameForSection } from '../mainPages/ProcessPage'
+import { ESection, listNameForSection } from '../mainPages/BehandlingPage'
 import CustomizedStatefulTooltip from './CustomizedStatefulTooltip'
 import { Markdown } from './Markdown'
 

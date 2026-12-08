@@ -2,13 +2,13 @@ import { UNSAFE_Combobox } from '@navikt/ds-react'
 import { Field, FieldProps } from 'formik'
 import { useEffect, useMemo, useState } from 'react'
 import { getResourceById, useTeamResourceSearch } from '../../../api/TeamApi'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 
 interface IProps {
   riskOwner?: string
 }
 
-const FieldRiskOwner = (props: IProps) => {
+const FieldRisikoeier = (props: IProps) => {
   const { riskOwner } = props
   const [selected, setSelected] = useState<{ label: string; value: string }[]>()
   const [teamResourceSearchResult, setTeamResourceSearch, teamResourceSearchLoading] =
@@ -34,8 +34,8 @@ const FieldRiskOwner = (props: IProps) => {
   }, [riskOwner])
 
   return (
-    <Field name='dpia.riskOwner'>
-      {({ form }: FieldProps<IProcessFormValues>) => (
+    <Field name='pvk.risikoeier'>
+      {({ form }: FieldProps<IBehandlingFormValues>) => (
         <div className='w-full'>
           <UNSAFE_Combobox
             label='Risikoeier'
@@ -50,14 +50,14 @@ const FieldRiskOwner = (props: IProps) => {
             onToggleSelected={(optionValue, isSelected) => {
               if (!isSelected) {
                 setSelected([])
-                form.setFieldValue('dpia.riskOwner', '')
+                form.setFieldValue('pvk.risikoeier', '')
                 return
               }
 
               const option = comboboxOptions.find((o) => o.value === optionValue)
               if (option) {
                 setSelected([option])
-                form.setFieldValue('dpia.riskOwner', option.value)
+                form.setFieldValue('pvk.risikoeier', option.value)
               }
             }}
           />
@@ -66,4 +66,4 @@ const FieldRiskOwner = (props: IProps) => {
     </Field>
   )
 }
-export default FieldRiskOwner
+export default FieldRisikoeier

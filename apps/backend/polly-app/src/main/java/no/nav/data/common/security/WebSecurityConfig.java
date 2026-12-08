@@ -53,7 +53,7 @@ public class WebSecurityConfig {
                 "/swagger*/**",
                 "/v3/api-docs",
                 "/v3/api-docs/**",
-                "/process/shortbyid",
+                "/behandling/shortbyid",
 
                 // Graphql
                 "/playground*/**",
@@ -67,7 +67,7 @@ public class WebSecurityConfig {
                 "/codelist/**",
                 "/informationtype/**",
                 "/policy/**",
-                "/process/**",
+                "/behandling/**",
                 "/databehandler/**",
                 "/dpprocess/**",
                 "/term/**",
@@ -90,10 +90,14 @@ public class WebSecurityConfig {
         );
 
         adminOrSuperOnly(http,
-                "/process/revision/**"
+                "/behandling/revision/**"
         );
 
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/logout").authenticated());
+        // TODO (Claude): SIKKERHET - denne catch-all-regelen (commit 6887ee281, "fix swagger / Spring Security 7") gjør at
+        //  anyRequest().hasRole(WRITE) under aldri nås. Alle POST/PUT/DELETE uten egen regel over er dermed åpne uten
+        //  innlogging/skriverolle (ingen @RolesAllowed/@PreAuthorize i koden). Fjern linjen, og legg eksplisitte unntak
+        //  for det som må være åpent (f.eks. GET /app, GET /etterlevelse, POST /frontendlog, swagger) i allowAll/allowGetAndOptions.
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/**").permitAll());
         http.authorizeHttpRequests(auth -> auth.anyRequest().hasRole(AppRole.WRITE.name()));
         return http.build();

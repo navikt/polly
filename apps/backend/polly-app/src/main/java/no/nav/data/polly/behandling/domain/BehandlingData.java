@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain;
+package no.nav.data.polly.behandling.domain;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Singular;
 import no.nav.data.polly.Period;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
-import no.nav.data.polly.process.domain.sub.*;
+import no.nav.data.polly.behandling.domain.sub.*;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -23,47 +23,47 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcessData implements Serializable {
+public class BehandlingData implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
     @NotNull
-    private String name;
+    private String navn;
     @NotNull
-    @Singular
-    private List<String> purposes;
-    private int number;
-    private String description;
-    private String additionalDescription;
+    @Singular("enBehandlingsaktivitet")
+    private List<String> behandlingsaktivitet;
+    private int behandlingsnummer;
+    private String formal;
+    private String ytterligereBeskrivelse;
 
     @NotNull
-    private LocalDate start;
+    private LocalDate gyldigFra;
     @NotNull
-    private LocalDate end;
+    private LocalDate gyldigTil;
 
-    private Affiliation affiliation;
+    private Organisering organisering;
 
-    private String commonExternalProcessResponsible;
+    private String fellesBehandlingsansvarlig;
 
     @Valid
-    @Singular("legalBasis")
-    private List<LegalBasis> legalBases = new ArrayList<>();
+    @Singular("etBehandlingsgrunnlag")
+    private List<LegalBasis> behandlingsgrunnlag = new ArrayList<>();
 
-    private boolean usesAllInformationTypes;
-    private Boolean automaticProcessing;
-    private Boolean profiling;
+    private boolean brukerAlleOpplysningstyper;
+    private Boolean helautomatiskBehandling;
+    private Boolean benyttesProfilering;
     @Default
-    private AiUsageDescription aiUsageDescription = new AiUsageDescription();
+    private KiBruk kiBruk = new KiBruk();
     @Default
-    private DataProcessing dataProcessing = new DataProcessing();
+    private Databehandling databehandling = new Databehandling();
     @Default
-    private Retention retention = new Retention();
+    private Lagringsbehov lagringsbehov = new Lagringsbehov();
     @Default
-    private Dpia dpia = new Dpia();
+    private Pvk pvk = new Pvk();
     @Default
-    private ProcessStatus status = ProcessStatus.IN_PROGRESS;
-    private String revisionText;
+    private BehandlingsStatus status = BehandlingsStatus.UNDER_ARBEID;
+    private String revisjonsBegrunnelse;
 
     private LocalDateTime relasjonsDato;
 
@@ -71,42 +71,42 @@ public class ProcessData implements Serializable {
     private String avviksBegrunnelse;
 
     public Period toPeriod() {
-        return new Period(start, end);
+        return new Period(gyldigFra, gyldigTil);
     }
 
-    public AiUsageDescription getAiUsageDescription() {
-        if (aiUsageDescription == null) {
-            aiUsageDescription = new AiUsageDescription();
+    public KiBruk getKiBruk() {
+        if (kiBruk == null) {
+            kiBruk = new KiBruk();
         }
-        return aiUsageDescription;
+        return kiBruk;
     }
 
-    public DataProcessing getDataProcessing() {
-        if (dataProcessing == null) {
-            dataProcessing = new DataProcessing();
+    public Databehandling getDatabehandling() {
+        if (databehandling == null) {
+            databehandling = new Databehandling();
         }
-        return dataProcessing;
+        return databehandling;
     }
 
-    public Retention getRetention() {
-        if (retention == null) {
-            retention = new Retention();
+    public Lagringsbehov getLagringsbehov() {
+        if (lagringsbehov == null) {
+            lagringsbehov = new Lagringsbehov();
         }
-        return retention;
+        return lagringsbehov;
     }
 
-    public Dpia getDpia() {
-        if (dpia == null) {
-            dpia = new Dpia();
+    public Pvk getPvk() {
+        if (pvk == null) {
+            pvk = new Pvk();
         }
-        return dpia;
+        return pvk;
     }
 
-    public Affiliation getAffiliation() {
-        if (affiliation == null) {
-            affiliation = new Affiliation();
+    public Organisering getOrganisering() {
+        if (organisering == null) {
+            organisering = new Organisering();
         }
-        return affiliation;
+        return organisering;
     }
     
 }

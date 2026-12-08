@@ -1,31 +1,33 @@
 import { Link, SortState, Table } from '@navikt/ds-react'
 import { useState } from 'react'
-import { IProcess } from '../../../constants'
+import { IBehandling } from '../../../constants'
 import { handleSort, sortTableData } from '../../../util/handleTableSort'
 
-type TRelatedProcessesTableProps = {
-  relatedProcesses: IProcess[]
+type TRelatedBehandlingerTableProps = {
+  relatedBehandlinger: IBehandling[]
 }
 
-const RelatedProcessesTable = ({ relatedProcesses }: TRelatedProcessesTableProps) => {
+const RelatedBehandlingerTable = ({ relatedBehandlinger }: TRelatedBehandlingerTableProps) => {
   const [sort, setSort] = useState<SortState>()
 
-  const comparator = (a: IProcess, b: IProcess, orderBy: string): number => {
+  const comparator = (a: IBehandling, b: IBehandling, orderBy: string): number => {
     switch (orderBy) {
       case 'purposes':
-        return a.purposes[0].shortName.localeCompare(b.purposes[0].shortName)
+        return a.behandlingsaktivitet[0].shortName.localeCompare(
+          b.behandlingsaktivitet[0].shortName
+        )
       case 'name':
-        return (a.name || '').localeCompare(b.name || '')
+        return (a.navn || '').localeCompare(b.navn || '')
       case 'affiliation':
-        return (a.affiliation.nomDepartmentName || '').localeCompare(
-          b.affiliation.nomDepartmentName || ''
+        return (a.organisering.nomAvdelingNavn || '').localeCompare(
+          b.organisering.nomAvdelingNavn || ''
         )
       default:
         return 0
     }
   }
 
-  const sortedData: IProcess[] = sortTableData(relatedProcesses, comparator, 'purposes', sort)
+  const sortedData: IBehandling[] = sortTableData(relatedBehandlinger, comparator, 'purposes', sort)
 
   return (
     <Table
@@ -50,26 +52,26 @@ const RelatedProcessesTable = ({ relatedProcesses }: TRelatedProcessesTableProps
         </Table.Row>
       </Table.Header>
       <Table.Body>
-        {sortedData.map((row: IProcess, index: number) => (
+        {sortedData.map((row: IBehandling, index: number) => (
           <Table.Row key={index}>
             <Table.DataCell>
-              <Link href={`/process/purpose/${row.purposes[0].code}`}>
-                {row.purposes[0].shortName}
+              <Link href={`/behandling/purpose/${row.behandlingsaktivitet[0].code}`}>
+                {row.behandlingsaktivitet[0].shortName}
               </Link>
             </Table.DataCell>
             <Table.DataCell>
-              <Link href={`/process/${row.id}`}>{row.name}</Link>
+              <Link href={`/behandling/${row.id}`}>{row.navn}</Link>
             </Table.DataCell>
             <Table.DataCell>
-              <Link href={`/process/department/${row.affiliation.nomDepartmentId}`}>
-                {row.affiliation.nomDepartmentName}
+              <Link href={`/behandling/department/${row.organisering.nomAvdelingId}`}>
+                {row.organisering.nomAvdelingNavn}
               </Link>
             </Table.DataCell>
             <Table.DataCell>
               {' '}
-              {row.affiliation.products.map((product, index) => (
+              {row.organisering.system.map((product, index) => (
                 <div className='' key={index}>
-                  <Link href={`/process/system/${product.code}`}>{product.shortName}</Link>
+                  <Link href={`/behandling/system/${product.code}`}>{product.shortName}</Link>
                 </div>
               ))}
             </Table.DataCell>
@@ -80,4 +82,4 @@ const RelatedProcessesTable = ({ relatedProcesses }: TRelatedProcessesTableProps
   )
 }
 
-export default RelatedProcessesTable
+export default RelatedBehandlingerTable

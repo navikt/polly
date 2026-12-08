@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import lombok.Builder;
 import lombok.Data;
@@ -15,20 +15,20 @@ public class NeedsRevisionModel implements Model {
 
     private final Template template;
 
-    private final List<ProcessData> processes;
-    private final String revisionText;
+    private final List<BehandlingData> behandlinger;
+    private final String revisjonsBegrunnelse;
     private final String revisionRequestedBy;
 
     @Data
     @Builder
-    public static class ProcessData {
+    public static class BehandlingData {
 
-        private final String processUrl;
-        private final List<CodelistResponse> purposes;
-        private final String name;
+        private final String behandlingUrl;
+        private final List<CodelistResponse> behandlingsaktivitet;
+        private final String navn;
 
-        public String getPurposeNames() {
-            return purposes.stream().map(CodelistResponse::getShortName).collect(Collectors.joining(", "));
+        public String getBehandlingsaktivitetNavn() {
+            return behandlingsaktivitet.stream().map(CodelistResponse::getShortName).collect(Collectors.joining(", "));
         }
 
     }

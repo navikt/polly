@@ -9,7 +9,7 @@ interface IDateModalProps {
   hasEndDateAvvik?: boolean
 }
 
-export const DateFieldsAiUsageDescriptionModal = (props: IDateModalProps) => {
+export const DateFieldsKiBrukModal = (props: IDateModalProps) => {
   const [showDates, setShowDates] = useState<boolean>(props.showDates)
   return (
     <>

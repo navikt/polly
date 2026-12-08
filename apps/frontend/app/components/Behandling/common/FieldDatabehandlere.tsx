@@ -2,7 +2,7 @@ import { Select } from '@navikt/ds-react'
 import { FieldArray, FieldArrayRenderProps, FormikProps } from 'formik'
 import { useEffect, useState } from 'react'
 import { getDatabehandlereByIds } from '../../../api/DatabehandlerApi'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 import { renderTagList } from '../../common/TagList'
 
 type TDatabehandlerOption = {
@@ -11,12 +11,12 @@ type TDatabehandlerOption = {
 }
 
 type TFieldDataProcessorsProps = {
-  formikBag: FormikProps<IProcessFormValues>
+  formikBag: FormikProps<IBehandlingFormValues>
   dataProcessors?: Map<string, string>
   options: TDatabehandlerOption[]
 }
 
-const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
+const FieldDatabehandlere = (props: TFieldDataProcessorsProps) => {
   const { formikBag, options } = props
   const [dataProcessors] = useState(
     props.dataProcessors ? props.dataProcessors : new Map<string, string>()
@@ -25,8 +25,10 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
   useEffect(() => {
     ;(async () => {
       // TODO: databehandler
-      if (formikBag.values.dataProcessing.processors?.length) {
-        const response = await getDatabehandlereByIds(formikBag.values.dataProcessing.processors)
+      if (formikBag.values.databehandling.databehandlere?.length) {
+        const response = await getDatabehandlereByIds(
+          formikBag.values.databehandling.databehandlere
+        )
         response.forEach((response) => dataProcessors.set(response.id, response.navn))
       }
     })()
@@ -34,7 +36,7 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
 
   return (
     <FieldArray
-      name='dataProcessing.processors'
+      name='databehandling.databehandlere'
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <>
           <div className='w-full'>
@@ -49,8 +51,8 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
                       options.filter((option) => option.id === event.target.value)[0].label
                     )
 
-                    arrayHelpers.form.setFieldValue('dataProcessing.processors', [
-                      ...(formikBag.values.dataProcessing.processors || []),
+                    arrayHelpers.form.setFieldValue('databehandling.databehandlere', [
+                      ...(formikBag.values.databehandling.databehandlere || []),
                       event.target.value,
                     ])
                   }
@@ -63,7 +65,7 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
                   )
                   .filter(
                     (dataProcessing) =>
-                      !formikBag.values.dataProcessing.processors.includes(
+                      !formikBag.values.databehandling.databehandlere.includes(
                         dataProcessing.id ? dataProcessing.id.toString() : ''
                       )
                   )
@@ -75,9 +77,9 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
               </Select>
             </div>
             <div className='mt-2 flex flex-wrap gap-2'>
-              {formikBag.values.dataProcessing.processors &&
+              {formikBag.values.databehandling.databehandlere &&
                 renderTagList(
-                  formikBag.values.dataProcessing.processors.map((processor) => {
+                  formikBag.values.databehandling.databehandlere.map((processor) => {
                     let dataProcessorName = ''
                     if (processor) {
                       if (dataProcessors.has(processor)) {
@@ -96,4 +98,4 @@ const FieldDataProcessors = (props: TFieldDataProcessorsProps) => {
   )
 }
 
-export default FieldDataProcessors
+export default FieldDatabehandlere

@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.repo;
+package no.nav.data.polly.behandling.domain.repo;
 
 import java.util.HashMap;
 import java.util.List;
@@ -14,132 +14,133 @@ import org.springframework.stereotype.Repository;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.utils.StreamUtils;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessField;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessState;
-import no.nav.data.polly.process.dto.StateDbRequest;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingField;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingState;
+import no.nav.data.polly.behandling.dto.StateDbRequest;
 
 @Slf4j
 @Repository
-public class ProcessRepositoryImpl implements ProcessRepositoryCustom {
+public class BehandlingRepositoryImpl implements BehandlingRepositoryCustom {
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
 
-    public ProcessRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate, @Lazy ProcessRepository processRepository) {
+    public BehandlingRepositoryImpl(NamedParameterJdbcTemplate jdbcTemplate, @Lazy BehandlingRepository behandlingRepository) {
         this.jdbcTemplate = jdbcTemplate;
-        this.processRepository = processRepository;
+        this.behandlingRepository = behandlingRepository;
     }
 
     @Override
-    public Optional<Process> findByNameAndPurposes(String name, List<String> purposes) {
+    public Optional<Behandling> findByNavnAndBehandlingsaktivitet(String navn, List<String> behandlingsaktivitet) {
         try {
             UUID resp = jdbcTemplate.queryForObject(
-                    "select process_id from process where data #>'{purposes}' ??& array [ :purposes ] and jsonb_array_length(data #>'{purposes}') = :purposesLength and data ->> 'name' = :name",
+                    "select id from behandling where data #>'{behandlingsaktivitet}' ??& array [ :behandlingsaktivitet ] and jsonb_array_length(data #>'{behandlingsaktivitet}') = :behandlingsaktivitetLength and data ->> 'navn' = :navn",
                     new MapSqlParameterSource()
-                            .addValue("purposes", purposes)
-                            .addValue("purposesLength", purposes.size())
-                            .addValue("name", name), UUID.class);
-            return processRepository.findById(resp);
+                            .addValue("behandlingsaktivitet", behandlingsaktivitet)
+                            .addValue("behandlingsaktivitetLength", behandlingsaktivitet.size())
+                            .addValue("navn", navn), UUID.class);
+            return behandlingRepository.findById(resp);
         } catch (DataAccessException e) {
-            log.trace("no process for name and purpose", e);
+            log.trace("no behandling for navn and behandlingsaktivitet", e);
             return Optional.empty();
         }
     }
 
     @Override
-    public List<Process> findByPurpose(String purpose) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{purposes}' ?? :purpose",
-                new MapSqlParameterSource().addValue("purpose", purpose));
-        return getProcesses(resp);
+    public List<Behandling> findByBehandlingsaktivitet(String behandlingsaktivitet) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{behandlingsaktivitet}' ?? :behandlingsaktivitet",
+                new MapSqlParameterSource().addValue("behandlingsaktivitet", behandlingsaktivitet));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByProcessor(UUID processor) { // TODO: databehandler
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{dataProcessing,processors}' ?? :processor::text",
-                new MapSqlParameterSource().addValue("processor", processor));
-        return getProcesses(resp);
+    public List<Behandling> findByDatabehandler(UUID databehandler) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{databehandling,databehandlere}' ?? :databehandler::text",
+                new MapSqlParameterSource().addValue("databehandler", databehandler));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByGDPRArticle(String gdpr) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{legalBases}' @> :gdpr::jsonb",
+    public List<Behandling> findByGDPRArticle(String gdpr) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{behandlingsgrunnlag}' @> :gdpr::jsonb",
                 new MapSqlParameterSource().addValue("gdpr", String.format("[{\"gdpr\": \"%s\"}]", gdpr)));
-        return getProcesses(resp);
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByNationalLaw(String nationalLaw) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{legalBases}' @> :nationalLaw::jsonb",
+    public List<Behandling> findByNationalLaw(String nationalLaw) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{behandlingsgrunnlag}' @> :nationalLaw::jsonb",
                 new MapSqlParameterSource().addValue("nationalLaw", String.format("[{\"nationalLaw\": \"%s\"}]", nationalLaw)));
-        return getProcesses(resp);
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByProduct(String product) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{affiliation,products}' ?? :product",
-                new MapSqlParameterSource().addValue("product", product));
-        return getProcesses(resp);
+    public List<Behandling> findBySystem(String system) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{organisering,system}' ?? :system",
+                new MapSqlParameterSource().addValue("system", system));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findBySubDepartment(String subDepartment) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{affiliation,subDepartments}' ?? :subDepartment",
-                new MapSqlParameterSource().addValue("subDepartment", subDepartment));
-        return getProcesses(resp);
+    public List<Behandling> findByLinja(String linja) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{organisering,linja}' ?? :linja",
+                new MapSqlParameterSource().addValue("linja", linja));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByProductTeam(String productTeam) {
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{affiliation,productTeams}' ?? :productTeam",
-                new MapSqlParameterSource().addValue("productTeam", productTeam));
-        return getProcesses(resp);
+    public List<Behandling> findByTeam(String team) {
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{organisering,team}' ?? :team",
+                new MapSqlParameterSource().addValue("team", team));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByProductTeams(List<String> productTeams) {
-        if (productTeams.isEmpty()) {
+    public List<Behandling> findByTeams(List<String> team) {
+        if (team.isEmpty()) {
             return List.of();
         }
-        var resp = jdbcTemplate.queryForList("select process_id from process where data #>'{affiliation,productTeams}' ??| array[ :productTeams ]",
-                new MapSqlParameterSource().addValue("productTeams", productTeams));
-        return getProcesses(resp);
+        var resp = jdbcTemplate.queryForList("select id from behandling where data #>'{organisering,team}' ??| array[ :team ]",
+                new MapSqlParameterSource().addValue("team", team));
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findBySeksjoner(List<String> seksjoner) {
+    public List<Behandling> findBySeksjoner(List<String> seksjoner) {
         if (seksjoner.isEmpty()) {
             return List.of();
         }
         var resp = jdbcTemplate.queryForList(
-                "SELECT process_id FROM process " +
-                        "WHERE jsonb_typeof(data #>'{affiliation,seksjoner}') = 'array' " +
+                "SELECT id FROM behandling " +
+                        "WHERE jsonb_typeof(data #>'{organisering,seksjoner}') = 'array' " +
                         "AND EXISTS (" +
-                        "  SELECT 1 FROM jsonb_array_elements(data #>'{affiliation,seksjoner}') AS seksjonList " +
+                        "  SELECT 1 FROM jsonb_array_elements(data #>'{organisering,seksjoner}') AS seksjonList " +
                         "  WHERE seksjonList->>'nomSeksjonId' IN (:seksjoner)" +
                         ")",
                 new MapSqlParameterSource().addValue("seksjoner", seksjoner)
         );
 
-        return getProcesses(resp);
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findByDocumentId(UUID documentId) {
-        var resp = jdbcTemplate.queryForList("select distinct(process_id) from policy where data #>'{documentIds}' ?? :documentId",
+    public List<Behandling> findByDocumentId(UUID documentId) {
+        var resp = jdbcTemplate.queryForList("select distinct(process_id) from policy where data #>'{documentIds}' ?? :documentId", // TODO: process_id → behandling_id
                 new MapSqlParameterSource().addValue("documentId", documentId.toString()));
-        return getProcesses(resp);
+        return getBehandlinger(resp);
     }
 
     @Override
-    public List<Process> findForState(StateDbRequest stateDbRequest) {
+    public List<Behandling> findForState(StateDbRequest stateDbRequest) {
         List<Map<String, Object>> resp = queryForState(stateDbRequest);
-        return getProcesses(resp);
+        return getBehandlinger(resp);
     }
 
     private List<Map<String, Object>> queryForState(StateDbRequest stateDbRequest) {
+        // TODO: processId → behandlingId
         var alertQuery = """
-                     process_id in ( 
+                     id in ( 
                      select cast(data ->> 'processId' as uuid) 
                      from generic_storage 
                      where type = 'ALERT_EVENT' 
@@ -147,26 +148,26 @@ public class ProcessRepositoryImpl implements ProcessRepositoryCustom {
                  )
                 """;
         String query;
-        if (stateDbRequest.getProcessField().alertEvent) {
-            query = alertQuery.formatted(stateDbRequest.getProcessField());
+        if (stateDbRequest.getBehandlingField().alertEvent) {
+            query = alertQuery.formatted(stateDbRequest.getBehandlingField());
         } else {
-            query = stateQuery(stateDbRequest.getProcessField(), stateDbRequest.getProcessState());
+            query = stateQuery(stateDbRequest.getBehandlingField(), stateDbRequest.getBehandlingState());
         }
 
-        var sql = "select distinct(process_id) from process where " + query;
+        var sql = "select distinct(id) from behandling where " + query;
 
         Map<String, Object> params = new HashMap<>();
-        if (stateDbRequest.getDepartment() != null) {
-            sql += " and data #>> '{affiliation,nomDepartmentId}' = :department";
-            params.put("department", stateDbRequest.getDepartment());
+        if (stateDbRequest.getNomAvdelingId() != null) {
+            sql += " and data #>> '{organisering,nomAvdelingId}' = :nomAvdelingId";
+            params.put("nomAvdelingId", stateDbRequest.getNomAvdelingId());
         }
         if (stateDbRequest.getSeksjonId() != null) {
-            sql += " and data #> '{affiliation,seksjoner}' @> cast(:seksjonFilter as jsonb)";
+            sql += " and data #> '{organisering,seksjoner}' @> cast(:seksjonFilter as jsonb)";
             params.put("seksjonFilter", "[{\"nomSeksjonId\":\"" + stateDbRequest.getSeksjonId() + "\"}]");
         }
         if (stateDbRequest.getTeamIds() != null) {
-            sql += " and data #> '{affiliation,productTeams}' ??| array[ :productTeams ]";
-            params.put("productTeams", stateDbRequest.getTeamIds());
+            sql += " and data #> '{organisering,team}' ??| array[ :team ]";
+            params.put("team", stateDbRequest.getTeamIds());
         }
         if (stateDbRequest.getStatus() != null) {
             sql += " and data ->> 'status' = :status";
@@ -175,34 +176,34 @@ public class ProcessRepositoryImpl implements ProcessRepositoryCustom {
         return jdbcTemplate.queryForList(sql, params);
     }
 
-    private String stateQuery(ProcessField processField, ProcessState processState) {
-        if (processField == ProcessField.COMMON_EXTERNAL_PROCESSOR) {
-            String query = " data #> '{commonExternalProcessResponsible}' ";
-            return processState == ProcessState.YES ? query + "->> 0 is not null " : query + "->> 0 is null ";
+    private String stateQuery(BehandlingField behandlingField, BehandlingState behandlingState) {
+        if (behandlingField == BehandlingField.FELLES_BEHANDLINGSANSVARLIG) {
+            String query = " data #> '{fellesBehandlingsansvarlig}' ";
+            return behandlingState == BehandlingState.YES ? query + "->> 0 is not null " : query + "->> 0 is null ";
         }
 
-        var loc = switch (processField) {
-            case DPIA -> " data #> '{dpia,needForDpia}' %s ";
-            case PROFILING -> " data #> '{profiling}' %s ";
-            case AIUSAGE -> " data #> '{aiUsageDescription,aiUsage}' %s ";
-            case AUTOMATION -> " data #> '{automaticProcessing}' %s ";
-            case RETENTION -> " data #> '{retention,retentionPlan}' %s ";
-            case DATA_PROCESSOR -> " data #> '{dataProcessing,dataProcessor}' %s "; // TODO: databehandlerBenyttes
+        var loc = switch (behandlingField) {
+            case PVK -> " data #> '{pvk,behovForPvk}' %s ";
+            case BENYTTES_PROFILERING -> " data #> '{benyttesProfilering}' %s ";
+            case BENYTTES_KI -> " data #> '{kiBruk,benyttesKi}' %s ";
+            case HELAUTOMATISK_BEHANDLING -> " data #> '{helautomatiskBehandling}' %s ";
+            case LAGRINGSBEHOV -> " data #> '{lagringsbehov,omfattesAvLagringsVedtak}' %s ";
+            case BENYTTES_DATABEHANDLER -> " data #> '{databehandling,benyttesDatabehandler}' %s ";
 
             // UNKNOWN counts empty, YES/NO doesnt make sense and will always return false
-            // Covered by the retention plan, but no retention period (years/months) registered
-            case RETENTION_DATA -> {
-                processState = ProcessState.UNKNOWN;
-                yield " data #> '{retention,retentionPlan}' = 'true'::jsonb and coalesce((data #>> '{retention,retentionMonths}')::int, 0) = 0 ";
+            // Covered by the lagringsvedtak, but no lagringstid (months) registered
+            case LAGRINGSBEHOV_LAGRINGSTID_MISSING -> {
+                behandlingState = BehandlingState.UNKNOWN;
+                yield " data #> '{lagringsbehov,omfattesAvLagringsVedtak}' = 'true'::jsonb and coalesce((data #>> '{lagringsbehov,lagringstidMnd}')::int, 0) = 0 ";
             }
-            case DPIA_REFERENCE_MISSING -> {
-                processState = ProcessState.UNKNOWN;
-                yield " data #> '{dpia,needForDpia}' = 'true'::jsonb and data #> '{dpia,refToDpia}' %s ";
+            case PVK_REFERANSE_MISSING -> {
+                behandlingState = BehandlingState.UNKNOWN;
+                yield " data #> '{pvk,behovForPvk}' = 'true'::jsonb and data #> '{pvk,referanseTilPvk}' %s ";
             }
-            default -> throw new IllegalArgumentException("invalid field for stateQuery " + processField);
+            default -> throw new IllegalArgumentException("invalid field for stateQuery " + behandlingField);
         };
 
-        var equate = switch (processState) {
+        var equate = switch (behandlingState) {
             case YES -> " = 'true'::jsonb";
             case NO -> " = 'false'::jsonb";
             // '->> 0' forces jsonb null to sql null, also helps on array length lookups
@@ -211,7 +212,7 @@ public class ProcessRepositoryImpl implements ProcessRepositoryCustom {
         return "(" + loc.formatted(equate) + ")";
     }
 
-    private List<Process> getProcesses(List<Map<String, Object>> resp) {
-        return processRepository.findAllById(StreamUtils.convert(resp, i -> (UUID) i.values().iterator().next()));
+    private List<Behandling> getBehandlinger(List<Map<String, Object>> resp) {
+        return behandlingRepository.findAllById(StreamUtils.convert(resp, i -> (UUID) i.values().iterator().next()));
     }
 }

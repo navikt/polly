@@ -1,11 +1,11 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -14,12 +14,12 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcessVeryShortResponse {
+public class BehandlingVeryShortResponse {
 
     private UUID id;
-    private String name;
-    private int number;
-    private List<CodelistResponse> purposes;
-    private AffiliationResponse affiliation;
+    private String navn;
+    private int behandlingsnummer;
+    private List<CodelistResponse> behandlingsaktivitet;
+    private OrganiseringResponse organisering;
 
 }

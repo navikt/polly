@@ -1,8 +1,8 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 import no.nav.data.polly.IntegrationTestBase;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.ProcessReadController.ProcessPage;
+import no.nav.data.polly.behandling.BehandlingReadController.BehandlingPage;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import no.nav.data.polly.test.TestRestTemplate;
@@ -18,12 +18,12 @@ class PurposeControllerIT extends IntegrationTestBase {
 
     @Test
     void hentBehandlingsgrunnlag() {
-        Policy policy = createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
 
-        ResponseEntity<ProcessPage> resp = restTemplate.getForEntity("/process/purpose/{purpose}", ProcessPage.class, PURPOSE_CODE1);
+        ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling/behandlingsaktivitet/{behandlingsaktivitet}", BehandlingPage.class, BEHANDLINGSAKTIVITET_CODE1);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
-        ProcessPage purposeResponse = resp.getBody();
+        BehandlingPage purposeResponse = resp.getBody();
         assertThat(purposeResponse).isNotNull();
 
         assertThat(purposeResponse.getNumberOfElements()).isOne();
@@ -33,7 +33,7 @@ class PurposeControllerIT extends IntegrationTestBase {
             p.setVersion(null);
         });
         assertThat(purposeResponse.getContent().get(0)).isEqualTo(
-                processResponseBuilder(policy.getProcess().getId())
+                behandlingResponseBuilder(policy.getProcess().getId())
                         .build());
     }
 }

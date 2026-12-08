@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -8,26 +8,27 @@ import lombok.experimental.FieldNameConstants;
 import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.Validated;
 import no.nav.data.polly.alert.domain.AlertEventType;
-import no.nav.data.polly.process.domain.ProcessStatus;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class ProcessStateRequest implements Validated {
+public class BehandlingStateRequest implements Validated {
 
-    public enum ProcessState {
+    public enum BehandlingState {
         YES, NO, UNKNOWN
     }
 
-    public enum ProcessField {
-        DPIA, PROFILING, AIUSAGE, AUTOMATION, RETENTION, RETENTION_DATA,
-        DATA_PROCESSOR, // TODO: databehandlerBenyttes
+    public enum BehandlingField {
+        PVK, BENYTTES_PROFILERING, BENYTTES_KI, HELAUTOMATISK_BEHANDLING, LAGRINGSBEHOV,
+        BENYTTES_DATABEHANDLER,
 
         // Not real true/false/null field, see repository
-        DPIA_REFERENCE_MISSING,
-        COMMON_EXTERNAL_PROCESSOR, // TODO: databehandler???
+        PVK_REFERANSE_MISSING,
+        LAGRINGSBEHOV_LAGRINGSTID_MISSING,
+        FELLES_BEHANDLINGSANSVARLIG,
 
         // Alert events
         EXCESS_INFO(true),
@@ -38,11 +39,11 @@ public class ProcessStateRequest implements Validated {
 
         public final boolean alertEvent;
 
-        ProcessField() {
+        BehandlingField() {
             this(false);
         }
 
-        ProcessField(boolean alertEvent) {
+        BehandlingField(boolean alertEvent) {
             this.alertEvent = alertEvent;
             if (alertEvent) {
                 AlertEventType.valueOf(name());
@@ -50,40 +51,40 @@ public class ProcessStateRequest implements Validated {
         }
     }
 
-    public enum ProcessStatusFilter {
-        COMPLETED(ProcessStatus.COMPLETED),
-        IN_PROGRESS(ProcessStatus.IN_PROGRESS),
-        NEEDS_REVISION(ProcessStatus.NEEDS_REVISION),
+    public enum BehandlingsStatusFilter {
+        FERDIG(BehandlingsStatus.FERDIG),
+        UNDER_ARBEID(BehandlingsStatus.UNDER_ARBEID),
+        TRENGER_REVISJON(BehandlingsStatus.TRENGER_REVISJON),
         ALL;
 
-        public final ProcessStatus processStatus;
+        public final BehandlingsStatus behandlingsStatus;
 
-        ProcessStatusFilter(ProcessStatus processStatus) {
-            this.processStatus = processStatus;
+        BehandlingsStatusFilter(BehandlingsStatus behandlingsStatus) {
+            this.behandlingsStatus = behandlingsStatus;
         }
 
-        ProcessStatusFilter() {
-            processStatus = null;
+        BehandlingsStatusFilter() {
+            behandlingsStatus = null;
         }
     }
 
-    private ProcessField processField;
-    private ProcessState processState;
-    private ProcessStatusFilter processStatus;
-    private String department;
+    private BehandlingField behandlingField;
+    private BehandlingState behandlingState;
+    private BehandlingsStatusFilter behandlingsStatus;
+    private String nomAvdelingId;
     private String seksjonId;
     private String productAreaId;
 
     @Override
     public void validate(FieldValidator validator) {
-        validator.checkRequiredEnum(Fields.processField, processField);
-        validator.checkRequiredEnum(Fields.processState, processState);
+        validator.checkRequiredEnum(Fields.behandlingField, behandlingField);
+        validator.checkRequiredEnum(Fields.behandlingState, behandlingState);
         validator.checkUUID(Fields.productAreaId, productAreaId);
     }
 
     @Override
     public void format() {
-        processStatus = processStatus != null ? processStatus : ProcessStatusFilter.ALL;
+        behandlingsStatus = behandlingsStatus != null ? behandlingsStatus : BehandlingsStatusFilter.ALL;
     }
 
 }

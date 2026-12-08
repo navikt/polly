@@ -1,5 +1,5 @@
-import ProcessPage from '@/components/mainPages/ProcessPage'
+import BehandlingPage from '@/components/mainPages/BehandlingPage'
 
-const Page = () => <ProcessPage />
+const Page = () => <BehandlingPage />
 
 export default Page

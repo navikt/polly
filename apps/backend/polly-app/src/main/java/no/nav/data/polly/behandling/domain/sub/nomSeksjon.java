@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

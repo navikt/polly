@@ -5,15 +5,15 @@ import { Fragment, useEffect, useState } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { theme } from '@/util/theme'
-import { getAlertForProcess } from '../../../api/AlertApi'
+import { getAlertForBehandling } from '../../../api/AlertApi'
 import { convertPolicyToFormValues, getDocument } from '../../../api/GetAllApi'
 import {
   EBehandlingsNivaa,
+  IBehandling,
+  IBehandlingAlert,
   IDocument,
   IPolicy,
   IPolicyFormValues,
-  IProcess,
-  IProcessAlert,
   getPolicySort,
 } from '../../../constants'
 import { useTable } from '../../../util/hooks'
@@ -27,7 +27,7 @@ import ModalPolicy from './ModalPolicy'
 
 type TTablePurposeProps = {
   codelistUtils: ICodelistProps
-  process: IProcess
+  behandling: IBehandling
   hasAccess: boolean
   errorPolicyModal: string | null
   errorDeleteModal: string | null
@@ -42,7 +42,7 @@ export type TDocs = {
 
 const TablePolicy = ({
   codelistUtils,
-  process,
+  behandling,
   hasAccess,
   errorPolicyModal,
   errorDeleteModal,
@@ -53,23 +53,23 @@ const TablePolicy = ({
   const [currentPolicy, setCurrentPolicy] = useState<IPolicy>()
   const [showEditModal, setShowEditModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
-  const [table, sortColumn] = useTable<IPolicy, keyof IPolicy>(process.policies, {
+  const [table, sortColumn] = useTable<IPolicy, keyof IPolicy>(behandling.policies, {
     sorting: getPolicySort(codelistUtils),
     initialSortColumn: 'informationType',
   })
-  const [alert, setAlert] = useState<IProcessAlert>()
+  const [alert, setAlert] = useState<IBehandlingAlert>()
 
   useEffect(() => {
     ;(async () => {
-      setAlert(await getAlertForProcess(process.id))
+      setAlert(await getAlertForBehandling(behandling.id))
     })()
-  }, [process])
+  }, [behandling])
 
   const [docs, setDocs] = useState<TDocs>({})
 
   useEffect(() => {
     ;(async () => {
-      const allIds = _.uniq(process.policies.flatMap((p) => p.documentIds)).filter(
+      const allIds = _.uniq(behandling.policies.flatMap((p) => p.documentIds)).filter(
         (id) => id !== undefined
       )
       const docMap: TDocs = (await Promise.all(allIds.map((id) => getDocument(id)))).reduce(
@@ -82,13 +82,13 @@ const TablePolicy = ({
 
       setDocs(docMap)
     })()
-  }, [process])
+  }, [behandling])
 
   return (
     <Fragment>
       <Table
         emptyText={
-          process.usesAllInformationTypes
+          behandling.brukerAlleOpplysningstyper
             ? 'Bruker potensielt alle opplysningstyper'
             : 'Ingen opplysningstyper'
         }
@@ -122,10 +122,10 @@ const TablePolicy = ({
                 <div className='w-full min-w-0'>
                   <div className='flex items-center'>
                     {avvikPolicyIds.length !== 0 &&
-                      process.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+                      behandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
                       !avvikPolicyIds.includes(row.id) && <div className='ml-5' />}
                     {avvikPolicyIds.length !== 0 &&
-                      process.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+                      behandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
                       avvikPolicyIds.includes(row.id) && <AvvikTag marginRight />}
                     <div className='min-w-0'>
                       <Sensitivity
@@ -217,7 +217,7 @@ const TablePolicy = ({
           title='Rediger behandling for opplysningstype'
           initialValues={convertPolicyToFormValues(
             currentPolicy,
-            process.policies.filter((policy) => policy.id !== currentPolicy.id)
+            behandling.policies.filter((policy) => policy.id !== currentPolicy.id)
           )}
           docs={docs}
           onClose={() => {

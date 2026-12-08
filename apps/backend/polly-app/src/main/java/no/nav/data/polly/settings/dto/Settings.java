@@ -17,7 +17,7 @@ import no.nav.data.common.validator.Validated;
 @NoArgsConstructor
 public class Settings implements GenericStorageData, Validated {
 
-    private String defaultProcessDocument;
+    private String defaultProcessDocument; // TODO: Process → Behandling
     private String frontpageMessage;
     private ChangeStamp changeStamp;
 

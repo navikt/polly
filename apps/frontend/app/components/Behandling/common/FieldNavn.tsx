@@ -1,17 +1,17 @@
 import { TextField } from '@navikt/ds-react'
 import { Field, FieldProps } from 'formik'
-import { IProcessFormValues } from '../../../constants'
+import { IBehandlingFormValues } from '../../../constants'
 
-const FieldName = () => (
-  <Field name='name'>
-    {({ field, form }: FieldProps<string, IProcessFormValues>) =>
+const FieldNavn = () => (
+  <Field name='navn'>
+    {({ field, form }: FieldProps<string, IBehandlingFormValues>) =>
       (() => {
-        const nameError = form.errors.name
-        const showError = !!nameError && (!!form.touched.name || form.submitCount > 0)
+        const nameError = form.errors.navn
+        const showError = !!nameError && (!!form.touched.navn || form.submitCount > 0)
 
         return (
           <TextField
-            id='name'
+            id='navn'
             type='text'
             className='w-full'
             {...field}
@@ -25,4 +25,4 @@ const FieldName = () => (
   </Field>
 )
 
-export default FieldName
+export default FieldNavn

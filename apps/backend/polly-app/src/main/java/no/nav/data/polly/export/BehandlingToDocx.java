@@ -26,7 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
 import org.apache.commons.lang3.BooleanUtils;
 import org.docx4j.com.google.common.base.Function;
 import org.docx4j.jaxb.Context;
@@ -87,15 +87,15 @@ import no.nav.data.polly.export.domain.FileData;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyData;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.domain.sub.AiUsageDescription;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
-import no.nav.data.polly.process.domain.sub.Dpia;
-import no.nav.data.polly.process.domain.sub.NoDpiaReason;
-import no.nav.data.polly.process.domain.sub.Retention;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.domain.sub.KiBruk;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
+import no.nav.data.polly.behandling.domain.sub.Pvk;
+import no.nav.data.polly.behandling.domain.sub.IngenPvkArsak;
+import no.nav.data.polly.behandling.domain.sub.Lagringsbehov;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
 import no.nav.data.polly.teams.ResourceService;
@@ -105,7 +105,7 @@ import no.nav.data.polly.teams.dto.Resource;
 
 @Service
 @RequiredArgsConstructor
-public class ProcessToDocx {
+public class BehandlingToDocx {
 
     private static final ObjectFactory fac = Context.getWmlObjectFactory();
     private static final DateTimeFormatter dtf = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.MEDIUM).localizedBy(Locale.forLanguageTag("nb"));
@@ -114,22 +114,22 @@ public class ProcessToDocx {
     private final AlertService alertService;
     private final ResourceService resourceService;
     private final TeamService teamService;
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final DatabehandlerRepository databehandlerRepository;
     private final CommonCodeService commonCodeService;
-    private static final String headingProcessList = "Dokumentet inneholder følgende behandlinger (%s)";
-    private static final String headingExternalProcessList = "Dokumentet inneholder følgende ferdigstilte behandlinger (%s)";
+    private static final String headingBehandlingList = "Dokumentet inneholder følgende behandlinger (%s)";
+    private static final String headingExternalBehandlingList = "Dokumentet inneholder følgende ferdigstilte behandlinger (%s)";
     private final NomGraphClient nomGraphClient;
 
 
-    public byte[] generateZipForAllPurpose(DocumentAccess documentAccess) throws IOException {
+    public byte[] generateZipForAllBehandlingsaktivitet(DocumentAccess documentAccess) throws IOException {
         ZipUtils zipUtils = new ZipUtils();
         List<FileData> zipFiles = new ArrayList<>();
-        List<Codelist> allPurposes = CodelistStaticService.getCodelists(ListName.PURPOSE);
+        List<Codelist> alleBehandlingsaktiviteter = CodelistStaticService.getCodelists(ListName.PURPOSE);
 
-        allPurposes.forEach((purpose) -> {
-            String wordFileName = "Behandlinger_for_" + purpose.getShortName().replace(' ', '_') + ".docx";
-            byte[] document = generateDocFor(ListName.PURPOSE, purpose.getCode(), documentAccess);
+        alleBehandlingsaktiviteter.forEach((behandlingsaktivitet) -> {
+            String wordFileName = "Behandlinger_for_" + behandlingsaktivitet.getShortName().replace(' ', '_') + ".docx";
+            byte[] document = generateDocFor(ListName.PURPOSE, behandlingsaktivitet.getCode(), documentAccess);
 
             zipFiles.add(FileData.builder()
                             .fileName(wordFileName)
@@ -142,20 +142,20 @@ public class ProcessToDocx {
     }
 
 
-    public byte[] generateDocForProcess(Process process, DocumentAccess documentAccess) {
+    public byte[] generateDocForBehandling(Behandling behandling, DocumentAccess documentAccess) {
         var doc = new DocumentBuilder();
         Date date = new Date();
         SimpleDateFormat formatter = new SimpleDateFormat("dd'.' MMMM yyyy 'kl 'HH:mm");
-        doc.addTitle("Behandling: " + process.getData().getName() + " (Behandlingsnummer: " + process.getData().getNumber() + ")");
+        doc.addTitle("Behandling: " + behandling.getData().getNavn() + " (Behandlingsnummer: B" + behandling.getData().getBehandlingsnummer() + ")");
         doc.addText("Eksportert " + formatter.format(date));
-        doc.generate(process, documentAccess);
-        generateDocForUnderordnetBehandlinger(process, documentAccess, doc);
+        doc.generate(behandling, documentAccess);
+        generateDocForUnderordnetBehandlinger(behandling, documentAccess, doc);
         return doc.build();
     }
 
-    public byte[] generateDocForProcessList(List<Process> processes, String title, DocumentAccess documentAccess) {
-        List<Process> processList = getProcesses(processes, documentAccess);
-        List<Process> overOrdnetOgVanligProcesses = processes.stream().filter(p -> !p.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)).toList();
+    public byte[] generateDocForBehandlingList(List<Behandling> behandlinger, String title, DocumentAccess documentAccess) {
+        List<Behandling> behandlingList = getBehandlinger(behandlinger, documentAccess);
+        List<Behandling> overOrdnetOgVanligeBehandlinger = behandlinger.stream().filter(p -> !p.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)).toList();
 
         Date date = new Date();
         SimpleDateFormat formatter = new SimpleDateFormat("dd'.' MMMM yyyy 'kl 'HH:mm");
@@ -165,19 +165,19 @@ public class ProcessToDocx {
         doc.addText("Eksportert " + formatter.format(date));
 
         if (documentAccess.equals(DocumentAccess.INTERNAL)) {
-            doc.addHeading1(String.format(headingProcessList, processList.size()));
+            doc.addHeading1(String.format(headingBehandlingList, behandlingList.size()));
         } else {
-            doc.addHeading1(String.format(headingExternalProcessList, processList.size()));
+            doc.addHeading1(String.format(headingExternalBehandlingList, behandlingList.size()));
         }
 
-        doc.addToc(overOrdnetOgVanligProcesses);
+        doc.addToc(overOrdnetOgVanligeBehandlinger);
 
-        for (int i = 0; i < overOrdnetOgVanligProcesses.size(); i++) {
-            if (i != overOrdnetOgVanligProcesses.size() - 1) {
+        for (int i = 0; i < overOrdnetOgVanligeBehandlinger.size(); i++) {
+            if (i != overOrdnetOgVanligeBehandlinger.size() - 1) {
                 doc.pageBreak();
             }
-            doc.generate(overOrdnetOgVanligProcesses.get(i), documentAccess);
-            generateDocForUnderordnetBehandlinger(overOrdnetOgVanligProcesses.get(i), documentAccess, doc);
+            doc.generate(overOrdnetOgVanligeBehandlinger.get(i), documentAccess);
+            generateDocForUnderordnetBehandlinger(overOrdnetOgVanligeBehandlinger.get(i), documentAccess, doc);
         }
 
         return doc.build();
@@ -185,23 +185,23 @@ public class ProcessToDocx {
 
 
 
-    private List<Process> getProcesses(List<Process> processes, DocumentAccess documentAccess) {
-        List<Process> processList;
+    private List<Behandling> getBehandlinger(List<Behandling> behandlinger, DocumentAccess documentAccess) {
+        List<Behandling> behandlingList;
         if (documentAccess == DocumentAccess.EXTERNAL) {
-            processList = new ArrayList<>(processes.stream().filter(p -> p.getData().getStatus().equals(ProcessStatus.COMPLETED)).toList());
+            behandlingList = new ArrayList<>(behandlinger.stream().filter(p -> p.getData().getStatus().equals(BehandlingsStatus.FERDIG)).toList());
         } else {
-            processList = new ArrayList<>(processes);
+            behandlingList = new ArrayList<>(behandlinger);
         }
 
-        Comparator<Process> comparator = Comparator.<Process, String>comparing(p -> p.getData().getPurposes().stream().sorted().collect(Collectors.joining(".")))
-                .thenComparing(p -> p.getData().getName());
-        processList.sort(comparator);
+        Comparator<Behandling> comparator = Comparator.<Behandling, String>comparing(p -> p.getData().getBehandlingsaktivitet().stream().sorted().collect(Collectors.joining(".")))
+                .thenComparing(p -> p.getData().getNavn());
+        behandlingList.sort(comparator);
 
-        return processList;
+        return behandlingList;
     }
 
     public byte[] generateDocFor(ListName list, String code, DocumentAccess documentAccess) {
-        List<Process> processes;
+        List<Behandling> behandlinger;
         Date date = new Date();
         SimpleDateFormat formatter = new SimpleDateFormat("dd'.' MMMM yyyy 'kl 'HH:mm");
 
@@ -209,25 +209,25 @@ public class ProcessToDocx {
         switch (list) {
             case DEPARTMENT -> {
                 title = "Avdeling";
-                processes = processRepository.findByDepartment(code);
+                behandlinger = behandlingRepository.findByAvdeling(code);
             }
             case SUB_DEPARTMENT -> {
                 title = "Linja (Ytre etat)";
-                processes = processRepository.findBySubDepartment(code);
+                behandlinger = behandlingRepository.findByLinja(code);
             }
             case PURPOSE -> {
                 title = "Behandlingsaktivitet";
-                processes = processRepository.findByPurpose(code);
+                behandlinger = behandlingRepository.findByBehandlingsaktivitet(code);
             }
             case SYSTEM -> {
                 title = "System";
-                processes = processRepository.findByProduct(code);
+                behandlinger = behandlingRepository.findBySystem(code);
             }
             default -> throw new ValidationException("no list given");
         }
 
-        processes = getProcesses(processes, documentAccess);
-        List<Process> overOrdnetOgVanligProcesses = processes.stream().filter(p -> !p.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)).toList();
+        behandlinger = getBehandlinger(behandlinger, documentAccess);
+        List<Behandling> overOrdnetOgVanligeBehandlinger = behandlinger.stream().filter(p -> !p.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)).toList();
 
         String subtitle;
         String description;
@@ -253,30 +253,30 @@ public class ProcessToDocx {
         }
 
         if (documentAccess.equals(DocumentAccess.INTERNAL)) {
-            doc.addHeading1(String.format(headingProcessList, processes.size()));
+            doc.addHeading1(String.format(headingBehandlingList, behandlinger.size()));
         } else {
-            doc.addHeading1(String.format(headingExternalProcessList, processes.size()));
+            doc.addHeading1(String.format(headingExternalBehandlingList, behandlinger.size()));
         }
-        doc.addToc(overOrdnetOgVanligProcesses);
+        doc.addToc(overOrdnetOgVanligeBehandlinger);
 
-        for (int i = 0; i < overOrdnetOgVanligProcesses.size(); i++) {
-            if (i != overOrdnetOgVanligProcesses.size() - 1) {
+        for (int i = 0; i < overOrdnetOgVanligeBehandlinger.size(); i++) {
+            if (i != overOrdnetOgVanligeBehandlinger.size() - 1) {
                 doc.pageBreak();
             }
-            doc.generate(overOrdnetOgVanligProcesses.get(i), documentAccess);
-            generateDocForUnderordnetBehandlinger(overOrdnetOgVanligProcesses.get(i), documentAccess, doc);
+            doc.generate(overOrdnetOgVanligeBehandlinger.get(i), documentAccess);
+            generateDocForUnderordnetBehandlinger(overOrdnetOgVanligeBehandlinger.get(i), documentAccess, doc);
         }
 
         return doc.build();
     }
 
-    private void generateDocForUnderordnetBehandlinger (Process process, DocumentAccess documentAccess, DocumentBuilder doc) {
-        if(process.getBehandlingsNivaa().equals(BehandlingsNivaa.OVERORDNET) && process.getUnderordnetBehandlinger() != null && !process.getUnderordnetBehandlinger().isEmpty()) {
+    private void generateDocForUnderordnetBehandlinger (Behandling behandling, DocumentAccess documentAccess, DocumentBuilder doc) {
+        if(behandling.getBehandlingsNivaa().equals(BehandlingsNivaa.OVERORDNET) && behandling.getUnderordnetBehandlinger() != null && !behandling.getUnderordnetBehandlinger().isEmpty()) {
             doc.lineBreaks(1);
-            doc.addHeading1("Underordnede behandlinger for B" + process.getData().getNumber());
-            List<Process> underOrdnetBehandlinger = Optional.ofNullable(process.getUnderordnetBehandlinger()).orElse(List.of())
+            doc.addHeading1("Underordnede behandlinger for B" + behandling.getData().getBehandlingsnummer());
+            List<Behandling> underOrdnetBehandlinger = Optional.ofNullable(behandling.getUnderordnetBehandlinger()).orElse(List.of())
                     .stream()
-                    .sorted(Comparator.comparing(behandling -> behandling.getData().getName(), String.CASE_INSENSITIVE_ORDER))
+                    .sorted(Comparator.comparing(b -> b.getData().getNavn(), String.CASE_INSENSITIVE_ORDER))
                     .toList();
             for (int j = 0; j < underOrdnetBehandlinger.size(); j++) {
                 doc.generate(underOrdnetBehandlinger.get(j), documentAccess);
@@ -299,7 +299,7 @@ public class ProcessToDocx {
         WordprocessingMLPackage pack;
         MainDocumentPart main;
         long listId = 1;
-        long processId = 1;
+        long bookmarkId = 1;
 
         @SneakyThrows
         public DocumentBuilder() {
@@ -359,54 +359,54 @@ public class ProcessToDocx {
             return lvl;
         }
 
-        public void generate(Process process, DocumentAccess documentAccess) {
-            ProcessData data = process.getData();
-            String purposeNames = shortNames(ListName.PURPOSE, data.getPurposes());
+        public void generate(Behandling behandling, DocumentAccess documentAccess) {
+            BehandlingData data = behandling.getData();
+            String purposeNames = shortNames(ListName.PURPOSE, data.getBehandlingsaktivitet());
 
 
             P header;
-            String behandlingName = purposeNames + ": " + process.getData().getName() + " (Behandlingsnummer: " + process.getData().getNumber() + ")";
-            if (process.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)) {
+            String behandlingName = purposeNames + ": " + behandling.getData().getNavn() + " (Behandlingsnummer: B" + behandling.getData().getBehandlingsnummer() + ")";
+            if (behandling.getBehandlingsNivaa().equals(BehandlingsNivaa.UNDERORDNET)) {
                 header = addHeading2(behandlingName);
             } else {
                header = addHeading1(behandlingName);
             }
 
-            addBookmark(header, process.getId().toString());
-            //addText(periodText(process.getData().toPeriod()));
+            addBookmark(header, behandling.getId().toString());
+            //addText(periodText(behandling.getData().toPeriod()));
 
             addHeading4("Behandlingsnummer");
-            addText(Integer.toString(process.getData().getNumber()));
+            addText("B" + behandling.getData().getBehandlingsnummer());
 
-            data.getPurposes().forEach(purpose -> {
+            data.getBehandlingsaktivitet().forEach(purpose -> {
                 addHeading4("Behandlingsaktivitet: " + shortName(ListName.PURPOSE, purpose));
                 addText(CodelistStaticService.getCodelist(ListName.PURPOSE, purpose).getDescription());
             });
 
             addHeading4("Formål med behandlingen");
-            addText(data.getDescription());
+            addText(data.getFormal());
 
             addHeading2("Egenskaper ved behandling");
 
             addHeading4("Rettslig grunnlag for behandlingen");
-            addTexts(data.getLegalBases().stream().map(this::mapLegalBasis).collect(toList()));
+            addTexts(data.getBehandlingsgrunnlag().stream().map(this::mapLegalBasis).collect(toList()));
 
             addHeading4("Status");
-            addText(processStatusText(data));
+            addText(behandlingsStatusText(data));
 
             addHeading4("Er behandlingen implementert i virksomheten?");
-            addText(boolToText(data.getDpia() == null ? null : data.getDpia().isProcessImplemented()));
+            addText(boolToText(data.getPvk() == null ? null : data.getPvk().isInnfortINav()));
 
 
             addHeading4("Gyldighetsperiode for behandlingen");
-            if (data.getEnd().format(df).contains("9999")) {
-                addText(data.getStart().format(df), " - ", "(ingen sluttdato satt)");
+            if (data.getGyldigTil().format(df).contains("9999")) {
+                addText(data.getGyldigFra().format(df), " - ", "(ingen sluttdato satt)");
             } else {
-                addText(data.getStart().format(df), " - ", data.getEnd().format(df));
+                addText(data.getGyldigFra().format(df), " - ", data.getGyldigTil().format(df));
             }
 
             addHeading4("Personkategorier oppsummert");
-            var categories = process.getPolicies().stream()
+            var categories = behandling.getPolicies().stream()
                     .map(Policy::getData)
                     .map(PolicyData::getSubjectCategories)
                     .flatMap(Collection::stream)
@@ -415,56 +415,56 @@ public class ProcessToDocx {
                     .collect(Collectors.joining(", "));
             addText(categories);
 
-            organising(process.getData(), documentAccess);
+            organising(behandling.getData(), documentAccess);
 
             addHeading4("System");
-            addText(convert(data.getAffiliation().getProducts(), p -> shortName(ListName.SYSTEM, p)));
+            addText(convert(data.getOrganisering().getSystem(), p -> shortName(ListName.SYSTEM, p)));
 
             addHeading4("Automatisering");
             addTexts(
-                    text("Helautomatisk behandling: ", boolToText(data.getAutomaticProcessing())),
-                    text("Profilering: ", boolToText(data.getProfiling()))
+                    text("Helautomatisk behandling: ", boolToText(data.getHelautomatiskBehandling())),
+                    text("Profilering: ", boolToText(data.getBenyttesProfilering()))
             );
-            aiUsageDescription(process.getData().getAiUsageDescription(), documentAccess);
-            List<UUID> databehandlerIds = process.getData().getDataProcessing().getProcessors(); // TODO: databehandler
-            var databehandlerListe = process.getData().getDataProcessing().getDataProcessor() == Boolean.TRUE ? databehandlerRepository.findAllById(databehandlerIds) : List.<Databehandler>of(); // TODO: databehandlerBenyttes
-            dataProcessing(process.getData().getDataProcessing(), databehandlerListe, documentAccess);
-            retention(process.getData().getRetention(), documentAccess);
-            dpia(process.getData().getDpia(), documentAccess);
+            kiBruk(behandling.getData().getKiBruk(), documentAccess);
+            List<UUID> databehandlerIds = behandling.getData().getDatabehandling().getDatabehandlere();
+            var databehandlerListe = behandling.getData().getDatabehandling().getBenyttesDatabehandler() == Boolean.TRUE ? databehandlerRepository.findAllById(databehandlerIds) : List.<Databehandler>of();
+            databehandling(behandling.getData().getDatabehandling(), databehandlerListe, documentAccess);
+            lagringsbehov(behandling.getData().getLagringsbehov(), documentAccess);
+            pvk(behandling.getData().getPvk(), documentAccess);
 
-            policies(process);
+            policies(behandling);
 
             addHeading2("Sist endret");
-            ChangeStampResponse changeStamp = process.convertChangeStampResponse();
+            ChangeStampResponse changeStamp = behandling.convertChangeStampResponse();
             addTexts(
                     /* text("Av: ", changeStamp.getLastModifiedBy()),*/
                     text("Tid: ", changeStamp.getLastModifiedDate().format(dtf))
             );
         }
 
-        private void organising(ProcessData data, DocumentAccess documentAccess) {
+        private void organising(BehandlingData data, DocumentAccess documentAccess) {
             addHeading4("Organisering");
-            var teamNames = data.getAffiliation().getProductTeams().stream()
+            var teamNames = data.getOrganisering().getTeam().stream()
                     .map(teamId -> Map.entry(teamId, teamService.getTeam(teamId)))
                     .map(t -> t.getValue().map(Team::getName).orElse(t.getKey()))
                     .collect(toList());
-            var seksjoner = data.getAffiliation().getSeksjoner();
+            var seksjoner = data.getOrganisering().getSeksjoner();
             var seksjonNames = (seksjoner == null || seksjoner.isEmpty()) ? "Ikke angitt" :
                     seksjoner.stream()
                             .map(s -> s.getNomSeksjonName())
                             .filter(Objects::nonNull)
                             .collect(Collectors.joining(", "));
-            var departmentName = data.getAffiliation().getNomDepartmentName() != null
-                    ? data.getAffiliation().getNomDepartmentName()
+            var departmentName = data.getOrganisering().getNomAvdelingNavn() != null
+                    ? data.getOrganisering().getNomAvdelingNavn()
                     : "Ikke angitt";
-            var linjaNames = convert(data.getAffiliation().getSubDepartments(), sd -> shortName(ListName.SUB_DEPARTMENT, sd));
+            var linjaNames = convert(data.getOrganisering().getLinja(), sd -> shortName(ListName.SUB_DEPARTMENT, sd));
             var linjaText = linjaNames.isEmpty() ? "Ikke angitt" : String.join(", ", linjaNames);
             addTexts(
                     text("Avdeling: ", departmentName),
                     text("Seksjon: ", seksjonNames),
                     text("Linja (Ytre etat): ", linjaText),
-                    documentAccess.equals(DocumentAccess.INTERNAL) ? text("Produktteam (IT): ", String.join(", ", teamNames)) : text(""),
-                    text("Felles behandlingsansvarlig: ", data.getCommonExternalProcessResponsible() == null ? "Nei" : shortName(ListName.THIRD_PARTY, data.getCommonExternalProcessResponsible()))
+                    documentAccess.equals(DocumentAccess.INTERNAL) ? text("Team: ", String.join(", ", teamNames)) : text(""),
+                    text("Felles behandlingsansvarlig: ", data.getFellesBehandlingsansvarlig() == null ? "Nei" : shortName(ListName.THIRD_PARTY, data.getFellesBehandlingsansvarlig()))
             );
         }
 
@@ -478,23 +478,23 @@ public class ProcessToDocx {
             );
         }
 
-        private void policies(Process process) {
+        private void policies(Behandling behandling) {
             addHeading2("Opplysningstyper");
-            if (process.getData().isUsesAllInformationTypes()) {
+            if (behandling.getData().isBrukerAlleOpplysningstyper()) {
                 addText("Bruker alle opplysningstyper");
-            } else if (process.getPolicies().isEmpty()) {
+            } else if (behandling.getPolicies().isEmpty()) {
                 addText("Ingen opplysningstyper");
             }
-            if (process.getPolicies().isEmpty()) {
+            if (behandling.getPolicies().isEmpty()) {
                 return;
             }
 
-            Tbl table = createTable(process.getPolicies().size() + 1, 3);
+            Tbl table = createTable(behandling.getPolicies().size() + 1, 3);
             var rows = table.getContent();
             createPolicyHeader(rows);
 
-            var alerts = alertService.checkAlertsForProcess(process);
-            var policies = new ArrayList<>(process.getPolicies());
+            var alerts = alertService.checkAlertsForProcess(behandling); // TODO: Process → Behandling
+            var policies = new ArrayList<>(behandling.getPolicies());
             policies.sort(comparing(Policy::getInformationTypeName));
             for (int i = 0; i < policies.size(); i++) {
                 Policy policy = policies.get(i);
@@ -561,80 +561,80 @@ public class ProcessToDocx {
             }
         }
 
-        private void dpia(Dpia data, DocumentAccess documentAccess) {
+        private void pvk(Pvk data, DocumentAccess documentAccess) {
             if (data == null) {
                 return;
             }
             addHeading4("Er det behov for personvernkonsekvensvurdering (PVK)?");
-            addText(boolToText(data.getNeedForDpia()));
-            if (boolToText(data.getNeedForDpia()).equals("Nei")) {
+            addText(boolToText(data.getBehovForPvk()));
+            if (boolToText(data.getBehovForPvk()).equals("Nei")) {
                 addText("Begrunnelse: ");
-                if (data.getNoDpiaReasons() != null) {
-                    data.getNoDpiaReasons().forEach(noDpiaReason -> {
-                        addText(noDpiaReasonToString(noDpiaReason));
+                if (data.getBegrunnelseForIngenPvk() != null) {
+                    data.getBegrunnelseForIngenPvk().forEach(ingenPvkArsak -> {
+                        addText(ingenPvkArsakToString(ingenPvkArsak));
                     });
                 }
             }
             addTexts(
-                    //text("Risiko eier: ", riskOwner, StringUtils.isNotBlank(data.getRiskOwnerFunction()) ? " i funksjon " + data.getRiskOwnerFunction() : ""),
-                    documentAccess.equals(DocumentAccess.INTERNAL) ? text("PVK referanse: ", data.getRefToDpia()) : null
+                    //text("Risiko eier: ", risikoeier, StringUtils.isNotBlank(data.getRisikoeierAnsvar()) ? " i funksjon " + data.getRisikoeierAnsvar() : ""),
+                    documentAccess.equals(DocumentAccess.INTERNAL) ? text("PVK referanse: ", data.getReferanseTilPvk()) : null
             );
         }
 
-        private String noDpiaReasonToString(NoDpiaReason noDpiaReason){
-            return switch (noDpiaReason) {
-                case NO_SPECIAL_CATEGORY_PI -> " • Ingen særlige kategorier personopplysninger behandles";
-                case SMALL_SCALE -> " • Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)";
-                case NO_DATASET_CONSOLIDATION -> " • Ingen sammenstilling av datasett på tvers av formål";
-                case NO_NEW_TECH -> " • Ingen bruk av teknologi på nye måter eller ny teknologi";
-                case NO_PROFILING_OR_AUTOMATION -> " • Ingen bruk av profilering eller automatisering";
-                case OTHER -> " • Annet";
+        private String ingenPvkArsakToString(IngenPvkArsak ingenPvkArsak){
+            return switch (ingenPvkArsak) {
+                case INGEN_SAERLIGE_KATEGORI -> " • Ingen særlige kategorier personopplysninger behandles";
+                case SMA_SKALA_BEHANDLING -> " • Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)";
+                case INGEN_SAMMENSTILLING_AV_DATASET -> " • Ingen sammenstilling av datasett på tvers av formål";
+                case INGEN_NY_TEKNOLOGI -> " • Ingen bruk av teknologi på nye måter eller ny teknologi";
+                case IKKE_PROFILERING_AUTOMATISERING -> " • Ingen bruk av profilering eller automatisering";
+                case ANNET -> " • Annet";
             };
         }
 
-        private void aiUsageDescription(AiUsageDescription aiUsageDescription , DocumentAccess documentAccess) {
+        private void kiBruk(KiBruk kiBruk, DocumentAccess documentAccess) {
             if (documentAccess.equals(DocumentAccess.EXTERNAL) ) {
                 return;
             } else {
                 addHeading4("Kunstig intelligens");
 
                 var textList = new ArrayList<Text>();
-                textList.add(text("KI-systemer benyttes: ", boolToText(aiUsageDescription.getAiUsage())));
+                textList.add(text("KI-systemer benyttes: ", boolToText(kiBruk.getBenyttesKi())));
 
-                if (aiUsageDescription.getAiUsage() != null && aiUsageDescription.getAiUsage().equals(true)) {
-                    textList.add(text("Hvilken rolle har KI-systemet? ", aiUsageDescription.getDescription()));
+                if (kiBruk.getBenyttesKi() != null && kiBruk.getBenyttesKi().equals(true)) {
+                    textList.add(text("Hvilken rolle har KI-systemet? ", kiBruk.getRolleBeskrivelse()));
                 }
 
-                textList.add(text("Personopplysninger gjenbrukes til å utvikle KI-systemer: ",boolToText(aiUsageDescription.getReusingPersonalInformation())));
+                textList.add(text("Personopplysninger gjenbrukes til å utvikle KI-systemer: ",boolToText(kiBruk.getGjenbrukesPersonopplysninger())));
 
-               if (aiUsageDescription.getStartDate() == null  && aiUsageDescription.getEndDate() == null) {
+               if (kiBruk.getGyldigFra() == null  && kiBruk.getGyldigTil() == null) {
                    textList.add(text("Dato for bruk av KI-systemer: Ingen dato satt"));
                }
-               else if (aiUsageDescription.getStartDate() != null && aiUsageDescription.getEndDate() != null) {
-                   textList.add(text("Dato for bruk av KI-systemer: ", aiUsageDescription.getStartDate().format(df), " - ", aiUsageDescription.getEndDate().format(df) ));
+               else if (kiBruk.getGyldigFra() != null && kiBruk.getGyldigTil() != null) {
+                   textList.add(text("Dato for bruk av KI-systemer: ", kiBruk.getGyldigFra().format(df), " - ", kiBruk.getGyldigTil().format(df) ));
                }
-               else if (aiUsageDescription.getStartDate() != null && aiUsageDescription.getEndDate() == null) {
-                   textList.add(text("Dato for bruk av KI-systemer: ",aiUsageDescription.getStartDate().format(df), " - Uavklart" ));
+               else if (kiBruk.getGyldigFra() != null && kiBruk.getGyldigTil() == null) {
+                   textList.add(text("Dato for bruk av KI-systemer: ",kiBruk.getGyldigFra().format(df), " - Uavklart" ));
                }   else {
-                   textList.add(text("Dato for bruk av KI-systemer: ", "Uavklart - ", aiUsageDescription.getEndDate().format(df) ));
+                   textList.add(text("Dato for bruk av KI-systemer: ", "Uavklart - ", kiBruk.getGyldigTil().format(df) ));
                }
 
-                if (aiUsageDescription.getReusingPersonalInformation() != null && aiUsageDescription.getReusingPersonalInformation().equals(true)) {
-                    textList.add(text("Registreringsnummer i modellregister:", aiUsageDescription.getRegistryNumber()));
+                if (kiBruk.getGjenbrukesPersonopplysninger() != null && kiBruk.getGjenbrukesPersonopplysninger().equals(true)) {
+                    textList.add(text("Registreringsnummer i modellregister:", kiBruk.getModellregId()));
                 }
 
                 addTexts(textList);
             }
         }
 
-        private void dataProcessing(DataProcessing data, List<Databehandler> databehandlerListe, DocumentAccess documentAccess) { // TODO: databehandling
+        private void databehandling(Databehandling data, List<Databehandler> databehandlerListe, DocumentAccess documentAccess) {
             if (data == null) {
                 return;
             }
             addHeading4("Databehandlere");
 
             addTexts(
-                    text("Databehandler benyttes: ", boolToText(data.getDataProcessor())) // TODO: databehandlerBenyttes
+                    text("Databehandler benyttes: ", boolToText(data.getBenyttesDatabehandler()))
             );
             var resources = new ArrayList<String>();
             databehandlerListe.forEach(d -> {
@@ -663,7 +663,7 @@ public class ProcessToDocx {
                             text("Merknad: ", nullToEmpty(pd.getMerknad())),
                             text("Personopplysningene behandles utenfor EU/EØS: ", boolToText(pd.getBehandlingUtenforEuEos())),
                             transferGrounds,
-                            text("Overføres til land: ", String.join(", ", convert(pd.getLandDataOverforesTil(), ProcessToDocx.this::countryName)))
+                            text("Overføres til land: ", String.join(", ", convert(pd.getLandDataOverforesTil(), BehandlingToDocx.this::countryName)))
                     );
                 } else {
                     addText(" • " + pd.getNavn());
@@ -671,22 +671,22 @@ public class ProcessToDocx {
             });
         }
 
-        private void retention(Retention retention, DocumentAccess documentAccess) {
-            if (retention == null) {
+        private void lagringsbehov(Lagringsbehov lagringsbehov, DocumentAccess documentAccess) {
+            if (lagringsbehov == null) {
                 return;
             }
-            addHeading4("Lagringstid");
-            var ret1 = text("Omfattes av virksomhetens bevarings- og kassasjonsplan: ", boolToText(retention.getRetentionPlan()));
-            var ret3 = documentAccess.equals(DocumentAccess.INTERNAL) ? text("Begrunnelse: ", retention.getRetentionDescription()) : null;
+            addHeading4("Lagringsbehov");
+            var ret1 = text("Omfattes av Navs bevarings- og kassasjonsvedtak? ", boolToText(lagringsbehov.getOmfattesAvLagringsVedtak()));
+            var ret3 = documentAccess.equals(DocumentAccess.INTERNAL) ? text("Referanse til relevant dokumentasjon: ", lagringsbehov.getReferanse()) : null;
 
-            boolean retentionDuration = retention.getRetentionMonths() != null && retention.getRetentionMonths() != 0;
-            boolean years = retentionDuration && retention.getRetentionMonths() >= 12;
-            boolean months = retentionDuration && retention.getRetentionMonths() % 12 != 0;
-            var yearsText = years ? retention.getRetentionMonths() / 12 + " år " : null;
+            boolean lagringstid = lagringsbehov.getLagringstidMnd() != null && lagringsbehov.getLagringstidMnd() != 0;
+            boolean years = lagringstid && lagringsbehov.getLagringstidMnd() >= 12;
+            boolean months = lagringstid && lagringsbehov.getLagringstidMnd() % 12 != 0;
+            var yearsText = years ? lagringsbehov.getLagringstidMnd() / 12 + " år " : null;
             var binderText = years && months ? "og " : null;
-            var monthsText = months ? retention.getRetentionMonths() % 12 + " måneder " : null;
-            var descText = retention.getRetentionStart() == null ? "" : " fra " + retention.getRetentionStart();
-            var ret2 = retentionDuration ? text("Lagres i ", yearsText, binderText, monthsText, descText) : null;
+            var monthsText = months ? lagringsbehov.getLagringstidMnd() % 12 + " måneder " : null;
+            var descText = lagringsbehov.getLagresFra() == null ? "" : " fra " + lagringsbehov.getLagresFra();
+            var ret2 = lagringstid ? text("Lagres i ", yearsText, binderText, monthsText, descText) : null;
 
             addTexts(ret1, ret2, ret3);
         }
@@ -759,23 +759,23 @@ public class ProcessToDocx {
             main.addObject(paragraph(text(values)));
         }
 
-        private void addToc(List<Process> overOrdnetOgVanligProcesses) {
+        private void addToc(List<Behandling> overOrdnetOgVanligeBehandlinger) {
             long currListId = listId++;
 
-            for (Process process : overOrdnetOgVanligProcesses) {
-                addListItem(processTocName(process), currListId, process.getId().toString());
-                if (process.getBehandlingsNivaa().equals(BehandlingsNivaa.OVERORDNET)) {
-                    Optional.ofNullable(process.getUnderordnetBehandlinger())
+            for (Behandling behandling : overOrdnetOgVanligeBehandlinger) {
+                addListItem(behandlingTocName(behandling), currListId, behandling.getId().toString());
+                if (behandling.getBehandlingsNivaa().equals(BehandlingsNivaa.OVERORDNET)) {
+                    Optional.ofNullable(behandling.getUnderordnetBehandlinger())
                             .orElse(List.of())
                             .stream()
-                            .sorted(Comparator.comparing(this::processTocName, String.CASE_INSENSITIVE_ORDER))
-                            .forEach(underOrdnetBehandling -> addListItem(processTocName(underOrdnetBehandling), currListId, underOrdnetBehandling.getId().toString(), true));
+                            .sorted(Comparator.comparing(this::behandlingTocName, String.CASE_INSENSITIVE_ORDER))
+                            .forEach(underOrdnetBehandling -> addListItem(behandlingTocName(underOrdnetBehandling), currListId, underOrdnetBehandling.getId().toString(), true));
                 }
             }
         }
 
-        private String processTocName(Process process) {
-            return shortNames(ListName.PURPOSE, process.getData().getPurposes()) + ": " + process.getData().getName() + " (Behandlingsnummer: " + process.getData().getNumber() + ")";
+        private String behandlingTocName(Behandling behandling) {
+            return shortNames(ListName.PURPOSE, behandling.getData().getBehandlingsaktivitet()) + ": " + behandling.getData().getNavn() + " (Behandlingsnummer: B" + behandling.getData().getBehandlingsnummer() + ")";
         }
 
         private void addListItem(String text, long listId, String bookmark) {
@@ -892,7 +892,7 @@ public class ProcessToDocx {
         }
 
         private void addBookmark(P p, String name) {
-            var id = BigInteger.valueOf(processId++);
+            var id = BigInteger.valueOf(bookmarkId++);
             var size = p.getContent().size();
 
             // Add bookmark end first
@@ -929,11 +929,11 @@ public class ProcessToDocx {
         return code == null ? "" : CodelistStaticService.getCodelist(listName, code).getShortName();
     }
 
-    private static String processStatusText(ProcessData data) {
+    private static String behandlingsStatusText(BehandlingData data) {
         return switch (data.getStatus()) {
-            case COMPLETED -> "Ferdig dokumentert";
-            case IN_PROGRESS -> "Under arbeid";
-            case NEEDS_REVISION -> "Trenger revidering";
+            case FERDIG -> "Ferdig dokumentert";
+            case UNDER_ARBEID -> "Under arbeid";
+            case TRENGER_REVISJON -> "Trenger revidering";
         };
     }
 

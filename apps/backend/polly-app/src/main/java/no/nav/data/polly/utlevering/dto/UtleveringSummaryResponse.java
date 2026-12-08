@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.process.dto.ProcessVeryShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingVeryShortResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,7 +21,7 @@ public class UtleveringSummaryResponse {
     private UUID id;
     private String navn;
     private CodelistResponse mottaker;
-    private List<ProcessVeryShortResponse> behandlinger;
+    private List<BehandlingVeryShortResponse> behandlinger;
     private Integer behandlingsgrunnlagAntall;
 
 }

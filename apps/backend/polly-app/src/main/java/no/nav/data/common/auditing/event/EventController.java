@@ -16,7 +16,7 @@ import no.nav.data.common.rest.RestResponsePage;
 import no.nav.data.polly.document.domain.Document;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import no.nav.data.polly.utlevering.domain.Utlevering;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +42,7 @@ public class EventController {
 
     private final AuditVersionRepository repository;
     private final List<String> allowedTables = convert(
-            List.of(InformationType.class, Process.class, Policy.class, Utlevering.class, Document.class),
+            List.of(InformationType.class, Behandling.class, Policy.class, Utlevering.class, Document.class),
             AuditVersion::tableName);
 
     @Operation(summary = "Get events")

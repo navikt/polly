@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -20,36 +20,36 @@ import static org.apache.commons.lang3.StringUtils.trim;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class ProcessRevisionRequest implements Validated {
+public class BehandlingRevisionRequest implements Validated {
 
-    public enum ProcessSelection {
+    public enum BehandlingSelection {
         ALL,
         ONE,
         DEPARTMENT,
         PRODUCT_AREA,
     }
 
-    private ProcessSelection processSelection;
-    private UUID processId;
+    private BehandlingSelection behandlingSelection;
+    private UUID behandlingId;
     @Schema(description = "Codelist DEPARTMENT")
     private String department;
     private String productAreaId;
-    private String revisionText;
-    private boolean completedOnly;
+    private String revisjonsBegrunnelse;
+    private boolean ferdigOnly;
 
     @Override
     public void format() {
         setDepartment(StringUtils.toUpperCaseAndTrim(department));
         setProductAreaId(trim(productAreaId));
-        setRevisionText(trim(revisionText));
+        setRevisjonsBegrunnelse(trim(revisjonsBegrunnelse));
     }
 
     @Override
     public void validate(FieldValidator validator) {
-        validator.checkNull(Fields.processSelection, processSelection);
-        validator.checkBlank(Fields.revisionText, revisionText);
-        switch (processSelection) {
-            case ONE -> validator.checkNull(Fields.processId, processId);
+        validator.checkNull(Fields.behandlingSelection, behandlingSelection);
+        validator.checkBlank(Fields.revisjonsBegrunnelse, revisjonsBegrunnelse);
+        switch (behandlingSelection) {
+            case ONE -> validator.checkNull(Fields.behandlingId, behandlingId);
             case DEPARTMENT -> validator.checkRequiredCodelist(Fields.department, department, ListName.DEPARTMENT);
             case PRODUCT_AREA -> validator.checkNull(Fields.productAreaId, productAreaId);
         }

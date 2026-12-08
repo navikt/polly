@@ -4,7 +4,7 @@ import { TextField } from '@navikt/ds-react'
 import { Field, FormikProps } from 'formik'
 import { useEffect, useState } from 'react'
 import { IDpProcessFormValues } from '../../../constants'
-import FieldInput from '../../Process/common/FieldInput'
+import FieldInput from '../../Behandling/common/FieldInput'
 import { Error, ModalLabel } from '../../common/ModalSchema'
 
 function clamp(value: number, min: number, max: number) {

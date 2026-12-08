@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain;
+package no.nav.data.polly.behandling.domain;
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
@@ -29,14 +29,14 @@ import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.AiUsageDescription;
-import no.nav.data.polly.process.dto.ProcessRequest;
-import no.nav.data.polly.process.dto.ProcessResponse;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
-import no.nav.data.polly.process.dto.sub.DataProcessingRequest;
-import no.nav.data.polly.process.dto.sub.DataProcessingResponse;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.KiBruk;
+import no.nav.data.polly.behandling.dto.BehandlingRequest;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingRequest;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingResponse;
 import org.hibernate.annotations.Type;
 
 import java.util.HashSet;
@@ -47,8 +47,8 @@ import java.util.UUID;
 import static java.util.Comparator.comparing;
 import static no.nav.data.common.utils.StreamUtils.convert;
 import static no.nav.data.common.utils.StreamUtils.safeStream;
-import static no.nav.data.polly.process.domain.sub.Dpia.convertDpia;
-import static no.nav.data.polly.process.domain.sub.Retention.convertRetention;
+import static no.nav.data.polly.behandling.domain.sub.Pvk.convertPvk;
+import static no.nav.data.polly.behandling.domain.sub.Lagringsbehov.convertLagringsbehov;
 
 @Data
 @Builder
@@ -57,11 +57,11 @@ import static no.nav.data.polly.process.domain.sub.Retention.convertRetention;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "PROCESS")
-public class Process extends Auditable {
+@Table(name = "BEHANDLING")
+public class Behandling extends Auditable {
 
     @Id
-    @Column(name = "PROCESS_ID")
+    @Column(name = "ID")
     @EqualsAndHashCode.Include
     @Builder.Default
     private UUID id = UUID.randomUUID();
@@ -71,11 +71,11 @@ public class Process extends Auditable {
     @NotNull
     @Type(value = JsonBinaryType.class)
     @Column(name = "DATA", nullable = false)
-    private ProcessData data = new ProcessData();
+    private BehandlingData data = new BehandlingData();
 
     @Builder.Default
-    @OneToMany(mappedBy = "process")
-    private Set<Policy> policies = new HashSet<>();
+    @OneToMany(mappedBy = "process") // TODO: process → behandling
+    private Set<Policy> policies = new HashSet<>(); // TODO: Opplysningstyper
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
@@ -84,48 +84,48 @@ public class Process extends Auditable {
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "OVERORDNET_BEHANDLING")
-    private Process overordnetBehandling;
+    private Behandling overordnetBehandling;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "overordnetBehandling")
-    private List<Process> underordnetBehandlinger;
+    private List<Behandling> underordnetBehandlinger;
 
     // Added outside builder to enforce backreference
     public void addPolicy(Policy policy) {
         if (policy != null) {
             policies.add(policy);
-            policy.setProcess(this);
+            policy.setProcess(this); // TODO: process → behandling
         }
     }
 
     public boolean isActive() {
-        return DateUtil.isNow(data.getStart(), data.getEnd());
+        return DateUtil.isNow(data.getGyldigFra(), data.getGyldigTil());
     }
 
     // TODO: Snu avhengigheten innover
-    public ProcessResponse convertToResponse() {
-        return ProcessResponse.builder()
+    public BehandlingResponse convertToResponse() {
+        return BehandlingResponse.builder()
                 .id(id)
-                .number(data.getNumber())
-                .name(data.getName())
-                .description(data.getDescription())
-                .additionalDescription(data.getAdditionalDescription())
-                .purposes(getPurposeCodeResponses())
-                .affiliation(AffiliationResponse.buildFrom(data.getAffiliation()))
-                .commonExternalProcessResponsible(getCommonExternalProcessResponsibleCodeResponse())
-                .start(data.getStart())
-                .end(data.getEnd())
-                .legalBases(convert(data.getLegalBases(), LegalBasis::convertToResponse))
-                .usesAllInformationTypes(data.isUsesAllInformationTypes())
-                .automaticProcessing(data.getAutomaticProcessing())
-                .profiling(data.getProfiling())
-                .aiUsageDescription(data.getAiUsageDescription())
-                .dataProcessing(DataProcessingResponse.buildFrom(data.getDataProcessing()))                
-                .retention(data.getRetention().convertToResponse())
-                .dpia(data.getDpia().convertToResponse())
+                .behandlingsnummer(data.getBehandlingsnummer())
+                .navn(data.getNavn())
+                .formal(data.getFormal())
+                .ytterligereBeskrivelse(data.getYtterligereBeskrivelse())
+                .behandlingsaktivitet(getBehandlingsaktivitetCodeResponses())
+                .organisering(OrganiseringResponse.buildFrom(data.getOrganisering()))
+                .fellesBehandlingsansvarlig(getFellesBehandlingsansvarligCodeResponse())
+                .gyldigFra(data.getGyldigFra())
+                .gyldigTil(data.getGyldigTil())
+                .behandlingsgrunnlag(convert(data.getBehandlingsgrunnlag(), LegalBasis::convertToResponse))
+                .brukerAlleOpplysningstyper(data.isBrukerAlleOpplysningstyper())
+                .helautomatiskBehandling(data.getHelautomatiskBehandling())
+                .benyttesProfilering(data.getBenyttesProfilering())
+                .kiBruk(data.getKiBruk())
+                .databehandling(DatabehandlingResponse.buildFrom(data.getDatabehandling()))
+                .lagringsbehov(data.getLagringsbehov().convertToResponse())
+                .pvk(data.getPvk().convertToResponse())
                 // If we dont include policies avoid loading them all from DB
                 .changeStamp(ChangeStampResponse.from(this))
                 .status(data.getStatus())
-                .revisionText(data.getRevisionText())
+                .revisjonsBegrunnelse(data.getRevisjonsBegrunnelse())
                 .overordnetBehandling(overordnetBehandling == null ? null : overordnetBehandling.convertToShortResponse())
                 .behandlingsNivaa(behandlingsNivaa)
                 .relasjonsDato(data.getRelasjonsDato())
@@ -136,75 +136,75 @@ public class Process extends Auditable {
     }
 
     // TODO: Snu avhengigheten innover
-    public ProcessResponse convertToResponseWithPoliciesAndUnderordnetBehandlinger() {
+    public BehandlingResponse convertToResponseWithPoliciesAndUnderordnetBehandlinger() {
         var response = convertToResponse();
         response.setPolicies(convert(policies, policy -> policy.convertToResponse(false)));
-        response.setUnderordnetBehandlinger(convert(underordnetBehandlinger, Process::convertToShortResponse));
+        response.setUnderordnetBehandlinger(convert(underordnetBehandlinger, Behandling::convertToShortResponse));
         response.setChangeStamp(convertChangeStampResponse());
         return response;
     }
 
     // TODO: Snu avhengigheten innover
-    public Process copyFieldsFrom(ProcessRequest request) {
+    public Behandling copyFieldsFrom(BehandlingRequest request) {
         if (!request.isUpdate()) {
-            data.setNumber(request.getNewProcessNumber());
+            data.setBehandlingsnummer(request.getNyttBehandlingsnummer());
         }
 
-        data.setName(request.getName());
+        data.setNavn(request.getNavn());
         behandlingsNivaa = request.getBehandlingsNivaa() == null ? BehandlingsNivaa.VANLIG : request.getBehandlingsNivaa();
-        data.setPurposes(List.copyOf(request.getPurposes()));
-        data.setDescription(request.getDescription());
-        data.setAdditionalDescription(request.getAdditionalDescription());
-        data.setAffiliation(request.getAffiliation() == null ? new Affiliation() : request.getAffiliation().convertToAffiliation());
-        data.setCommonExternalProcessResponsible(request.getCommonExternalProcessResponsible());
-        data.setStart(DateUtil.parseStart(request.getStart()));
-        data.setEnd(DateUtil.parseEnd(request.getEnd()));
-        data.setLegalBases(convert(request.getLegalBases(), LegalBasisRequest::convertToDomain));
-        data.setUsesAllInformationTypes(request.isUsesAllInformationTypes());
+        data.setBehandlingsaktivitet(List.copyOf(request.getBehandlingsaktivitet()));
+        data.setFormal(request.getFormal());
+        data.setYtterligereBeskrivelse(request.getYtterligereBeskrivelse());
+        data.setOrganisering(request.getOrganisering() == null ? new Organisering() : request.getOrganisering().convertToOrganisering());
+        data.setFellesBehandlingsansvarlig(request.getFellesBehandlingsansvarlig());
+        data.setGyldigFra(DateUtil.parseStart(request.getGyldigFra()));
+        data.setGyldigTil(DateUtil.parseEnd(request.getGyldigTil()));
+        data.setBehandlingsgrunnlag(convert(request.getBehandlingsgrunnlag(), LegalBasisRequest::convertToDomain));
+        data.setBrukerAlleOpplysningstyper(request.isBrukerAlleOpplysningstyper());
         data.setAvviksBegrunnelse(request.getAvviksBegrunnelse());
-        data.setAutomaticProcessing(request.getAutomaticProcessing());
-        data.setProfiling(request.getProfiling());
-        data.setAiUsageDescription(request.getAiUsageDescription() == null ? new AiUsageDescription() : request.getAiUsageDescription().convertToAiUsageDescription());
-        data.setDataProcessing(DataProcessingRequest.convertToDataProcessingNullSafe(request.getDataProcessing()));
-        data.setRetention(convertRetention(request.getRetention()));
-        data.setDpia(convertDpia(request.getDpia()));
-        if (request.getStatus() == ProcessStatus.NEEDS_REVISION && data.getStatus() != ProcessStatus.NEEDS_REVISION) {
-            data.setStatus(ProcessStatus.IN_PROGRESS);
+        data.setHelautomatiskBehandling(request.getHelautomatiskBehandling());
+        data.setBenyttesProfilering(request.getBenyttesProfilering());
+        data.setKiBruk(request.getKiBruk() == null ? new KiBruk() : request.getKiBruk().convertToKiBruk());
+        data.setDatabehandling(DatabehandlingRequest.convertToDatabehandlingNullSafe(request.getDatabehandling()));
+        data.setLagringsbehov(convertLagringsbehov(request.getLagringsbehov()));
+        data.setPvk(convertPvk(request.getPvk()));
+        if (request.getStatus() == BehandlingsStatus.TRENGER_REVISJON && data.getStatus() != BehandlingsStatus.TRENGER_REVISJON) {
+            data.setStatus(BehandlingsStatus.UNDER_ARBEID);
         } else {
             data.setStatus(request.getStatus());
         }
-        if (request.getStatus() != ProcessStatus.NEEDS_REVISION) {
-            data.setRevisionText(null);
+        if (request.getStatus() != BehandlingsStatus.TRENGER_REVISJON) {
+            data.setRevisjonsBegrunnelse(null);
         }
         // Merk: version skal ALDRI kopieres fra requesten til entitet. 
         return this;
     }
 
     // TODO: Snu avhengigheten innover
-    public ProcessShortResponse convertToShortResponse() {
-        return ProcessShortResponse.builder()
+    public BehandlingShortResponse convertToShortResponse() {
+        return BehandlingShortResponse.builder()
                 .id(getId())
-                .name(data.getName())
-                .number(data.getNumber())
-                .description(data.getDescription())
-                .purposes(getPurposeCodeResponses())
-                .affiliation(AffiliationResponse.buildFrom(data.getAffiliation()))
-                .commonExternalProcessResponsible(getCommonExternalProcessResponsibleCodeResponse())
+                .navn(data.getNavn())
+                .behandlingsnummer(data.getBehandlingsnummer())
+                .formal(data.getFormal())
+                .behandlingsaktivitet(getBehandlingsaktivitetCodeResponses())
+                .organisering(OrganiseringResponse.buildFrom(data.getOrganisering()))
+                .fellesBehandlingsansvarlig(getFellesBehandlingsansvarligCodeResponse())
                 .status(getData().getStatus())
-                .end(getData().getEnd())
+                .gyldigTil(getData().getGyldigTil())
                 .changeStamp(super.convertChangeStampResponse())
                 .behandlingsNivaa(behandlingsNivaa)
                 .build();
     }
 
     // TODO: Snu avhengigheten innover
-    public List<CodelistResponse> getPurposeCodeResponses() {
-        return CodelistStaticService.getCodelistResponseList(ListName.PURPOSE, data.getPurposes());
+    public List<CodelistResponse> getBehandlingsaktivitetCodeResponses() {
+        return CodelistStaticService.getCodelistResponseList(ListName.PURPOSE, data.getBehandlingsaktivitet());
     }
 
     // TODO: Snu avhengigheten innover
-    private CodelistResponse getCommonExternalProcessResponsibleCodeResponse() {
-        return CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getCommonExternalProcessResponsible());
+    private CodelistResponse getFellesBehandlingsansvarligCodeResponse() {
+        return CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getFellesBehandlingsansvarlig());
     }
 
     @Override

@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 
 import lombok.AllArgsConstructor;
@@ -9,7 +9,7 @@ import lombok.Singular;
 import lombok.experimental.FieldNameConstants;
 import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.Validated;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
 
 import java.util.List;
 import java.util.UUID;
@@ -22,37 +22,37 @@ import static no.nav.data.common.utils.StringUtils.formatList;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class DataProcessingRequest implements Validated { // TODO: databehandling
+public class DatabehandlingRequest implements Validated {
 
-    private Boolean dataProcessor; // TODO: databehandlerBenyttes
-    @Singular
-    private List<String> processors; // TODO: databehandler
+    private Boolean benyttesDatabehandler;
+    @Singular("enDatabehandler")
+    private List<String> databehandlere;
 
     @Override
     public void format() {
-        setProcessors(formatList(getProcessors()));
-        if (Boolean.FALSE.equals(getDataProcessor())) {
-            setProcessors(List.of());
+        setDatabehandlere(formatList(getDatabehandlere()));
+        if (Boolean.FALSE.equals(getBenyttesDatabehandler())) {
+            setDatabehandlere(List.of());
         }
     }
 
     @Override
     public void validate(FieldValidator validator) {
-        processors.forEach(processor -> validator.checkUUID(Fields.processors, processor));
+        databehandlere.forEach(databehandler -> validator.checkUUID(Fields.databehandlere, databehandler));
     }
     
-    public DataProcessing convertToDataProcessing() {
-        return DataProcessing.builder()
-                .dataProcessor(getDataProcessor())
-                .processors(convert(getProcessors(), UUID::fromString))
+    public Databehandling convertToDatabehandling() {
+        return Databehandling.builder()
+                .benyttesDatabehandler(getBenyttesDatabehandler())
+                .databehandlere(convert(getDatabehandlere(), UUID::fromString))
                 .build();
     }
 
-    public static DataProcessing convertToDataProcessingNullSafe(DataProcessingRequest request) {
+    public static Databehandling convertToDatabehandlingNullSafe(DatabehandlingRequest request) {
         if (request == null) {
-            return new DataProcessing();
+            return new Databehandling();
         }
-        return request.convertToDataProcessing();
+        return request.convertToDatabehandling();
     }
 
     

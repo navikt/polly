@@ -40,14 +40,14 @@ public interface AuditVersionRepository extends JpaRepository<AuditVersion, UUID
             from audit_version where audit_id in (
                 select distinct on (table_id) audit_id
                 from audit_version
-                where table_name = 'PROCESS' 
+                where table_name = 'BEHANDLING'
                     and user_id = ?1
-                    and exists (select 1 from process where process_id = cast(table_id as uuid))
+                    and exists (select 1 from behandling where id = cast(table_id as uuid))
                 order by table_id, time desc
             )
             order by time desc
             limit ?2
            """, nativeQuery = true)
-    List<AuditMetadata> getLastChangedProcessesByUser(String userId, int limit);
+    List<AuditMetadata> getLastChangedBehandlingerByUser(String userId, int limit);
 
 }

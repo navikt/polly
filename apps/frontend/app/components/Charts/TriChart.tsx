@@ -1,4 +1,9 @@
-import { EProcessField, EProcessState, EProcessStatusFilter, ICounter } from '../../constants'
+import {
+  EBehandlingField,
+  EBehandlingState,
+  EBehandlingsStatusFilter,
+  ICounter,
+} from '../../constants'
 import { chartColor } from '../../util/theme'
 import { Chart } from './Chart'
 
@@ -8,17 +13,17 @@ type TTriChartProps = {
   title: string
   header?: string
   counter: ICounter
-  processField: EProcessField
-  processStatus: EProcessStatusFilter
+  behandlingField: EBehandlingField
+  behandlingStatus: EBehandlingsStatusFilter
   onClickPieChartSlice: (
-    processField: EProcessField,
-    processState: EProcessState,
-    processStatus: EProcessStatusFilter
+    behandlingField: EBehandlingField,
+    behandlingState: EBehandlingState,
+    behandlingStatus: EBehandlingsStatusFilter
   ) => () => void
 }
 
 const TriChart = (props: TTriChartProps) => {
-  const { counter, title, header, processField, processStatus, onClickPieChartSlice } = props
+  const { counter, title, header, behandlingField, behandlingStatus, onClickPieChartSlice } = props
 
   return (
     <Chart
@@ -30,19 +35,23 @@ const TriChart = (props: TTriChartProps) => {
           label: 'Ja',
           size: counter.yes,
           color: chartColor.generalBlue,
-          onClick: onClickPieChartSlice(processField, EProcessState.YES, processStatus),
+          onClick: onClickPieChartSlice(behandlingField, EBehandlingState.YES, behandlingStatus),
         },
         {
           label: 'Nei',
           size: counter.no,
           color: chartColor.generalMustard,
-          onClick: onClickPieChartSlice(processField, EProcessState.NO, processStatus),
+          onClick: onClickPieChartSlice(behandlingField, EBehandlingState.NO, behandlingStatus),
         },
         {
           label: 'Uavklart',
           size: counter.unknown,
           color: chartColor.generalRed,
-          onClick: onClickPieChartSlice(processField, EProcessState.UNKNOWN, processStatus),
+          onClick: onClickPieChartSlice(
+            behandlingField,
+            EBehandlingState.UNKNOWN,
+            behandlingStatus
+          ),
         },
       ]}
     />

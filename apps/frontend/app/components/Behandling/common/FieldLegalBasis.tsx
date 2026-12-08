@@ -7,9 +7,9 @@ import { useEffect, useRef, useState } from 'react'
 import { ESensitivityLevel } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import {
+  IBehandlingFormValues,
   ILegalBasisFormValues,
   IPolicyFormValues,
-  IProcessFormValues,
   IUtleveringFormValues,
 } from '../../../constants'
 import { ListLegalBases } from '../../common/LegalBasis'
@@ -17,16 +17,23 @@ import CardLegalBasis from '../Accordion/CardLegalBasis'
 
 type TFieldLegalBasisProps = {
   formikBag:
-    | FormikProps<IProcessFormValues>
+    | FormikProps<IBehandlingFormValues>
     | FormikProps<IPolicyFormValues>
     | FormikProps<IUtleveringFormValues>
   openArt6OnEmpty?: boolean
   codelistUtils: ICodelistProps
   layout?: 'horizontal' | 'vertical'
+  /** Feltnavn i skjemaet: behandling bruker 'behandlingsgrunnlag', øvrige 'legalBases' */
+  fieldName?: 'legalBases' | 'behandlingsgrunnlag'
 }
 
 const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
   const { formikBag, codelistUtils } = props
+  const fieldName = props.fieldName ?? 'legalBases'
+  const openFieldName = `${fieldName}Open`
+  const formValues = formikBag.values as unknown as Record<string, unknown>
+  const legalBases = (formValues[fieldName] ?? []) as ILegalBasisFormValues[]
+  const legalBasesOpen = !!formValues[openFieldName]
 
   const [selectedLegalBasis, setSelectedLegalBasis] = useState<ILegalBasisFormValues>()
   const [selectedLegalBasisIndex, setSelectedLegalBasisIndex] = useState<number>()
@@ -36,33 +43,33 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
   const cardRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (formikBag.values.legalBasesOpen && cardRef.current) {
+    if (legalBasesOpen && cardRef.current) {
       cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }
-  }, [formikBag.values.legalBasesOpen])
+  }, [legalBasesOpen])
 
   // Open legalBases if this field is rendered and no legalBases exist.
   useEffect(() => {
-    if (formikBag.values.legalBases.length == 0 && props.openArt6OnEmpty) {
-      formikBag.setFieldValue('legalBasesOpen', true)
+    if (legalBases.length == 0 && props.openArt6OnEmpty) {
+      formikBag.setFieldValue(openFieldName, true)
     } else {
-      formikBag.setFieldValue('legalBasesOpen', false)
+      formikBag.setFieldValue(openFieldName, false)
     }
   }, [])
 
   return (
     <FieldArray
-      name='legalBases'
+      name={fieldName}
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <>
-          {formikBag.values.legalBasesOpen && (
+          {legalBasesOpen && (
             <div ref={cardRef}>
               <CardLegalBasis
                 codelistUtils={codelistUtils}
                 titleSubmitButton={selectedLegalBasis ? 'Oppdater' : 'Legg til'}
                 initValue={selectedLegalBasis || {}}
                 hideCard={() => {
-                  formikBag.setFieldValue('legalBasesOpen', false)
+                  formikBag.setFieldValue(openFieldName, false)
                   setSelectedLegalBasis(undefined)
                 }}
                 submit={(values: ILegalBasisFormValues) => {
@@ -73,13 +80,13 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
                   } else {
                     arrayHelpers.push(values)
                   }
-                  formikBag.setFieldValue('legalBasesOpen', false)
+                  formikBag.setFieldValue(openFieldName, false)
                 }}
                 sensitivityLevel={sensitivityLevel}
               />
             </div>
           )}
-          {!formikBag.values.legalBasesOpen && (
+          {!legalBasesOpen && (
             <div
               className={
                 props.layout === 'vertical'
@@ -95,7 +102,7 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
                       type='button'
                       variant='tertiary'
                       onClick={() => {
-                        formikBag.setFieldValue('legalBasesOpen', true)
+                        formikBag.setFieldValue(openFieldName, true)
                         setSensitivityLevel(ESensitivityLevel.ART6)
                       }}
                       icon={
@@ -113,13 +120,13 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
                   <ListLegalBases
                     codelistUtils={codelistUtils}
                     sensitivityLevel={ESensitivityLevel.ART6}
-                    legalBases={formikBag.values.legalBases}
+                    legalBases={legalBases}
                     onRemove={(index: number) => arrayHelpers.remove(index)}
                     onEdit={(index: number) => {
                       setSensitivityLevel(ESensitivityLevel.ART6)
-                      setSelectedLegalBasis(formikBag.values.legalBases[index])
+                      setSelectedLegalBasis(legalBases[index])
                       setSelectedLegalBasisIndex(index)
-                      formikBag.setFieldValue('legalBasesOpen', true)
+                      formikBag.setFieldValue(openFieldName, true)
                     }}
                   />
                 </div>
@@ -132,7 +139,7 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
                     type='button'
                     variant='tertiary'
                     onClick={() => {
-                      formikBag.setFieldValue('legalBasesOpen', true)
+                      formikBag.setFieldValue(openFieldName, true)
                       setSensitivityLevel(ESensitivityLevel.ART9)
                     }}
                     icon={
@@ -148,15 +155,15 @@ const FieldLegalBasis = (props: TFieldLegalBasisProps) => {
                   <ListLegalBases
                     codelistUtils={codelistUtils}
                     sensitivityLevel={ESensitivityLevel.ART9}
-                    legalBases={formikBag.values.legalBases}
+                    legalBases={legalBases}
                     onRemove={(index: number) => {
                       arrayHelpers.remove(index)
                     }}
                     onEdit={(index) => {
                       setSensitivityLevel(ESensitivityLevel.ART9)
-                      setSelectedLegalBasis(formikBag.values.legalBases[index])
+                      setSelectedLegalBasis(legalBases[index])
                       setSelectedLegalBasisIndex(index)
-                      formikBag.setFieldValue('legalBasesOpen', true)
+                      formikBag.setFieldValue(openFieldName, true)
                     }}
                   />
                 </div>

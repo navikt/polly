@@ -3,116 +3,123 @@
 import axios from 'axios'
 import queryString from 'query-string'
 import {
+  EBehandlingField,
+  EBehandlingState,
   EBehandlingsNivaa,
-  EProcessField,
-  EProcessState,
-  EProcessStatus,
-  EProcessStatusFilter,
+  EBehandlingsStatus,
+  EBehandlingsStatusFilter,
+  EIngenPvkArsak,
+  IBehandling,
+  IBehandlingFormValues,
+  IBehandlingShort,
   IPageResponse,
-  IProcess,
-  IProcessFormValues,
-  IProcessShort,
   IRecentEdits,
 } from '../constants'
 import { env } from '../util/env'
 import { mapBool } from '../util/helper-functions'
 import { convertLegalBasesToFormValues } from './PolicyApi'
 
-export const getProcess = async (processId: string) => {
-  const data = (await axios.get<IProcess>(`${env.pollyBaseUrl}/process/${processId}`)).data
-  data.policies.forEach((p) => (p.process = { ...data, policies: [] }))
+export const getBehandling = async (behandlingId: string) => {
+  const data = (await axios.get<IBehandling>(`${env.pollyBaseUrl}/behandling/${behandlingId}`)).data
+  data.policies.forEach((p) => (p.process = { ...data, policies: [] })) // TODO: behandling
   return data
 }
 
-export const getProcessByStateAndStatus = async (
-  processField: EProcessField,
-  processState: EProcessState,
-  processStatus: EProcessStatusFilter = EProcessStatusFilter.All
+const getBehandlingerByState = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter,
+  extraParams = ''
 ) => {
   return (
-    await axios.get<IPageResponse<IProcessShort>>(
-      `${env.pollyBaseUrl}/process/state?processField=${processField}&processState=${processState}&processStatus=${processStatus}`
+    await axios.get<IPageResponse<IBehandlingShort>>(
+      `${env.pollyBaseUrl}/behandling/state?behandlingField=${behandlingField}&behandlingState=${behandlingState}&behandlingsStatus=${behandlingsStatus}${extraParams}`
     )
   ).data.content
 }
 
-export const getProcessByStateAndStatusForProductArea = async (
-  processField: EProcessField,
-  processState: EProcessState,
-  processStatus: EProcessStatusFilter = EProcessStatusFilter.All,
+export const getBehandlingerByStateAndStatus = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter = EBehandlingsStatusFilter.All
+) => getBehandlingerByState(behandlingField, behandlingState, behandlingsStatus)
+
+export const getBehandlingerByStateAndStatusForProductArea = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter = EBehandlingsStatusFilter.All,
   productreaId: string
-) => {
-  return (
-    await axios.get<IPageResponse<IProcessShort>>(
-      `${env.pollyBaseUrl}/process/state?processField=${processField}&processState=${processState}&processStatus=${processStatus}&productAreaId=${productreaId}`
-    )
-  ).data.content
-}
+) =>
+  getBehandlingerByState(
+    behandlingField,
+    behandlingState,
+    behandlingsStatus,
+    `&productAreaId=${productreaId}`
+  )
 
-export const getProcessByStateAndStatusForDepartment = async (
-  processField: EProcessField,
-  processState: EProcessState,
-  processStatus: EProcessStatusFilter = EProcessStatusFilter.All,
+export const getBehandlingerByStateAndStatusForDepartment = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter = EBehandlingsStatusFilter.All,
   departmentCode: string
-) => {
-  return (
-    await axios.get<IPageResponse<IProcessShort>>(
-      `${env.pollyBaseUrl}/process/state?processField=${processField}&processState=${processState}&processStatus=${processStatus}&department=${departmentCode}`
-    )
-  ).data.content
-}
+) =>
+  getBehandlingerByState(
+    behandlingField,
+    behandlingState,
+    behandlingsStatus,
+    `&nomAvdelingId=${departmentCode}`
+  )
 
-export const getProcessByStateAndStatusForSeksjon = async (
-  processField: EProcessField,
-  processState: EProcessState,
-  processStatus: EProcessStatusFilter = EProcessStatusFilter.All,
+export const getBehandlingerByStateAndStatusForSeksjon = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter = EBehandlingsStatusFilter.All,
   seksjonId: string
-) => {
+) =>
+  getBehandlingerByState(
+    behandlingField,
+    behandlingState,
+    behandlingsStatus,
+    `&seksjonId=${seksjonId}`
+  )
+
+export const getBehandlingerByStateAndStatusForNoDepartment = async (
+  behandlingField: EBehandlingField,
+  behandlingState: EBehandlingState,
+  behandlingsStatus: EBehandlingsStatusFilter = EBehandlingsStatusFilter.All
+) =>
+  getBehandlingerByState(behandlingField, behandlingState, behandlingsStatus, '&noDepartment=true')
+
+export const searchBehandling = async (text: string) => {
   return (
-    await axios.get<IPageResponse<IProcessShort>>(
-      `${env.pollyBaseUrl}/process/state?processField=${processField}&processState=${processState}&processStatus=${processStatus}&seksjonId=${seksjonId}`
-    )
-  ).data.content
+    await axios.get<IPageResponse<IBehandling>>(`${env.pollyBaseUrl}/behandling/search/${text}`)
+  ).data
 }
 
-export const getProcessByStateAndStatusForNoDepartment = async (
-  processField: EProcessField,
-  processState: EProcessState,
-  processStatus: EProcessStatusFilter = EProcessStatusFilter.All
-) => {
+export const getBehandlingerByBehandlingsaktivitet = async (behandlingsaktivitet: string) => {
   return (
-    await axios.get<IPageResponse<IProcessShort>>(
-      `${env.pollyBaseUrl}/process/state?processField=${processField}&processState=${processState}&processStatus=${processStatus}&noDepartment=true`
-    )
-  ).data.content
-}
-
-export const searchProcess = async (text: string) => {
-  return (await axios.get<IPageResponse<IProcess>>(`${env.pollyBaseUrl}/process/search/${text}`))
-    .data
-}
-
-export const getProcessesByPurpose = async (text: string) => {
-  return (await axios.get<IPageResponse<IProcess>>(`${env.pollyBaseUrl}/process/purpose/${text}`))
-    .data
-}
-
-export const getProcessesWithNoDepartment = async () => {
-  return (await axios.get<IPageResponse<IProcessShort>>(`${env.pollyBaseUrl}/process/nodepartment`))
-    .data
-}
-
-// TODO: databehandler (getProcessesByProcessor, query-param processorId)
-export const getProcessesByProcessor = async (processorId: string) => {
-  return (
-    await axios.get<IPageResponse<IProcess>>(
-      `${env.pollyBaseUrl}/process?pageNumber=0&pageSize=200&processorId=${processorId}`
+    await axios.get<IPageResponse<IBehandling>>(
+      `${env.pollyBaseUrl}/behandling/behandlingsaktivitet/${behandlingsaktivitet}`
     )
   ).data
 }
 
-export const getProcessesFor = async (params: {
-  productTeam?: string
+export const getBehandlingerUtenAvdeling = async () => {
+  return (
+    await axios.get<IPageResponse<IBehandlingShort>>(`${env.pollyBaseUrl}/behandling/utenavdeling`)
+  ).data
+}
+
+export const getBehandlingerByDatabehandler = async (databehandlerId: string) => {
+  return (
+    await axios.get<IPageResponse<IBehandling>>(
+      `${env.pollyBaseUrl}/behandling?pageNumber=0&pageSize=200&databehandlerId=${databehandlerId}`
+    )
+  ).data
+}
+
+export const getBehandlingerFor = async (params: {
+  team?: string
   productArea?: string
   seksjonId?: string
   documentId?: string
@@ -120,54 +127,56 @@ export const getProcessesFor = async (params: {
   nationalLaw?: string
 }) => {
   return (
-    await axios.get<IPageResponse<IProcess>>(
-      `${env.pollyBaseUrl}/process?${queryString.stringify(params, { skipNull: true })}&pageSize=250`
+    await axios.get<IPageResponse<IBehandling>>(
+      `${env.pollyBaseUrl}/behandling?${queryString.stringify(params, { skipNull: true })}&pageSize=250`
     )
   ).data
 }
 
-export const createProcess = async (process: IProcessFormValues) => {
-  const body = convertFormValuesToProcess(process)
-  return (await axios.post<IProcess>(`${env.pollyBaseUrl}/process`, body)).data
+export const createBehandling = async (behandling: IBehandlingFormValues) => {
+  const body = convertFormValuesToBehandling(behandling)
+  return (await axios.post<IBehandling>(`${env.pollyBaseUrl}/behandling`, body)).data
 }
 
-export const deleteProcess = async (processId: string) => {
-  return (await axios.delete<IProcess>(`${env.pollyBaseUrl}/process/${processId}`)).data
+export const deleteBehandling = async (behandlingId: string) => {
+  return (await axios.delete<IBehandling>(`${env.pollyBaseUrl}/behandling/${behandlingId}`)).data
 }
 
-export const updateProcess = async (process: IProcessFormValues) => {
-  const body = convertFormValuesToProcess(process)
-  const data = (await axios.put<IProcess>(`${env.pollyBaseUrl}/process/${process.id}`, body)).data
-  data.policies.forEach((p) => (p.process = { ...data, policies: [] }))
+export const updateBehandling = async (behandling: IBehandlingFormValues) => {
+  const body = convertFormValuesToBehandling(behandling)
+  const data = (
+    await axios.put<IBehandling>(`${env.pollyBaseUrl}/behandling/${behandling.id}`, body)
+  ).data
+  data.policies.forEach((p) => (p.process = { ...data, policies: [] })) // TODO: behandling
   return data
 }
 
-export const getRecentEditedProcesses = async () => {
-  return (await axios.get<IPageResponse<IRecentEdits>>(`${env.pollyBaseUrl}/process/myedits`)).data
-    .content
+export const getRecentEditedBehandlinger = async () => {
+  return (await axios.get<IPageResponse<IRecentEdits>>(`${env.pollyBaseUrl}/behandling/myedits`))
+    .data.content
 }
 
-export const convertProcessToFormValues: (process?: Partial<IProcess>) => IProcessFormValues = (
-  process
-) => {
+export const convertBehandlingToFormValues: (
+  behandling?: Partial<IBehandling>
+) => IBehandlingFormValues = (behandling) => {
   const {
     id,
-    purposes,
-    name,
-    description,
-    additionalDescription,
-    affiliation,
-    commonExternalProcessResponsible,
-    legalBases,
-    start,
-    end,
-    usesAllInformationTypes,
-    automaticProcessing,
-    profiling,
-    aiUsageDescription,
-    dataProcessing,
-    retention,
-    dpia,
+    behandlingsaktivitet,
+    navn,
+    formal,
+    ytterligereBeskrivelse,
+    organisering,
+    fellesBehandlingsansvarlig,
+    behandlingsgrunnlag,
+    gyldigFra,
+    gyldigTil,
+    brukerAlleOpplysningstyper,
+    helautomatiskBehandling,
+    benyttesProfilering,
+    kiBruk,
+    databehandling,
+    lagringsbehov,
+    pvk,
     status,
     behandlingsNivaa,
     overordnetBehandling,
@@ -176,86 +185,85 @@ export const convertProcessToFormValues: (process?: Partial<IProcess>) => IProce
     sistGodkjentAvvikFraOverordnetBehandling,
     avviksBegrunnelse,
     version,
-  } = process || {}
+  } = behandling || {}
 
   return {
-    legalBasesOpen: false,
+    behandlingsgrunnlagOpen: false,
     id: id,
     // Optimistisk låsing: ta vare på versjonen vi leste, slik at den kan sendes ved lagring
     version: version,
-    name: name || '',
-    description: description || '',
-    additionalDescription: additionalDescription || '',
-    purposes: purposes?.map((p) => p.code) || [],
-    behandlingsNivaa: process && behandlingsNivaa ? behandlingsNivaa : EBehandlingsNivaa.VANLIG,
-    overordnetBehandling: process && overordnetBehandling ? overordnetBehandling : undefined,
-    underordnetBehandlinger: process && underordnetBehandlinger ? underordnetBehandlinger : [],
+    navn: navn || '',
+    formal: formal || '',
+    ytterligereBeskrivelse: ytterligereBeskrivelse || '',
+    behandlingsaktivitet: behandlingsaktivitet?.map((p) => p.code) || [],
+    behandlingsNivaa: behandling && behandlingsNivaa ? behandlingsNivaa : EBehandlingsNivaa.VANLIG,
+    overordnetBehandling: behandling && overordnetBehandling ? overordnetBehandling : undefined,
+    underordnetBehandlinger: behandling && underordnetBehandlinger ? underordnetBehandlinger : [],
     relasjonsDato: relasjonsDato ?? undefined,
     sistGodkjentAvvikFraOverordnetBehandling: sistGodkjentAvvikFraOverordnetBehandling ?? undefined,
     avviksBegrunnelse: avviksBegrunnelse || '',
-    affiliation: {
-      department: affiliation?.department?.code || '',
-      nomDepartmentId: affiliation?.nomDepartmentId || '',
-      nomDepartmentName: affiliation?.nomDepartmentName || '',
-      seksjoner: affiliation?.seksjoner || [],
-      fylker: affiliation?.fylker || [],
-      navKontorer: affiliation?.navKontorer || [],
-      subDepartments: affiliation?.subDepartments.map((sd) => sd.code) || [],
-      productTeams: affiliation?.productTeams || [],
-      products: affiliation?.products.map((p) => p.code) || [],
-      disclosureDispatchers: affiliation?.disclosureDispatchers.map((d) => d.code) || [],
+    organisering: {
+      department: organisering?.department?.code || '',
+      nomAvdelingId: organisering?.nomAvdelingId || '',
+      nomAvdelingNavn: organisering?.nomAvdelingNavn || '',
+      seksjoner: organisering?.seksjoner || [],
+      fylker: organisering?.fylker || [],
+      navKontorer: organisering?.navKontorer || [],
+      linja: organisering?.linja.map((sd) => sd.code) || [],
+      team: organisering?.team || [],
+      system: organisering?.system.map((p) => p.code) || [],
+      avsender: organisering?.avsender.map((d) => d.code) || [],
     },
-    commonExternalProcessResponsible:
-      (commonExternalProcessResponsible && commonExternalProcessResponsible.code) || undefined,
-    legalBases: convertLegalBasesToFormValues(legalBases),
-    start: start || env.defaultStartDate,
-    end: end || undefined,
-    usesAllInformationTypes: process && !!usesAllInformationTypes,
-    automaticProcessing: process ? mapBool(automaticProcessing) : false,
-    profiling: process ? mapBool(profiling) : false,
-    aiUsageDescription: {
-      aiUsage: mapBool(aiUsageDescription?.aiUsage),
-      description: aiUsageDescription?.description || '',
-      reusingPersonalInformation: mapBool(aiUsageDescription?.reusingPersonalInformation),
-      startDate: aiUsageDescription?.startDate || undefined,
-      endDate: aiUsageDescription?.endDate || undefined,
-      registryNumber: aiUsageDescription?.registryNumber || '',
+    fellesBehandlingsansvarlig:
+      (fellesBehandlingsansvarlig && fellesBehandlingsansvarlig.code) || undefined,
+    behandlingsgrunnlag: convertLegalBasesToFormValues(behandlingsgrunnlag),
+    gyldigFra: gyldigFra || env.defaultStartDate,
+    gyldigTil: gyldigTil || undefined,
+    brukerAlleOpplysningstyper: behandling && !!brukerAlleOpplysningstyper,
+    helautomatiskBehandling: behandling ? mapBool(helautomatiskBehandling) : false,
+    benyttesProfilering: behandling ? mapBool(benyttesProfilering) : false,
+    kiBruk: {
+      benyttesKi: mapBool(kiBruk?.benyttesKi),
+      rolleBeskrivelse: kiBruk?.rolleBeskrivelse || '',
+      gjenbrukesPersonopplysninger: mapBool(kiBruk?.gjenbrukesPersonopplysninger),
+      gyldigFra: kiBruk?.gyldigFra || undefined,
+      gyldigTil: kiBruk?.gyldigTil || undefined,
+      modellregId: kiBruk?.modellregId || '',
     },
-    dataProcessing: {
-      // TODO: databehandling (dataProcessor -> databehandlerBenyttes, processors -> databehandler)
-      dataProcessor: mapBool(dataProcessing?.dataProcessor),
-      processors: dataProcessing?.processors || [],
+    databehandling: {
+      benyttesDatabehandler: mapBool(databehandling?.benyttesDatabehandler),
+      databehandlere: databehandling?.databehandlere || [],
     },
-    retention: {
-      retentionPlan: mapBool(retention?.retentionPlan),
-      retentionMonths: retention?.retentionMonths || 0,
-      retentionStart: retention?.retentionStart || '',
-      retentionDescription: retention?.retentionDescription || '',
+    lagringsbehov: {
+      omfattesAvLagringsVedtak: mapBool(lagringsbehov?.omfattesAvLagringsVedtak),
+      lagringstidMnd: lagringsbehov?.lagringstidMnd || 0,
+      lagresFra: lagringsbehov?.lagresFra || '',
+      referanse: lagringsbehov?.referanse || '',
     },
-    status: status || EProcessStatus.IN_PROGRESS,
-    dpia: {
-      grounds: dpia?.grounds || '',
-      needForDpia: mapBool(dpia?.needForDpia),
-      processImplemented: dpia?.processImplemented || false,
-      refToDpia: dpia?.refToDpia || '',
-      riskOwner: dpia?.riskOwner || '',
-      riskOwnerFunction: dpia?.riskOwnerFunction || '',
-      noDpiaReasons: dpia?.noDpiaReasons || [],
+    status: status || EBehandlingsStatus.UNDER_ARBEID,
+    pvk: {
+      annenBegrunnelse: pvk?.annenBegrunnelse || '',
+      behovForPvk: mapBool(pvk?.behovForPvk),
+      innfortINav: pvk?.innfortINav || false,
+      referanseTilPvk: pvk?.referanseTilPvk || '',
+      risikoeier: pvk?.risikoeier || '',
+      risikoeierAnsvar: pvk?.risikoeierAnsvar || '',
+      begrunnelseForIngenPvk: pvk?.begrunnelseForIngenPvk || [],
     },
-    disclosures: [],
+    disclosures: [], // TODO: utleveringer
   }
 }
 
-const convertFormValuesToProcess = (values: IProcessFormValues) => {
+const convertFormValuesToBehandling = (values: IBehandlingFormValues) => {
   return {
     id: values.id,
     // Optimistisk låsing: versjonen klienten sist leste. Backend svarer 409 hvis den er utdatert.
     version: values.version,
-    name: values.name,
-    description: values.description,
-    additionalDescription: values.additionalDescription,
-    purposes: values.purposes,
-    affiliation: values.affiliation,
+    navn: values.navn,
+    formal: values.formal,
+    ytterligereBeskrivelse: values.ytterligereBeskrivelse,
+    behandlingsaktivitet: values.behandlingsaktivitet,
+    organisering: values.organisering,
     behandlingsNivaa: values.behandlingsNivaa,
     overordnetBehandling:
       values.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET
@@ -265,50 +273,50 @@ const convertFormValuesToProcess = (values: IProcessFormValues) => {
     relasjonsDato: values.relasjonsDato,
     sistGodkjentAvvikFraOverordnetBehandling: values.sistGodkjentAvvikFraOverordnetBehandling,
     avviksBegrunnelse: values.avviksBegrunnelse,
-    commonExternalProcessResponsible: values.commonExternalProcessResponsible
-      ? values.commonExternalProcessResponsible
+    fellesBehandlingsansvarlig: values.fellesBehandlingsansvarlig
+      ? values.fellesBehandlingsansvarlig
       : undefined,
-    legalBases: values.legalBases ? values.legalBases : [],
-    start: values.start,
-    end: values.end,
-    usesAllInformationTypes: values.usesAllInformationTypes,
-    automaticProcessing: values.automaticProcessing,
-    profiling: values.profiling,
-    aiUsageDescription: {
-      aiUsage: values.aiUsageDescription.aiUsage,
-      description: values.aiUsageDescription.description,
-      reusingPersonalInformation: values.aiUsageDescription.reusingPersonalInformation,
-      startDate: values.aiUsageDescription.startDate,
-      endDate: values.aiUsageDescription.endDate,
-      registryNumber: values.aiUsageDescription.registryNumber,
+    behandlingsgrunnlag: values.behandlingsgrunnlag ? values.behandlingsgrunnlag : [],
+    gyldigFra: values.gyldigFra,
+    gyldigTil: values.gyldigTil,
+    brukerAlleOpplysningstyper: values.brukerAlleOpplysningstyper,
+    helautomatiskBehandling: values.helautomatiskBehandling,
+    benyttesProfilering: values.benyttesProfilering,
+    kiBruk: {
+      benyttesKi: values.kiBruk.benyttesKi,
+      rolleBeskrivelse: values.kiBruk.rolleBeskrivelse,
+      gjenbrukesPersonopplysninger: values.kiBruk.gjenbrukesPersonopplysninger,
+      gyldigFra: values.kiBruk.gyldigFra,
+      gyldigTil: values.kiBruk.gyldigTil,
+      modellregId: values.kiBruk.modellregId,
     },
-    dataProcessing: {
-      // TODO: databehandling (dataProcessor -> databehandlerBenyttes, processors -> databehandler)
-      dataProcessor: values.dataProcessing.dataProcessor,
-      processors: values.dataProcessing.processors || [],
+    databehandling: {
+      benyttesDatabehandler: values.databehandling.benyttesDatabehandler,
+      databehandlere: values.databehandling.databehandlere || [],
     },
-    retention: values.retention,
+    lagringsbehov: values.lagringsbehov,
     status: values.status,
-    dpia: {
-      grounds: values.dpia?.needForDpia
+    pvk: {
+      annenBegrunnelse: values.pvk?.behovForPvk
         ? ''
-        : (values.dpia.noDpiaReasons || []).filter((r) => r === 'OTHER').length > 0
-          ? values.dpia?.grounds
+        : (values.pvk.begrunnelseForIngenPvk || []).filter((r) => r === EIngenPvkArsak.ANNET)
+              .length > 0
+          ? values.pvk?.annenBegrunnelse
           : '',
-      needForDpia: values.dpia.needForDpia,
-      refToDpia: values.dpia?.needForDpia ? values.dpia.refToDpia : '',
-      processImplemented: values.dpia?.processImplemented,
-      riskOwner: values.dpia?.riskOwner,
-      riskOwnerFunction: values.dpia?.riskOwnerFunction,
-      noDpiaReasons: values.dpia.noDpiaReasons || [],
+      behovForPvk: values.pvk.behovForPvk,
+      referanseTilPvk: values.pvk?.behovForPvk ? values.pvk.referanseTilPvk : '',
+      innfortINav: values.pvk?.innfortINav,
+      risikoeier: values.pvk?.risikoeier,
+      risikoeierAnsvar: values.pvk?.risikoeierAnsvar,
+      begrunnelseForIngenPvk: values.pvk.begrunnelseForIngenPvk || [],
     },
   }
 }
 
-export const searchProcessOptions = async (searchParam: string, kunOverordnet?: boolean) => {
+export const searchBehandlingOptions = async (searchParam: string, kunOverordnet?: boolean) => {
   if (searchParam && searchParam.length > 2) {
-    const behandlinger = (await searchProcess(searchParam)).content.filter(
-      (behandling: IProcess) => {
+    const behandlinger = (await searchBehandling(searchParam)).content.filter(
+      (behandling: IBehandling) => {
         if (kunOverordnet === true) {
           return behandling.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET
         } else {
@@ -322,25 +330,25 @@ export const searchProcessOptions = async (searchParam: string, kunOverordnet?: 
           value: behandling.id,
           label:
             'B' +
-            behandling.number +
+            behandling.behandlingsnummer +
             ' ' +
-            behandling.purposes[0].shortName +
+            behandling.behandlingsaktivitet[0].shortName +
             ': ' +
-            behandling.name,
+            behandling.navn,
           ...behandling,
-          processShort: {
+          behandlingShort: {
             id: behandling.id,
-            name: behandling.name,
-            number: behandling.number,
-            description: behandling.description,
-            purposes: behandling.purposes,
-            affiliation: behandling.affiliation,
+            navn: behandling.navn,
+            behandlingsnummer: behandling.behandlingsnummer,
+            formal: behandling.formal,
+            behandlingsaktivitet: behandling.behandlingsaktivitet,
+            organisering: behandling.organisering,
             status: behandling.status,
-            end: behandling.end,
-            commonExternalProcessResponsible: behandling.commonExternalProcessResponsible,
+            gyldigTil: behandling.gyldigTil,
+            fellesBehandlingsansvarlig: behandling.fellesBehandlingsansvarlig,
             changeStamp: behandling.changeStamp,
             behandlingsNivaa: behandling.behandlingsNivaa,
-          } as IProcessShort,
+          } as IBehandlingShort,
         }
       })
     }

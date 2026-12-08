@@ -100,29 +100,29 @@ public class DashResponse {
         private String productAreaId;
         private String seksjonId;
         private String seksjonName;
-        private long processes;
+        private long behandlinger;
         private long dpProcesses;
 
-        private long disclosures; // TODO: utleveringer
-        private long disclosuresIncomplete; // TODO: utleveringerIncomplete
+        private long utleveringer; // TODO: utleveringer
+        private long utleveringerIncomplete; // TODO: utleveringerIncomplete
 
-        private long processesCompleted;
-        private long processesInProgress;
-        private long processesNeedsRevision;
+        private long behandlingerFerdig;
+        private long behandlingerUnderArbeid;
+        private long behandlingerTrengerRevisjon;
 
-        private long processesMissingLegalBases;
-        private long processesMissingArt6;
-        private long processesMissingArt9;
+        private long behandlingerMissingLegalBases;
+        private long behandlingerMissingArt6;
+        private long behandlingerMissingArt9;
 
-        private long processesUsingAllInfoTypes;
+        private long behandlingerUsingAllInfoTypes;
 
         @Builder.Default
-        private Counter aiUsage = new Counter();
+        private Counter aiUsage = new Counter(); // TODO: benyttesKi
         @Builder.Default
-        private Counter dpia = new Counter();
-        private long dpiaReferenceMissing;
+        private Counter dpia = new Counter(); // TODO: Pvk
+        private long pvkReferanseMissing; // TODO: pvkReferanseMissing
         @Builder.Default
-        private Counter profiling = new Counter();
+        private Counter profiling = new Counter(); // TODO: benyttesProfilering
         @Builder.Default
         private Counter automation = new Counter();
         @Builder.Default
@@ -130,54 +130,54 @@ public class DashResponse {
         private long retentionDataIncomplete;
         @Builder.Default
         private Counter dataProcessor = new Counter(); // TODO: ?? databehandlerBenyttes
-        private long commonExternalProcessResponsible;
+        private long commonExternalProcessResponsible; // TODO: fellesEksternBehandlingsansvarlig
 
-        public void processes() {
-            processes++;
+        public void behandlinger() {
+            behandlinger++;
         }
 
         public void dpProcesses() {
             dpProcesses++;
         }
 
-        public void disclosures() { // TODO: utleveringer
-            disclosures++; // TODO: utleveringer
+        public void utleveringer() {
+            utleveringer++;
         }
 
-        public void disclosuresIncomplete() { // TODO: utleveringerIncomplete
-            disclosuresIncomplete++; // TODO: utleveringerIncomplete
+        public void utleveringerIncomplete() {
+            utleveringerIncomplete++;
         }
 
-        public void processesCompleted() {
-            processesCompleted++;
+        public void behandlingerFerdig() {
+            behandlingerFerdig++;
         }
 
-        public void processesInProgress() {
-            processesInProgress++;
+        public void behandlingerUnderArbeid() {
+            behandlingerUnderArbeid++;
         }
 
-        public void processesNeedsRevision() {
-            processesNeedsRevision++;
+        public void behandlingerTrengerRevisjon() {
+            behandlingerTrengerRevisjon++;
         }
 
-        public void processesMissingLegalBases() {
-            processesMissingLegalBases++;
+        public void behandlingerMissingLegalBases() {
+            behandlingerMissingLegalBases++;
         }
 
-        public void processesMissingArt6() {
-            processesMissingArt6++;
+        public void behandlingerMissingArt6() {
+            behandlingerMissingArt6++;
         }
 
-        public void processesMissingArt9() {
-            processesMissingArt9++;
+        public void behandlingerMissingArt9() {
+            behandlingerMissingArt9++;
         }
 
-        public void processesUsingAllInfoTypes() {
-            processesUsingAllInfoTypes++;
+        public void behandlingerUsingAllInfoTypes() {
+            behandlingerUsingAllInfoTypes++;
         }
 
-        public void dpiaReferenceMissing() {
-            dpiaReferenceMissing++;
+        public void pvkReferanseMissing() { // TODO: pvkReferanseMissing
+            pvkReferanseMissing++;
         }
 
         public void retentionDataIncomplete() {

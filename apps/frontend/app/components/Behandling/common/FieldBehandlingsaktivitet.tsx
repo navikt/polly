@@ -3,37 +3,38 @@ import { FieldArray, FieldArrayRenderProps, FormikProps, getIn } from 'formik'
 import { useEffect, useState } from 'react'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { EBehandlingsNivaa, IProcessFormValues } from '../../../constants'
+import { EBehandlingsNivaa, IBehandlingFormValues } from '../../../constants'
 
-const FieldPurpose = (props: {
-  formikBag: FormikProps<IProcessFormValues>
+const FieldBehandlingsaktivitet = (props: {
+  formikBag: FormikProps<IBehandlingFormValues>
   codelistUtils: ICodelistProps
 }) => {
   const { formikBag, codelistUtils } = props
   const [selectedValue, setSelectedValue] = useState<string>(
-    formikBag.values.purposes && formikBag.values.purposes.length > 0
-      ? formikBag.values.purposes[0]
+    formikBag.values.behandlingsaktivitet && formikBag.values.behandlingsaktivitet.length > 0
+      ? formikBag.values.behandlingsaktivitet[0]
       : ''
   )
 
-  const purposesErrorValue = getIn(formikBag.errors, 'purposes')
+  const purposesErrorValue = getIn(formikBag.errors, 'behandlingsaktivitet')
   const purposesError =
     typeof purposesErrorValue === 'string'
       ? purposesErrorValue
-      : (getIn(formikBag.errors, 'purposes[0]') as string | undefined)
+      : (getIn(formikBag.errors, 'behandlingsaktivitet[0]') as string | undefined)
   const purposesTouched =
-    !!getIn(formikBag.touched, 'purposes[0]') || !!getIn(formikBag.touched, 'purposes')
+    !!getIn(formikBag.touched, 'behandlingsaktivitet[0]') ||
+    !!getIn(formikBag.touched, 'behandlingsaktivitet')
   const showError = !!purposesError && (purposesTouched || formikBag.submitCount > 0)
 
   useEffect(() => {
     ;(async () => {
-      setSelectedValue(formikBag.values.purposes[0])
+      setSelectedValue(formikBag.values.behandlingsaktivitet[0])
     })()
   }, [formikBag])
 
   return (
     <FieldArray
-      name='purposes'
+      name='behandlingsaktivitet'
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <div className='flex-1 min-w-0'>
           <Select
@@ -42,16 +43,16 @@ const FieldPurpose = (props: {
               formikBag.values.overordnetBehandling !== undefined
             }
             className='w-full'
-            id='purposes'
+            id='behandlingsaktivitet'
             label='Velg behandlingsaktivitet'
             hideLabel
             value={selectedValue}
             error={showError ? purposesError : undefined}
             onChange={(event) => {
               setSelectedValue(event.target.value)
-              arrayHelpers.form.setFieldValue('purposes', [event.target.value])
-              arrayHelpers.form.setFieldTouched('purposes', true, false)
-              arrayHelpers.form.setFieldTouched('purposes[0]', true, false)
+              arrayHelpers.form.setFieldValue('behandlingsaktivitet', [event.target.value])
+              arrayHelpers.form.setFieldTouched('behandlingsaktivitet', true, false)
+              arrayHelpers.form.setFieldTouched('behandlingsaktivitet[0]', true, false)
             }}
           >
             <option value=''>Velg behandlingsaktivitet</option>
@@ -67,4 +68,4 @@ const FieldPurpose = (props: {
   )
 }
 
-export default FieldPurpose
+export default FieldBehandlingsaktivitet

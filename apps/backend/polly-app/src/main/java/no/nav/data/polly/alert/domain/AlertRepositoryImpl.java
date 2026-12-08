@@ -76,7 +76,7 @@ public class AlertRepositoryImpl implements AlertRepositoryCustom {
             case DESC -> " desc";
         } : " desc";
         return switch (sort) {
-            case PROCESS -> "(select data ->> 'name' from process p where p.process_id = cast(gs.data ->>'processId' as uuid))";
+            case PROCESS -> "(select b.data ->> 'navn' from behandling b where b.id = cast(gs.data ->>'processId' as uuid))"; // TODO: BEHANDLING, behandlingId
             case INFORMATION_TYPE -> "(select it.data ->> 'name' from information_type it where it.information_type_id = cast(gs.data ->>'informationTypeId' as uuid))";
             case DISCLOSURE -> "(select u.data ->> 'navn' from utlevering u where u.id = cast(gs.data ->>'disclosureId' as uuid))"; // TODO: UTLEVERING, utleveringId
             case TYPE -> "data ->> 'type'";

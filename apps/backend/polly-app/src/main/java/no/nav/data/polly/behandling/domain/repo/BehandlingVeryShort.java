@@ -1,39 +1,39 @@
-package no.nav.data.polly.process.domain.repo;
+package no.nav.data.polly.behandling.domain.repo;
 
 import no.nav.data.common.utils.JsonUtils;
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.dto.ProcessVeryShortResponse;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.dto.BehandlingVeryShortResponse;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
 
 import java.util.Arrays;
 import java.util.UUID;
 
-public interface ProcessVeryShort {
+public interface BehandlingVeryShort {
 
     UUID getId();
 
-    String getName();
+    String getNavn();
 
-    int getNumber();
+    int getBehandlingsnummer();
 
-    String getPurposesJsonArray();
+    String getBehandlingsaktivitetJsonArray();
 
-    String getAffiliationJson();
+    String getOrganiseringJson();
 
-    default ProcessVeryShortResponse toResponse() {
-        var purposeCodes = JsonUtils.toObject(getPurposesJsonArray(), String[].class);
-        var affiliationString = JsonUtils.toObject(getAffiliationJson(), Affiliation.class);
-        var purposes = CodelistStaticService.getCodelistResponseList(ListName.PURPOSE, Arrays.asList(purposeCodes));
-        var affiliationResponse = AffiliationResponse.buildFrom(affiliationString);
+    default BehandlingVeryShortResponse toResponse() {
+        var behandlingsaktivitetCodes = JsonUtils.toObject(getBehandlingsaktivitetJsonArray(), String[].class);
+        var organisering = JsonUtils.toObject(getOrganiseringJson(), Organisering.class);
+        var behandlingsaktivitet = CodelistStaticService.getCodelistResponseList(ListName.PURPOSE, Arrays.asList(behandlingsaktivitetCodes));
+        var organiseringResponse = OrganiseringResponse.buildFrom(organisering);
 
-        return ProcessVeryShortResponse.builder()
+        return BehandlingVeryShortResponse.builder()
                 .id(getId())
-                .name(getName())
-                .number(getNumber())
-                .purposes(purposes)
-                .affiliation(affiliationResponse)
+                .navn(getNavn())
+                .behandlingsnummer(getBehandlingsnummer())
+                .behandlingsaktivitet(behandlingsaktivitet)
+                .organisering(organiseringResponse)
                 .build();
     }
 

@@ -66,7 +66,7 @@ const ShortcutCard = (props: TShortcutCardProps) => {
 
 export const ShortcutNav = () => (
   <div className='flex justify-between flex-wrap'>
-    <ShortcutCard title='Behandlinger' subtitle='Se og endre behandlinger' to='/process' />
+    <ShortcutCard title='Behandlinger' subtitle='Se og endre behandlinger' to='/behandling' />
     <ShortcutCard
       title='Opplysningstyper'
       subtitle='Se og endre opplysningstyper'

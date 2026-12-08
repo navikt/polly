@@ -1,27 +1,27 @@
-package no.nav.data.polly.process.domain;
+package no.nav.data.polly.behandling.domain;
 
-public enum ProcessAuditField {
+public enum BehandlingAuditField {
 
-    LEGAL_BASES("legalBases", "Behandlingsgrunnlag for hele behandlingen"),
-    PURPOSES("purposes", "Formål"),
-    AUTOMATIC_PROCESSING("automaticProcessing", "Automatisk behandling"),
-    PROFILING("profiling", "Profilering"),
-    DATA_PROCESSING("dataProcessing", "Databehandling"),
-    RETENTION("retention", "Oppbevaringstid"),
-    DPIA("dpia", "PVK"),
-    AFFILIATION("affiliation", "Tilhørighet"),
-    AFFILIATION_DEPARTMENT("affiliation,nomDepartmentId", "Avdeling"),
-    AFFILIATION_SUB_DEPARTMENTS("affiliation,subDepartments", "Linja"),
-    AFFILIATION_PRODUCT_TEAMS("affiliation,productTeams", "Team"),
-    COMMON_EXTERNAL_PROCESS_RESPONSIBLE("commonExternalProcessResponsible", "Felles behandlingsansvarlig"),
-    AI_USAGE_DESCRIPTION("aiUsageDescription", "Kunstig intelligens"),
-    AI_IN_USE("aiUsageDescription,aiUsage", "Benyttes KI-systemer"),
-    AI_REUSING_PERSONAL_INFORMATION("aiUsageDescription,reusingPersonalInformation", "Gjenbrukes personopplysningene til å utvikle KI-systemer?");
+    BEHANDLINGSGRUNNLAG("behandlingsgrunnlag", "Behandlingsgrunnlag for hele behandlingen"),
+    BEHANDLINGSAKTIVITET("behandlingsaktivitet", "Formål"),
+    HELAUTOMATISK_BEHANDLING("helautomatiskBehandling", "Automatisk behandling"),
+    BENYTTES_PROFILERING("benyttesProfilering", "Profilering"),
+    DATABEHANDLING("databehandling", "Databehandling"),
+    LAGRINGSBEHOV("lagringsbehov", "Oppbevaringstid"),
+    PVK("pvk", "PVK"),
+    ORGANISERING("organisering", "Tilhørighet"),
+    ORGANISERING_AVDELING("organisering,nomAvdelingId", "Avdeling"),
+    ORGANISERING_LINJA("organisering,linja", "Linja"),
+    ORGANISERING_TEAM("organisering,team", "Team"),
+    FELLES_BEHANDLINGSANSVARLIG("fellesBehandlingsansvarlig", "Felles behandlingsansvarlig"),
+    KI_BRUK("kiBruk", "Kunstig intelligens"),
+    BENYTTES_KI("kiBruk,benyttesKi", "Benyttes KI-systemer"),
+    GJENBRUKES_PERSONOPPLYSNINGER("kiBruk,gjenbrukesPersonopplysninger", "Gjenbrukes personopplysningene til å utvikle KI-systemer?");
 
     public final String jsonKey;
     public final String displayName;
 
-    ProcessAuditField(String jsonKey, String displayName) {
+    BehandlingAuditField(String jsonKey, String displayName) {
         this.jsonKey = jsonKey;
         this.displayName = displayName;
     }

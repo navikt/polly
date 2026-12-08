@@ -3,99 +3,105 @@
 import { isEqual } from 'lodash'
 import queryString from 'query-string'
 import { Dispatch, SetStateAction } from 'react'
+import { deleteBehandling, getBehandling, updateBehandling } from '@/api/BehandlingApi'
 import {
   createPolicies,
   createPolicy,
-  deletePoliciesByProcessId,
+  deletePoliciesByBehandlingId,
   deletePolicy,
   updatePolicy,
 } from '@/api/PolicyApi'
-import { deleteProcess, getProcess, updateProcess } from '@/api/ProcessApi'
 import {
   convertUtleveringToFormValues,
   getUtleveringerByBehandlingId,
   updateUtlevering,
 } from '@/api/UtleveringApi'
-import { ESection } from '@/components/mainPages/ProcessPage'
+import { ESection } from '@/components/mainPages/BehandlingPage'
 import {
   EBehandlingsNivaa,
+  EBehandlingsStatus,
   ELegalBasesUse,
-  EProcessStatus,
-  IAddDocumentToProcessFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
+  IBehandlingFormValues,
+  IBehandlingShort,
   IPolicy,
   IPolicyFormValues,
-  IProcess,
-  IProcessFormValues,
-  IProcessShort,
 } from '@/constants'
 import { CONFLICT_MESSAGE, isConflictError } from './optimisticLocking'
 import { generatePath } from './router'
 
-export const processPath = '/process/:section/:code/:processId'
-export const processPathNoId = '/process/:section/:code/'
+export const behandlingPath = '/behandling/:section/:code/:behandlingId'
+export const behandlingPathNoId = '/behandling/:section/:code/'
 
-export const sortProcess = (list: IProcessShort[]) =>
-  list.sort((p1, p2) => p1.name.localeCompare(p2.name, 'nb'))
+export const sortBehandling = (list: IBehandlingShort[]) =>
+  list.sort((p1, p2) => p1.navn.localeCompare(p2.navn, 'nb'))
 
-export const handleDeleteProcess = async (
-  processToDelete: IProcess,
-  processList: IProcessShort[],
-  setProcessList: (value: IProcessShort[]) => void,
-  setErrorProcessModal: (value: string) => void
+export const handleDeleteBehandling = async (
+  behandlingToDelete: IBehandling,
+  behandlingList: IBehandlingShort[],
+  setBehandlingList: (value: IBehandlingShort[]) => void,
+  setErrorBehandlingModal: (value: string) => void
 ): Promise<boolean> => {
   try {
-    await deleteProcess(processToDelete.id)
-    setProcessList(
-      sortProcess(processList.filter((process: IProcessShort) => process.id !== processToDelete.id))
+    await deleteBehandling(behandlingToDelete.id)
+    setBehandlingList(
+      sortBehandling(
+        behandlingList.filter(
+          (behandling: IBehandlingShort) => behandling.id !== behandlingToDelete.id
+        )
+      )
     )
-    setErrorProcessModal('')
+    setErrorBehandlingModal('')
     return true
   } catch (error: any) {
     if (error.response.data.message.includes('utlevering(er)')) {
-      setErrorProcessModal('Du kan ikke slette behandlinger med eksisterende utleveringer.')
+      setErrorBehandlingModal('Du kan ikke slette behandlinger med eksisterende utleveringer.')
       return false
     }
-    setErrorProcessModal(error.response.data.message)
+    setErrorBehandlingModal(error.response.data.message)
     return false
   }
 }
 
-export const handleEditProcess = async (
-  values: IProcessFormValues,
-  currentProcess: IProcess | undefined,
-  setCurrentProcess: Dispatch<SetStateAction<IProcess | undefined>>,
-  processList: IProcessShort[],
-  setProcessList: (value: IProcessShort[]) => void,
-  getProcessById: (id: string) => Promise<void>,
-  setErrorProcessModal: (value: string) => void,
+export const handleEditBehandling = async (
+  values: IBehandlingFormValues,
+  currentBehandling: IBehandling | undefined,
+  setCurrentBehandling: Dispatch<SetStateAction<IBehandling | undefined>>,
+  behandlingList: IBehandlingShort[],
+  setBehandlingList: (value: IBehandlingShort[]) => void,
+  getBehandlingById: (id: string) => Promise<void>,
+  setErrorBehandlingModal: (value: string) => void,
   code: string,
   setMovedBehandlingLink: (value: string) => void,
   setMovedBehandlingNavn: (value: string) => void,
-  overordnetOgVanligBehandlingList?: IProcessShort[],
-  setOverordnetOgVanligBehandlingList?: (value: IProcessShort[]) => void
+  overordnetOgVanligBehandlingList?: IBehandlingShort[],
+  setOverordnetOgVanligBehandlingList?: (value: IBehandlingShort[]) => void
 ): Promise<boolean> => {
   try {
-    const updatedProcess = await updateProcess(values)
+    const updatedBehandling = await updateBehandling(values)
     if (
-      code !== updatedProcess.purposes[0].code ||
-      (currentProcess?.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET &&
-        updatedProcess.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) ||
-      (currentProcess?.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
-        updatedProcess.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET)
+      code !== updatedBehandling.behandlingsaktivitet[0].code ||
+      (currentBehandling?.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET &&
+        updatedBehandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) ||
+      (currentBehandling?.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+        updatedBehandling.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET)
     ) {
-      setMovedBehandlingLink(`/process/${updatedProcess.id}`)
+      setMovedBehandlingLink(`/behandling/${updatedBehandling.id}`)
       setMovedBehandlingNavn(
-        `${updatedProcess.purposes[0].shortName}: B${updatedProcess.number} ${updatedProcess.name}`
+        `${updatedBehandling.behandlingsaktivitet[0].shortName}: B${updatedBehandling.behandlingsnummer} ${updatedBehandling.navn}`
       )
-      setProcessList(processList.filter((process) => process.id !== updatedProcess.id))
-      setCurrentProcess(undefined)
+      setBehandlingList(
+        behandlingList.filter((behandling) => behandling.id !== updatedBehandling.id)
+      )
+      setCurrentBehandling(undefined)
       const url = new URL(window.location.href)
-      if (updatedProcess.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) {
+      if (updatedBehandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET) {
         url.searchParams.delete('underordnetBehandlingId')
         window.history.replaceState(null, '', url)
       } else {
         const pathSegments = url.pathname.split('/').filter(Boolean)
-        if (pathSegments.at(-1) === updatedProcess.id) {
+        if (pathSegments.at(-1) === updatedBehandling.id) {
           pathSegments.pop()
           url.pathname = `/${pathSegments.join('/')}/`
           window.history.replaceState(null, '', url)
@@ -103,19 +109,19 @@ export const handleEditProcess = async (
       }
 
       if (
-        code === updatedProcess.purposes[0].code &&
-        currentProcess?.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
-        updatedProcess.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET &&
+        code === updatedBehandling.behandlingsaktivitet[0].code &&
+        currentBehandling?.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET &&
+        updatedBehandling.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET &&
         overordnetOgVanligBehandlingList &&
         setOverordnetOgVanligBehandlingList
       ) {
         setOverordnetOgVanligBehandlingList([
           ...overordnetOgVanligBehandlingList,
-          updatedProcess as IProcessShort,
+          updatedBehandling as IBehandlingShort,
         ])
       }
     } else {
-      const utleveringer = await getUtleveringerByBehandlingId(updatedProcess.id)
+      const utleveringer = await getUtleveringerByBehandlingId(updatedBehandling.id)
       const removedUtleveringer = utleveringer.filter(
         (utlevering) => !values.disclosures.map((value) => value.id).includes(utlevering.id)
       )
@@ -127,7 +133,9 @@ export const handleEditProcess = async (
           convertUtleveringToFormValues({
             ...utlevering,
             behandlingIder: [
-              ...utlevering.behandlingIder.filter((process) => process !== updatedProcess.id),
+              ...utlevering.behandlingIder.filter(
+                (behandling) => behandling !== updatedBehandling.id
+              ),
             ],
           })
         )
@@ -136,15 +144,15 @@ export const handleEditProcess = async (
         updateUtlevering(
           convertUtleveringToFormValues({
             ...utlevering,
-            behandlingIder: [...utlevering.behandlingIder, updatedProcess.id],
+            behandlingIder: [...utlevering.behandlingIder, updatedBehandling.id],
           })
         )
       )
-      setCurrentProcess(updatedProcess)
-      setProcessList(
-        sortProcess([
-          ...processList.filter((process) => process.id !== updatedProcess.id),
-          updatedProcess,
+      setCurrentBehandling(updatedBehandling)
+      setBehandlingList(
+        sortBehandling([
+          ...behandlingList.filter((behandling) => behandling.id !== updatedBehandling.id),
+          updatedBehandling,
         ])
       )
     }
@@ -155,9 +163,9 @@ export const handleEditProcess = async (
     if (isConflictError(error)) {
       // Optimistisk låsing: behandlingen er endret av en annen bruker.
       // Ikke overskriv i stillhet - vis melding og hent inn gjeldende data på nytt.
-      setErrorProcessModal(CONFLICT_MESSAGE)
+      setErrorBehandlingModal(CONFLICT_MESSAGE)
       if (values.id) {
-        await getProcessById(values.id)
+        await getBehandlingById(values.id)
       }
     }
     return false
@@ -166,15 +174,15 @@ export const handleEditProcess = async (
 
 export const handleCreatePolicy = async (
   values: IPolicyFormValues,
-  currentProcess: IProcess | undefined,
-  getProcessById: (id: string) => Promise<void>,
+  currentBehandling: IBehandling | undefined,
+  getBehandlingById: (id: string) => Promise<void>,
   setErrorPolicyModal: (value: string | null) => void
 ): Promise<boolean> => {
-  if (!values || !currentProcess) return false
+  if (!values || !currentBehandling) return false
 
   try {
     const policy: IPolicy = await createPolicy(values)
-    await getProcessById(policy.process.id)
+    await getBehandlingById(policy.process.id)
     setErrorPolicyModal(null)
     return true
   } catch (error: any) {
@@ -185,18 +193,18 @@ export const handleCreatePolicy = async (
 
 export const handleEditPolicy = async (
   values: IPolicyFormValues,
-  currentProcess: IProcess | undefined,
-  setCurrentProcess: (value: IProcess) => void,
+  currentBehandling: IBehandling | undefined,
+  setCurrentBehandling: (value: IBehandling) => void,
   setErrorPolicyModal: (value: string | null) => void,
-  getProcessById: (id: string) => Promise<void>
+  getBehandlingById: (id: string) => Promise<void>
 ) => {
   try {
     const updatedPolicy: IPolicy = await updatePolicy(values)
-    if (currentProcess) {
-      setCurrentProcess({
-        ...currentProcess,
+    if (currentBehandling) {
+      setCurrentBehandling({
+        ...currentBehandling,
         policies: [
-          ...currentProcess.policies.filter((policy: IPolicy) => policy.id !== updatedPolicy.id),
+          ...currentBehandling.policies.filter((policy: IPolicy) => policy.id !== updatedPolicy.id),
           updatedPolicy,
         ],
       })
@@ -207,8 +215,8 @@ export const handleEditPolicy = async (
     if (isConflictError(error)) {
       // Optimistisk låsing: opplysningstypen i behandlingen er endret av en annen bruker.
       setErrorPolicyModal(CONFLICT_MESSAGE)
-      if (currentProcess) {
-        await getProcessById(currentProcess.id)
+      if (currentBehandling) {
+        await getBehandlingById(currentBehandling.id)
       }
       return false
     }
@@ -219,18 +227,20 @@ export const handleEditPolicy = async (
 
 export const handleDeletePolicy = async (
   policyToDelete: IPolicy,
-  currentProcess: IProcess | undefined,
-  setCurrentProcess: (value: IProcess) => void,
+  currentBehandling: IBehandling | undefined,
+  setCurrentBehandling: (value: IBehandling) => void,
   setErrorPolicyModal: (value: string | null) => void
 ): Promise<boolean> => {
   if (!policyToDelete) return false
   try {
     await deletePolicy(policyToDelete.id)
-    if (currentProcess) {
-      setCurrentProcess({
-        ...currentProcess,
+    if (currentBehandling) {
+      setCurrentBehandling({
+        ...currentBehandling,
         policies: [
-          ...currentProcess.policies.filter((policy: IPolicy) => policy.id !== policyToDelete.id),
+          ...currentBehandling.policies.filter(
+            (policy: IPolicy) => policy.id !== policyToDelete.id
+          ),
         ],
       })
       setErrorPolicyModal(null)
@@ -243,16 +253,16 @@ export const handleDeletePolicy = async (
 }
 
 export const handleDeleteAllPolicies = async (
-  processId: string,
-  currentProcess: IProcess | undefined,
-  setCurrentProcess: (value: IProcess) => void,
+  behandlingId: string,
+  currentBehandling: IBehandling | undefined,
+  setCurrentBehandling: (value: IBehandling) => void,
   setErrorPolicyModal: (value: string | null) => void
 ): Promise<boolean> => {
-  if (!processId) return false
+  if (!behandlingId) return false
   try {
-    await deletePoliciesByProcessId(processId)
-    if (currentProcess) {
-      setCurrentProcess({ ...currentProcess, policies: [] })
+    await deletePoliciesByBehandlingId(behandlingId)
+    if (currentBehandling) {
+      setCurrentBehandling({ ...currentBehandling, policies: [] })
       setErrorPolicyModal(null)
     }
     return true
@@ -263,16 +273,16 @@ export const handleDeleteAllPolicies = async (
 }
 
 export const handleAddDocument = async (
-  formValues: IAddDocumentToProcessFormValues,
-  getProcessById: (id: string) => Promise<void>,
+  formValues: IAddDocumentToBehandlingFormValues,
+  getBehandlingById: (id: string) => Promise<void>,
   setErrorDocumentModal: (value: string | null) => void
 ): Promise<boolean> => {
   try {
     const policies: IPolicyFormValues[] = formValues.informationTypes.map((infoType) => ({
       subjectCategories: infoType.subjectCategories.map((category) => category.code),
       informationType: infoType.informationType,
-      process: { ...formValues.process, legalBases: [] },
-      purposes: formValues.process.purposes.map((purpose) => purpose.code),
+      process: { ...formValues.behandling, behandlingsgrunnlag: [] },
+      purposes: formValues.behandling.behandlingsaktivitet.map((purpose) => purpose.code),
       legalBases: [],
       legalBasesOpen: false,
       legalBasesUse: ELegalBasesUse.INHERITED_FROM_PROCESS,
@@ -282,7 +292,7 @@ export const handleAddDocument = async (
       otherPolicies: [],
     }))
     await createPolicies(policies)
-    await getProcessById(formValues.process.id)
+    await getBehandlingById(formValues.behandling.id)
   } catch (error: any) {
     setErrorDocumentModal(error.message)
     return false
@@ -290,20 +300,23 @@ export const handleAddDocument = async (
   return true
 }
 
-export const genProcessPath = (
+export const genBehandlingPath = (
   section: ESection,
   code: string,
-  process?: Partial<IProcess>,
-  filter?: EProcessStatus,
+  behandling?: Partial<IBehandling>,
+  filter?: EBehandlingsStatus,
   create?: boolean
 ) => {
-  if (process && process.id) {
+  if (behandling && behandling.id) {
     return (
-      generatePath(processPath, {
+      generatePath(behandlingPath, {
         section,
         // todo multipurpose url
-        code: section === ESection.purpose && !!process?.purposes ? process.purposes[0].code : code,
-        processId: process.id,
+        code:
+          section === ESection.purpose && !!behandling?.behandlingsaktivitet
+            ? behandling.behandlingsaktivitet[0].code
+            : code,
+        behandlingId: behandling.id,
       }) +
       '?' +
       queryString.stringify({ filter, create }, { skipNull: true, skipEmptyString: true })
@@ -311,31 +324,34 @@ export const genProcessPath = (
   }
 
   return (
-    generatePath(processPathNoId, {
+    generatePath(behandlingPathNoId, {
       section,
       // todo multipurpose url
-      code: section === ESection.purpose && !!process?.purposes ? process.purposes[0].code : code,
+      code:
+        section === ESection.purpose && !!behandling?.behandlingsaktivitet
+          ? behandling.behandlingsaktivitet[0].code
+          : code,
     }) +
     '?' +
     queryString.stringify({ filter, create }, { skipNull: true, skipEmptyString: true })
   )
 }
 
-export const genUnderordnetProcessPath = (
+export const genUnderordnetBehandlingPath = (
   section: ESection,
   code: string,
-  overordnetBehandling: IProcess,
-  underordnetBehandling?: Partial<IProcess>,
-  underordnetfilter?: EProcessStatus,
+  overordnetBehandling: IBehandling,
+  underordnetBehandling?: Partial<IBehandling>,
+  underordnetfilter?: EBehandlingsStatus,
   create?: boolean
 ) => {
   if (underordnetBehandling && underordnetBehandling.id) {
     return (
-      generatePath(processPath, {
+      generatePath(behandlingPath, {
         section,
         // todo multipurpose url
-        code: code,
-        processId: overordnetBehandling.id,
+        code,
+        behandlingId: overordnetBehandling.id,
       }) +
       '?' +
       queryString.stringify(
@@ -346,10 +362,10 @@ export const genUnderordnetProcessPath = (
   }
 
   return (
-    generatePath(processPath, {
+    generatePath(behandlingPath, {
       section,
-      code: code,
-      processId: overordnetBehandling.id,
+      code,
+      behandlingId: overordnetBehandling.id,
     }) +
     '?' +
     queryString.stringify(
@@ -359,10 +375,10 @@ export const genUnderordnetProcessPath = (
   )
 }
 
-const ignoredProcessFields = new Set([
+const ignoredBehandlingFields = new Set([
   'id',
   'version',
-  'name',
+  'navn',
   'number',
   'changeStamp',
   'status',
@@ -372,9 +388,9 @@ const ignoredProcessFields = new Set([
   'relasjonsDato',
   'sistGodkjentAvvikFraOverordnetBehandling',
   'avviksBegrunnelse',
-  'dpia.needForDpia',
-  'dpia.refToDpia',
-  'dpia.noDpiaReasons',
+  'pvk.behovForPvk',
+  'pvk.referanseTilPvk',
+  'pvk.begrunnelseForIngenPvk',
   'policies',
 ])
 
@@ -411,7 +427,7 @@ export const getMissingPolicies = (
   underordnetPolicies: IPolicy[] = []
 ): IPolicy[] => getPoliciesNotIn(overordnetPolicies, underordnetPolicies)
 
-const flattenProcessValues = (process: IProcess): Map<string, unknown> => {
+const flattenBehandlingValues = (behandling: IBehandling): Map<string, unknown> => {
   const flattenedValues = new Map<string, unknown>()
   const maxDepth = 2
 
@@ -440,19 +456,19 @@ const flattenProcessValues = (process: IProcess): Map<string, unknown> => {
     flattenedValues.set(path, value)
   }
 
-  Object.entries(process).forEach(([field, value]) => {
-    if (!ignoredProcessFields.has(field)) addValue(value, field, 0)
+  Object.entries(behandling).forEach(([field, value]) => {
+    if (!ignoredBehandlingFields.has(field)) addValue(value, field, 0)
   })
 
   return flattenedValues
 }
 
 export const checkForAvvikKeys = (
-  overordnetBehandling: IProcess,
-  underordnetBehandling: IProcess
+  overordnetBehandling: IBehandling,
+  underordnetBehandling: IBehandling
 ): string[] => {
-  const parentValues = flattenProcessValues(overordnetBehandling)
-  const childValues = flattenProcessValues(underordnetBehandling)
+  const parentValues = flattenBehandlingValues(overordnetBehandling)
+  const childValues = flattenBehandlingValues(underordnetBehandling)
   const paths = new Set([...parentValues.keys(), ...childValues.keys()])
 
   let avvikkKeys = [...paths]
@@ -461,43 +477,39 @@ export const checkForAvvikKeys = (
         parentValues.has(path) !== childValues.has(path) ||
         !isEqual(parentValues.get(path), childValues.get(path))
     )
-    .filter((key) => !ignoredProcessFields.has(key))
+    .filter((key) => !ignoredBehandlingFields.has(key))
 
   if (
     [false, null, undefined].includes(
-      parentValues.get('aiUsageDescription.aiUsage') as boolean | null | undefined
+      parentValues.get('kiBruk.benyttesKi') as boolean | null | undefined
     ) &&
-    parentValues.get('aiUsageDescription.aiUsage') === childValues.get('aiUsageDescription.aiUsage')
+    parentValues.get('kiBruk.benyttesKi') === childValues.get('kiBruk.benyttesKi')
   ) {
-    avvikkKeys = avvikkKeys.filter((key) => key !== 'aiUsageDescription.description')
+    avvikkKeys = avvikkKeys.filter((key) => key !== 'kiBruk.rolleBeskrivelse')
   }
 
   if (
     [false, null, undefined].includes(
-      parentValues.get('aiUsageDescription.reusingPersonalInformation') as
-        boolean | null | undefined
+      parentValues.get('kiBruk.gjenbrukesPersonopplysninger') as boolean | null | undefined
     ) &&
-    parentValues.get('aiUsageDescription.reusingPersonalInformation') ===
-      childValues.get('aiUsageDescription.reusingPersonalInformation')
+    parentValues.get('kiBruk.gjenbrukesPersonopplysninger') ===
+      childValues.get('kiBruk.gjenbrukesPersonopplysninger')
   ) {
-    avvikkKeys = avvikkKeys.filter((key) => key !== 'aiUsageDescription.registryNumber')
+    avvikkKeys = avvikkKeys.filter((key) => key !== 'kiBruk.modellregId')
   }
 
   if (
     [false, null, undefined].includes(
-      parentValues.get('aiUsageDescription.reusingPersonalInformation') as
-        boolean | null | undefined
+      parentValues.get('kiBruk.gjenbrukesPersonopplysninger') as boolean | null | undefined
     ) &&
-    parentValues.get('aiUsageDescription.reusingPersonalInformation') ===
-      childValues.get('aiUsageDescription.reusingPersonalInformation') &&
+    parentValues.get('kiBruk.gjenbrukesPersonopplysninger') ===
+      childValues.get('kiBruk.gjenbrukesPersonopplysninger') &&
     [false, null, undefined].includes(
-      parentValues.get('aiUsageDescription.aiUsage') as boolean | null | undefined
+      parentValues.get('kiBruk.benyttesKi') as boolean | null | undefined
     ) &&
-    parentValues.get('aiUsageDescription.aiUsage') === childValues.get('aiUsageDescription.aiUsage')
+    parentValues.get('kiBruk.benyttesKi') === childValues.get('kiBruk.benyttesKi')
   ) {
-    avvikkKeys = avvikkKeys.filter(
-      (key) => !['aiUsageDescription.endDate', 'aiUsageDescription.startDate'].includes(key)
-    )
+    avvikkKeys = avvikkKeys.filter((key) => !['kiBruk.gyldigTil', 'kiBruk.gyldigFra'].includes(key))
   }
 
   if (
@@ -511,11 +523,11 @@ export const checkForAvvikKeys = (
 }
 
 export const checkForAvvik = async (
-  overordnetBehandling: IProcess,
-  underordnetBehandling: IProcessShort
+  overordnetBehandling: IBehandling,
+  underordnetBehandling: IBehandlingShort
 ): Promise<boolean> => {
-  const process = await getProcess(underordnetBehandling.id)
-  return checkForAvvikKeys(overordnetBehandling, process).length > 0
+  const behandling = await getBehandling(underordnetBehandling.id)
+  return checkForAvvikKeys(overordnetBehandling, behandling).length > 0
 }
 
 export const avvikCheck = (key: string, avvikKeys: string[]) =>
@@ -523,11 +535,11 @@ export const avvikCheck = (key: string, avvikKeys: string[]) =>
 
 export const organiseringAvvikCheck = (avvikKeys: string[]) => {
   if (
-    avvikKeys.includes('affiliation.nomDepartmentId') ||
-    avvikKeys.includes('affiliation.seksjoner') ||
-    avvikKeys.includes('affiliation.subDepartments') ||
-    avvikKeys.includes('affiliation.productTeams') ||
-    avvikKeys.includes('commonExternalProcessResponsible')
+    avvikKeys.includes('organisering.nomAvdelingId') ||
+    avvikKeys.includes('organisering.seksjoner') ||
+    avvikKeys.includes('organisering.linja') ||
+    avvikKeys.includes('organisering.team') ||
+    avvikKeys.includes('fellesBehandlingsansvarlig')
   ) {
     return true
   } else {

@@ -1,18 +1,18 @@
 import moment from 'moment'
 import { FunctionComponent } from 'react'
-import { IAiUsageDescription } from '../../../constants'
+import { IKiBruk } from '../../../constants'
 
 type TProps = {
-  aiUsageDescription: IAiUsageDescription
+  aiUsageDescription: IKiBruk
 }
 
 const StartEndDateView: FunctionComponent<TProps> = (props) => {
   const { aiUsageDescription } = props
-  const startDate = aiUsageDescription.startDate
-    ? moment(aiUsageDescription.startDate).locale('nb')
+  const startDate = aiUsageDescription.gyldigFra
+    ? moment(aiUsageDescription.gyldigFra).locale('nb')
     : undefined
-  const endDate = aiUsageDescription.endDate
-    ? moment(aiUsageDescription.endDate).locale('nb')
+  const endDate = aiUsageDescription.gyldigTil
+    ? moment(aiUsageDescription.gyldigTil).locale('nb')
     : undefined
 
   const startDateView: string = startDate?.locale('nb').format('ll') || 'Uavklart'

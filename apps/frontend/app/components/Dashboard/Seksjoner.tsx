@@ -1,6 +1,6 @@
 import { BodyShort, Button, Heading, Label, Tooltip } from '@navikt/ds-react'
 import { useState } from 'react'
-import { EProcessStatusFilter, IDashboardData, ISeksjonDashCount } from '../../constants'
+import { EBehandlingsStatusFilter, IDashboardData, ISeksjonDashCount } from '../../constants'
 import Charts from '../Charts/Charts'
 
 interface ITextWithNumberProps {
@@ -94,7 +94,7 @@ const Seksjoner = (props: TSeksjonerProps) => {
           <Heading size='small' level='3' className='mb-2'>
             {selectedSeksjon.seksjonName || selectedSeksjon.seksjonId}
           </Heading>
-          <Charts chartData={selectedSeksjon} processStatus={EProcessStatusFilter.All} />
+          <Charts chartData={selectedSeksjon} behandlingStatus={EBehandlingsStatusFilter.All} />
         </div>
       )}
     </div>

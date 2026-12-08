@@ -16,28 +16,28 @@ import { getPvkDokumentForBehandling } from '@/api/EtterlevelseApi'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { UserContext } from '@/provider/userProvider'
-import { avvikCheck, checkForAvvikKeys, organiseringAvvikCheck } from '@/util/processUtils'
+import { avvikCheck, checkForAvvikKeys, organiseringAvvikCheck } from '@/util/behandlingUtils'
 import { getPvkDokumentStatus, pvkVurderingToText } from '@/util/pvkDokument'
 import { getDatabehandlereByIds } from '../../../api/DatabehandlerApi'
 import { getResourceById } from '../../../api/GetAllApi'
 import {
   EBehandlingsNivaa,
+  EBehandlingsStatus,
   EObjectType,
-  EProcessStatus,
   EPvkVurdering,
+  IBehandling,
   IDatabehandler,
-  IDpia,
   ILegalBasis,
   INomData,
   INomSeksjon,
-  IProcess,
+  IPvk,
   IPvkDokumentShort,
   IUtlevering,
 } from '../../../constants'
 import { env } from '../../../util/env'
 import {
   checkForAaregDispatcher,
-  getNoDpiaLabel,
+  getIngenPvkArsakLabel,
   shortenLinksInText,
 } from '../../../util/helper-functions'
 import DataText from '../../common/DataText'
@@ -46,13 +46,13 @@ import { LegalBasisView } from '../../common/LegalBasis'
 import { boolToText } from '../../common/Radio'
 import RouteLink, { ObjectLink } from '../../common/RouteLink'
 import { TeamList } from '../../common/Team'
-import StartEndDateView from '../AiUsageDescription/StartEndDateView'
-import { RetentionView } from '../Retention'
+import StartEndDateView from '../KiBruk/StartEndDateView'
+import { LagringsbehovView } from '../Lagringsbehov'
 import AvvikTag from '../common/AvvikTag'
 
-const showDpiaRequiredField = (dpia?: IDpia) => {
+const showDpiaRequiredField = (dpia?: IPvk) => {
   if (dpia) {
-    if (typeof dpia.needForDpia !== 'boolean') {
+    if (typeof dpia.behovForPvk !== 'boolean') {
       return null
     } else {
       return (
@@ -66,20 +66,20 @@ const showDpiaRequiredField = (dpia?: IDpia) => {
           <InfoCard.Content>
             <List>
               <List.Item>
-                Er det behov for PVK? {dpia.needForDpia === true ? 'Ja' : 'Nei'}
+                Er det behov for PVK? {dpia.behovForPvk === true ? 'Ja' : 'Nei'}
               </List.Item>
-              {dpia.needForDpia && dpia.refToDpia && (
-                <List.Item>Referanse: {shortenLinksInText(dpia.refToDpia)}</List.Item>
+              {dpia.behovForPvk && dpia.referanseTilPvk && (
+                <List.Item>Referanse: {shortenLinksInText(dpia.referanseTilPvk)}</List.Item>
               )}
-              {dpia.needForDpia === false && (
+              {dpia.behovForPvk === false && (
                 <List.Item>
                   Begrunnelse:
                   <List>
-                    {dpia.noDpiaReasons.map((r) => {
+                    {dpia.begrunnelseForIngenPvk.map((r) => {
                       const label =
-                        r === 'OTHER' && dpia?.grounds
-                          ? `${getNoDpiaLabel(r)} (${dpia.grounds})`
-                          : getNoDpiaLabel(r)
+                        r === 'ANNET' && dpia?.annenBegrunnelse
+                          ? `${getIngenPvkArsakLabel(r)} (${dpia.annenBegrunnelse})`
+                          : getIngenPvkArsakLabel(r)
 
                       return <List.Item key={r}>{label}</List.Item>
                     })}
@@ -94,31 +94,31 @@ const showDpiaRequiredField = (dpia?: IDpia) => {
   }
 }
 
-export const processStatusText = (status: EProcessStatus | undefined) => {
+export const behandlingStatusText = (status: EBehandlingsStatus | undefined) => {
   switch (status) {
-    case EProcessStatus.COMPLETED:
+    case EBehandlingsStatus.FERDIG:
       return 'Ferdig dokumentert'
-    case EProcessStatus.NEEDS_REVISION:
+    case EBehandlingsStatus.TRENGER_REVISJON:
       return 'Trenger revidering'
-    case EProcessStatus.IN_PROGRESS:
+    case EBehandlingsStatus.UNDER_ARBEID:
     default:
       return 'Under arbeid'
   }
 }
 
-interface IProcessDataProps {
-  process: IProcess
+interface IBehandlingDataProps {
+  behandling: IBehandling
   disclosures: IUtlevering[] // TODO: utleveringer
   codelistUtils: ICodelistProps
   forUnderordnetBehandlinger: boolean
-  overordnetBehandling?: IProcess
+  overordnetBehandling?: IBehandling
   overordnetBehandlingUtleveringer?: IUtlevering[]
 }
 
-const ProcessData = (props: IProcessDataProps) => {
+const BehandlingData = (props: IBehandlingDataProps) => {
   const user = useContext(UserContext)
   const {
-    process,
+    behandling,
     disclosures,
     codelistUtils,
     forUnderordnetBehandlinger,
@@ -131,34 +131,34 @@ const ProcessData = (props: IProcessDataProps) => {
   const [pvkDokumenter, setPvkDokumenter] = useState<IPvkDokumentShort[]>([])
   const avvikKeys = useMemo(() => {
     if (forUnderordnetBehandlinger && overordnetBehandling) {
-      return checkForAvvikKeys(overordnetBehandling, process)
+      return checkForAvvikKeys(overordnetBehandling, behandling)
     }
     return []
-  }, [forUnderordnetBehandlinger, overordnetBehandling, process])
+  }, [forUnderordnetBehandlinger, overordnetBehandling, behandling])
 
   useEffect(() => {
     ;(async () => {
-      if (!env.disableRiskOwner && process.dpia?.riskOwner) {
-        setRiskOwnerFullName((await getResourceById(process.dpia.riskOwner)).fullName)
+      if (!env.disableRiskOwner && behandling.pvk?.risikoeier) {
+        setRiskOwnerFullName((await getResourceById(behandling.pvk.risikoeier)).fullName)
       } else {
         setRiskOwnerFullName('')
       }
 
-      await getPvkDokumentForBehandling(process.id).then(setPvkDokumenter)
+      await getPvkDokumentForBehandling(behandling.id).then(setPvkDokumenter)
     })()
-  }, [process])
+  }, [behandling])
 
   useEffect(() => {
     ;(async () => {
-      if (process.dataProcessing.processors?.length) {
-        const result = await getDatabehandlereByIds(process.dataProcessing.processors)
+      if (behandling.databehandling.databehandlere?.length) {
+        const result = await getDatabehandlereByIds(behandling.databehandling.databehandlere)
         setProcessors([...result])
       }
     })()
   }, [])
 
   const subjectCategoriesSummarised = uniqBy(
-    process.policies.flatMap((policy) => policy.subjectCategories),
+    behandling.policies.flatMap((policy) => policy.subjectCategories),
     'code'
   )
 
@@ -184,7 +184,7 @@ const ProcessData = (props: IProcessDataProps) => {
 
       <DataText
         label='Behandlingsnummer'
-        text={'B' + process.number}
+        text={'B' + behandling.behandlingsnummer}
         labelMarginLeft={
           forUnderordnetBehandlinger && !!overordnetBehandling && avvikKeys.length > 0
         }
@@ -193,33 +193,35 @@ const ProcessData = (props: IProcessDataProps) => {
       <DataText
         label='Formål med behandlingen'
         text=''
-        labelMarginLeft={avvikCheck('description', avvikKeys)}
-        badge={avvikKeys.includes('description') && <AvvikTag marginRight marginTop />}
+        labelMarginLeft={avvikCheck('formal', avvikKeys)}
+        badge={avvikKeys.includes('formal') && <AvvikTag marginRight marginTop />}
       >
         <div className='max-w-[100ch]'>
-          {shortenLinksInText(process.description?.length ? process.description : 'Ikke utfylt')}
+          {shortenLinksInText(behandling.formal?.length ? behandling.formal : 'Ikke utfylt')}
         </div>
       </DataText>
 
-      {process.additionalDescription && (
+      {behandling.ytterligereBeskrivelse && (
         <DataText
           label='Ytterligere beskrivelse'
           text=''
-          labelMarginLeft={avvikCheck('additionalDescription', avvikKeys)}
-          badge={avvikKeys.includes('additionalDescription') && <AvvikTag marginRight marginTop />}
+          labelMarginLeft={avvikCheck('ytterligereBeskrivelse', avvikKeys)}
+          badge={avvikKeys.includes('ytterligereBeskrivelse') && <AvvikTag marginRight marginTop />}
         >
-          <div className='max-w-[100ch]'>{shortenLinksInText(process.additionalDescription)}</div>
+          <div className='max-w-[100ch]'>
+            {shortenLinksInText(behandling.ytterligereBeskrivelse)}
+          </div>
         </DataText>
       )}
 
-      {process.legalBases.length ? (
+      {behandling.behandlingsgrunnlag.length ? (
         <DataText
           label='Behandlingsgrunnlag for hele behandlingen'
           text={''}
-          labelMarginLeft={avvikCheck('legalBases', avvikKeys)}
-          badge={avvikKeys.includes('legalBases') && <AvvikTag marginRight marginTop />}
+          labelMarginLeft={avvikCheck('behandlingsgrunnlag', avvikKeys)}
+          badge={avvikKeys.includes('behandlingsgrunnlag') && <AvvikTag marginRight marginTop />}
         >
-          {process.legalBases
+          {behandling.behandlingsgrunnlag
             .sort((a, b) =>
               codelistUtils
                 .getShortname(EListName.GDPR_ARTICLE, a.gdpr.code)
@@ -235,8 +237,8 @@ const ProcessData = (props: IProcessDataProps) => {
         <>
           <DataText
             label='Behandlingsgrunnlag for hele behandlingen'
-            labelMarginLeft={avvikCheck('legalBases', avvikKeys)}
-            badge={avvikKeys.includes('legalBases') && <AvvikTag marginRight marginTop />}
+            labelMarginLeft={avvikCheck('behandlingsgrunnlag', avvikKeys)}
+            badge={avvikKeys.includes('behandlingsgrunnlag') && <AvvikTag marginRight marginTop />}
           />
         </>
       )}
@@ -244,22 +246,22 @@ const ProcessData = (props: IProcessDataProps) => {
       <DataText
         label='Er behandlingen innført i NAV?'
         text={''}
-        labelMarginLeft={avvikCheck('dpia.processImplemented', avvikKeys)}
-        badge={avvikKeys.includes('dpia.processImplemented') && <AvvikTag marginRight marginTop />}
+        labelMarginLeft={avvikCheck('pvk.innfortINav', avvikKeys)}
+        badge={avvikKeys.includes('pvk.innfortINav') && <AvvikTag marginRight marginTop />}
       >
-        {process.dpia?.processImplemented ? 'Ja' : 'Nei'}
+        {behandling.pvk?.innfortINav ? 'Ja' : 'Nei'}
       </DataText>
 
       {!env.disableRiskOwner && (
         <DataText
           label='Risikoeier'
-          labelMarginLeft={avvikCheck('dpia.riskOwner', avvikKeys)}
-          badge={avvikKeys.includes('dpia.riskOwner') && <AvvikTag marginRight marginTop />}
+          labelMarginLeft={avvikCheck('pvk.risikoeier', avvikKeys)}
+          badge={avvikKeys.includes('pvk.risikoeier') && <AvvikTag marginRight marginTop />}
         >
           <>
-            <span>{process.dpia?.riskOwner ? riskOwnerFullName : 'Ikke utfylt'}</span>
-            {!!process.dpia?.riskOwnerFunction && (
-              <span> i funksjon {process.dpia.riskOwnerFunction}</span>
+            <span>{behandling.pvk?.risikoeier ? riskOwnerFullName : 'Ikke utfylt'}</span>
+            {!!behandling.pvk?.risikoeierAnsvar && (
+              <span> i funksjon {behandling.pvk.risikoeierAnsvar}</span>
             )}
           </>
         </DataText>
@@ -268,27 +270,29 @@ const ProcessData = (props: IProcessDataProps) => {
       <DataText
         label='Gyldighetsperiode for behandlingen'
         text={''}
-        labelMarginLeft={avvikCheck('start', avvikKeys) && avvikCheck('end', avvikKeys)}
+        labelMarginLeft={avvikCheck('gyldigFra', avvikKeys) && avvikCheck('gyldigTil', avvikKeys)}
         badge={
-          (avvikKeys.includes('start') || avvikKeys.includes('end')) && (
+          (avvikKeys.includes('gyldigFra') || avvikKeys.includes('gyldigTil')) && (
             <AvvikTag marginRight marginTop />
           )
         }
       >
-        <ActiveIndicator alwaysShow={true} showDates={true} {...process} />
+        <ActiveIndicator alwaysShow={true} showDates={true} {...behandling} />
       </DataText>
 
       <DataText
         label='Personkategorier oppsummert'
         text={
-          !subjectCategoriesSummarised.length && !process.usesAllInformationTypes
+          !subjectCategoriesSummarised.length && !behandling.brukerAlleOpplysningstyper
             ? 'Ikke utfylt'
             : ''
         }
-        labelMarginLeft={avvikCheck('usesAllInformationTypes', avvikKeys)}
-        badge={avvikKeys.includes('usesAllInformationTypes') && <AvvikTag marginRight marginTop />}
+        labelMarginLeft={avvikCheck('brukerAlleOpplysningstyper', avvikKeys)}
+        badge={
+          avvikKeys.includes('brukerAlleOpplysningstyper') && <AvvikTag marginRight marginTop />
+        }
       >
-        {process.usesAllInformationTypes
+        {behandling.brukerAlleOpplysningstyper
           ? 'Bruker potensielt alle personkategorier'
           : !!subjectCategoriesSummarised.length && (
               <ul className='mt-0 list-disc list-inside'>
@@ -307,11 +311,11 @@ const ProcessData = (props: IProcessDataProps) => {
         labelMarginLeft={avvikKeys.length !== 0 && !organiseringAvvikCheck(avvikKeys)}
         badge={organiseringAvvikCheck(avvikKeys) && <AvvikTag marginRight marginTop />}
       >
-        {process.affiliation.nomDepartmentId ? (
+        {behandling.organisering.nomAvdelingId ? (
           <div className='flex gap-1 items-center'>
             <span className='whitespace-nowrap'>Avdeling: </span>
-            <ObjectLink id={process.affiliation.nomDepartmentId} type={EListName.DEPARTMENT}>
-              {process.affiliation.nomDepartmentName || process.affiliation.nomDepartmentId}
+            <ObjectLink id={behandling.organisering.nomAvdelingId} type={EListName.DEPARTMENT}>
+              {behandling.organisering.nomAvdelingNavn || behandling.organisering.nomAvdelingId}
             </ObjectLink>
           </div>
         ) : (
@@ -321,23 +325,23 @@ const ProcessData = (props: IProcessDataProps) => {
           </div>
         )}
 
-        {!!process.affiliation.seksjoner.length && (
+        {!!behandling.organisering.seksjoner.length && (
           <div className='mt-2'>
             <span>Seksjon: </span>
             <ul className='list-disc list-inside'>
-              {process.affiliation.seksjoner.map((seksjon: INomSeksjon) => (
+              {behandling.organisering.seksjoner.map((seksjon: INomSeksjon) => (
                 <li key={seksjon.nomSeksjonId}>{seksjon.nomSeksjonName}</li>
               ))}
             </ul>
           </div>
         )}
 
-        {!!process.affiliation.subDepartments.length && (
+        {!!behandling.organisering.linja.length && (
           <div className='mt-2'>
             <div>
               <span>Linja: </span>
               <ul className='list-disc list-inside'>
-                {process.affiliation.subDepartments.map((subDepartment) => (
+                {behandling.organisering.linja.map((subDepartment) => (
                   <li key={subDepartment.code}>
                     <ObjectLink id={subDepartment.code} type={EListName.SUB_DEPARTMENT}>
                       {codelistUtils.getShortname(EListName.SUB_DEPARTMENT, subDepartment.code)}
@@ -347,17 +351,19 @@ const ProcessData = (props: IProcessDataProps) => {
               </ul>
             </div>
 
-            {process.affiliation.subDepartments.filter((subdep) => subdep.code === 'NAVFYLKE')
-              .length !== 0 &&
-              process.affiliation.fylker.length !== 0 && (
+            {behandling.organisering.linja.filter((subdep) => subdep.code === 'NAVFYLKE').length !==
+              0 &&
+              behandling.organisering.fylker.length !== 0 && (
                 <div className='flex gap-1'>
                   <span>Fylke: </span>
                   <span>
                     <div className='inline'>
-                      {process.affiliation.fylker.map((fylke: INomData, index) => (
+                      {behandling.organisering.fylker.map((fylke: INomData, index) => (
                         <Fragment key={fylke.nomId}>
                           <>{fylke.nomName}</>
-                          <span>{index < process.affiliation.fylker.length - 1 ? ', ' : ''}</span>
+                          <span>
+                            {index < behandling.organisering.fylker.length - 1 ? ', ' : ''}
+                          </span>
                         </Fragment>
                       ))}
                     </div>
@@ -365,18 +371,18 @@ const ProcessData = (props: IProcessDataProps) => {
                 </div>
               )}
 
-            {process.affiliation.subDepartments.filter((subdep) => subdep.code === 'NAVKONTORSTAT')
+            {behandling.organisering.linja.filter((subdep) => subdep.code === 'NAVKONTORSTAT')
               .length !== 0 &&
-              process.affiliation.navKontorer.length !== 0 && (
+              behandling.organisering.navKontorer.length !== 0 && (
                 <div className='flex gap-1'>
                   <span>Nav-kontor: </span>
                   <span>
                     <div className='inline'>
-                      {process.affiliation.navKontorer.map((kontor: INomData, index) => (
+                      {behandling.organisering.navKontorer.map((kontor: INomData, index) => (
                         <Fragment key={kontor.nomId}>
                           <>{kontor.nomName}</>
                           <span>
-                            {index < process.affiliation.navKontorer.length - 1 ? ', ' : ''}
+                            {index < behandling.organisering.navKontorer.length - 1 ? ', ' : ''}
                           </span>
                         </Fragment>
                       ))}
@@ -389,8 +395,8 @@ const ProcessData = (props: IProcessDataProps) => {
 
         <div className='mt-2'>
           <span>Team:</span>
-          {process.affiliation.productTeams?.length ? (
-            <TeamList teamIds={process.affiliation.productTeams} variant='list' />
+          {behandling.organisering.team?.length ? (
+            <TeamList teamIds={behandling.organisering.team} variant='list' />
           ) : (
             'Ikke utfylt'
           )}
@@ -399,9 +405,9 @@ const ProcessData = (props: IProcessDataProps) => {
         <div className='mt-2'>
           <span>Felles behandlingsansvarlig: </span>
           <span>
-            {process.commonExternalProcessResponsible ? (
-              <RouteLink href={`/thirdparty/${process.commonExternalProcessResponsible.code}`}>
-                {codelistUtils.getShortnameForCode(process.commonExternalProcessResponsible)}
+            {behandling.fellesBehandlingsansvarlig ? (
+              <RouteLink href={`/thirdparty/${behandling.fellesBehandlingsansvarlig.code}`}>
+                {codelistUtils.getShortnameForCode(behandling.fellesBehandlingsansvarlig)}
               </RouteLink>
             ) : (
               'Nei'
@@ -413,12 +419,12 @@ const ProcessData = (props: IProcessDataProps) => {
       <DataText
         label='System'
         text={''}
-        labelMarginLeft={avvikCheck('affiliation.products', avvikKeys)}
-        badge={avvikKeys.includes('affiliation.products') && <AvvikTag marginRight marginTop />}
+        labelMarginLeft={avvikCheck('organisering.system', avvikKeys)}
+        badge={avvikKeys.includes('organisering.system') && <AvvikTag marginRight marginTop />}
       >
-        {process.affiliation.products?.length ? (
+        {behandling.organisering.system?.length ? (
           <ul className='mt-0 list-disc list-inside'>
-            {process.affiliation.products.map((system, index: number) => (
+            {behandling.organisering.system.map((system, index: number) => (
               <li key={`${system.code}-${index}`}>
                 <ObjectLink id={system.code} type={EListName.SYSTEM}>
                   {codelistUtils.getShortname(EListName.SYSTEM, system.code)}
@@ -435,21 +441,21 @@ const ProcessData = (props: IProcessDataProps) => {
         label='Automatisering og profilering'
         text={''}
         labelMarginLeft={
-          avvikCheck('automaticProcessing', avvikKeys) && avvikCheck('profiling', avvikKeys)
+          avvikCheck('helautomatiskBehandling', avvikKeys) &&
+          avvikCheck('benyttesProfilering', avvikKeys)
         }
         badge={
-          (avvikKeys.includes('automaticProcessing') || avvikKeys.includes('profiling')) && (
-            <AvvikTag marginRight marginTop />
-          )
+          (avvikKeys.includes('helautomatiskBehandling') ||
+            avvikKeys.includes('benyttesProfilering')) && <AvvikTag marginRight marginTop />
         }
       >
         <div>
           <span>Helautomatisk behandling: </span>
-          <span>{boolToText(process.automaticProcessing)}</span>
+          <span>{boolToText(behandling.helautomatiskBehandling)}</span>
         </div>
         <div>
           <span>Profilering: </span>
-          <span>{boolToText(process.profiling)}</span>
+          <span>{boolToText(behandling.benyttesProfilering)}</span>
         </div>
       </DataText>
 
@@ -457,40 +463,38 @@ const ProcessData = (props: IProcessDataProps) => {
         label='Kunstig intelligens'
         text={''}
         labelMarginLeft={
-          avvikKeys.length !== 0 &&
-          !avvikKeys.some((key: string) => key.includes('aiUsageDescription'))
+          avvikKeys.length !== 0 && !avvikKeys.some((key: string) => key.includes('kiBruk'))
         }
         badge={
-          avvikKeys.some((key: string) => key.includes('aiUsageDescription')) && (
+          avvikKeys.some((key: string) => key.includes('kiBruk')) && (
             <AvvikTag marginRight marginTop />
           )
         }
       >
         <div>
           <span>KI-systemer benyttes: </span>
-          <span>{boolToText(process.aiUsageDescription.aiUsage)}</span>
+          <span>{boolToText(behandling.kiBruk.benyttesKi)}</span>
         </div>
-        {process.aiUsageDescription.aiUsage && (
+        {behandling.kiBruk.benyttesKi && (
           <div className='mt-4'>
             <BodyLong>Hvilken rolle har KI-systemet? </BodyLong>
-            <BodyLong>{process.aiUsageDescription.description}</BodyLong>
+            <BodyLong>{behandling.kiBruk.rolleBeskrivelse}</BodyLong>
           </div>
         )}
         <div>
           <span>Personopplysninger gjenbrukes til å utvikle KI-systemer: </span>
-          <span>{boolToText(process.aiUsageDescription.reusingPersonalInformation)}</span>
+          <span>{boolToText(behandling.kiBruk.gjenbrukesPersonopplysninger)}</span>
         </div>
-        {(process.aiUsageDescription.aiUsage ||
-          process.aiUsageDescription.reusingPersonalInformation) && (
+        {(behandling.kiBruk.benyttesKi || behandling.kiBruk.gjenbrukesPersonopplysninger) && (
           <div>
             <span>Dato for bruk av KI-systemer: </span>
-            <StartEndDateView aiUsageDescription={process.aiUsageDescription} />
+            <StartEndDateView aiUsageDescription={behandling.kiBruk} />
           </div>
         )}
-        {process.aiUsageDescription.reusingPersonalInformation && (
+        {behandling.kiBruk.gjenbrukesPersonopplysninger && (
           <div className='mt-4'>
             <BodyLong>Registreringsnummer i modellregister: </BodyLong>
-            <BodyLong>{process.aiUsageDescription.registryNumber}</BodyLong>
+            <BodyLong>{behandling.kiBruk.modellregId}</BodyLong>
           </div>
         )}
       </DataText>
@@ -498,17 +502,21 @@ const ProcessData = (props: IProcessDataProps) => {
       <DataText
         label='Databehandler'
         text={''}
-        labelMarginLeft={avvikCheck('dataProcessing.dataProcessor', avvikKeys)}
+        labelMarginLeft={avvikCheck('databehandling.benyttesDatabehandler', avvikKeys)}
         badge={
-          avvikKeys.includes('dataProcessing.dataProcessor') && <AvvikTag marginRight marginTop />
+          avvikKeys.includes('databehandling.benyttesDatabehandler') && (
+            <AvvikTag marginRight marginTop />
+          )
         }
       >
         <>
-          {process.dataProcessing?.dataProcessor === null && 'Uavklart om databehandler benyttes'}
-          {process.dataProcessing?.dataProcessor === false && 'Databehandler benyttes ikke'}
+          {behandling.databehandling?.benyttesDatabehandler === null &&
+            'Uavklart om databehandler benyttes'}
+          {behandling.databehandling?.benyttesDatabehandler === false &&
+            'Databehandler benyttes ikke'}
         </>
         <>
-          {process.dataProcessing && process.dataProcessing.dataProcessor && (
+          {behandling.databehandling && behandling.databehandling.benyttesDatabehandler && (
             <div>
               <div>Databehandler benyttes</div>
               <div>
@@ -533,33 +541,35 @@ const ProcessData = (props: IProcessDataProps) => {
         label='Lagringsbehov'
         text={''}
         labelMarginLeft={
-          avvikKeys.length !== 0 && !avvikKeys.some((key: string) => key.includes('retention'))
+          avvikKeys.length !== 0 && !avvikKeys.some((key: string) => key.includes('lagringsbehov'))
         }
         badge={
-          avvikKeys.some((key: string) => key.includes('retention')) && (
+          avvikKeys.some((key: string) => key.includes('lagringsbehov')) && (
             <AvvikTag marginRight marginTop />
           )
         }
       >
         <>
-          {process.retention?.retentionPlan === null &&
+          {behandling.lagringsbehov?.omfattesAvLagringsVedtak === null &&
             'Uavklart om omfattes av NAVs bevarings- og kassasjonsvedtak'}
-          {process.retention?.retentionPlan === false &&
+          {behandling.lagringsbehov?.omfattesAvLagringsVedtak === false &&
             'Omfattes ikke av NAVs bevarings- og kassasjonsvedtak'}
         </>
         <>
-          {process.retention?.retentionPlan && (
+          {behandling.lagringsbehov?.omfattesAvLagringsVedtak && (
             <div>
               <div>Omfattes av NAVs bevarings- og kassasjonsvedtak</div>
             </div>
           )}
           <div>
-            <RetentionView retention={process.retention} />
+            <LagringsbehovView lagringsbehov={behandling.lagringsbehov} />
           </div>
           <div>
-            <span>{process.retention?.retentionDescription && 'Begrunnelse: '}</span>
-            {process.retention?.retentionDescription &&
-              shortenLinksInText(process.retention?.retentionDescription)}
+            <span>
+              {behandling.lagringsbehov?.referanse && 'Referanse til relevant dokumentasjon: '}
+            </span>
+            {behandling.lagringsbehov?.referanse &&
+              shortenLinksInText(behandling.lagringsbehov?.referanse)}
           </div>
         </>
       </DataText>
@@ -596,22 +606,18 @@ const ProcessData = (props: IProcessDataProps) => {
             </div>
           ))}
 
-        {user.isAdmin() && showDpiaRequiredField(process.dpia)}
+        {user.isAdmin() && showDpiaRequiredField(behandling.pvk)}
       </DataText>
 
-      {process.affiliation.disclosureDispatchers.length !== 0 && (
+      {behandling.organisering.avsender.length !== 0 && (
         <DataText
           label='Avsender'
           text={''}
-          labelMarginLeft={avvikCheck('affiliation.disclosureDispatchers', avvikKeys)}
-          badge={
-            avvikKeys.includes('affiliation.disclosureDispatchers') && (
-              <AvvikTag marginRight marginTop />
-            )
-          }
+          labelMarginLeft={avvikCheck('organisering.avsender', avvikKeys)}
+          badge={avvikKeys.includes('organisering.avsender') && <AvvikTag marginRight marginTop />}
         >
           <ul className='mt-0 list-disc list-inside'>
-            {process.affiliation.disclosureDispatchers.map((dispatcher, index) => (
+            {behandling.organisering.avsender.map((dispatcher, index) => (
               <li key={`${dispatcher.code}-${index}`}>
                 <ObjectLink id={dispatcher.code} type={EListName.SYSTEM}>
                   {codelistUtils.getShortname(EListName.SYSTEM, dispatcher.code)}
@@ -622,22 +628,21 @@ const ProcessData = (props: IProcessDataProps) => {
         </DataText>
       )}
 
-      {(disclosures.length !== 0 || checkForAaregDispatcher(process)) && (
+      {(disclosures.length !== 0 || checkForAaregDispatcher(behandling)) && (
         <DataText
           label='Utleveringer'
           text={''}
           labelMarginLeft={!checkForUtleveringAvvik()}
           badge={
-            (checkForUtleveringAvvik() ||
-              avvikKeys.includes('affiliation.disclosureDispatchers')) && (
+            (checkForUtleveringAvvik() || avvikKeys.includes('organisering.avsender')) && (
               <AvvikTag marginRight marginTop />
             )
           }
         >
           <div>
-            {checkForAaregDispatcher(process) ? (
+            {checkForAaregDispatcher(behandling) ? (
               <>
-                <RouteLink href={'/utlevering?behandling=' + process.id}>
+                <RouteLink href={'/utlevering?behandling=' + behandling.id}>
                   Lenke til side for utleveringer
                 </RouteLink>
               </>
@@ -656,7 +661,7 @@ const ProcessData = (props: IProcessDataProps) => {
         </DataText>
       )}
       <Completeness
-        process={process}
+        behandling={behandling}
         marginLeft={forUnderordnetBehandlinger && !!overordnetBehandling}
       />
 
@@ -665,17 +670,17 @@ const ProcessData = (props: IProcessDataProps) => {
         text={''}
         labelMarginLeft={forUnderordnetBehandlinger && !!overordnetBehandling}
       >
-        {processStatusText(process.status)}
-        {process.revisionText && `: ${process.revisionText}`}
+        {behandlingStatusText(behandling.status)}
+        {behandling.revisjonsBegrunnelse && `: ${behandling.revisjonsBegrunnelse}`}
       </DataText>
 
-      {process.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET && avvikKeys.length > 0 && (
+      {behandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET && avvikKeys.length > 0 && (
         <DataText
           label='Eventuelle forskjeller mellom overordnet og underordnet behandling'
           text={''}
           labelMarginLeft={forUnderordnetBehandlinger && !!overordnetBehandling}
         >
-          {!!process.avviksBegrunnelse ? process.avviksBegrunnelse : 'Ikke utfylt'}
+          {!!behandling.avviksBegrunnelse ? behandling.avviksBegrunnelse : 'Ikke utfylt'}
         </DataText>
       )}
     </div>
@@ -683,25 +688,26 @@ const ProcessData = (props: IProcessDataProps) => {
 }
 
 interface ICompletenessProps {
-  process: IProcess
+  behandling: IBehandling
   marginLeft?: boolean
 }
 
 const Completeness = (props: ICompletenessProps) => {
-  const { process, marginLeft } = props
+  const { behandling, marginLeft } = props
   const completeness = {
-    dpiaReference: !process.dpia?.needForDpia || !isNil(process.dpia?.refToDpia),
-    profiling: !isNil(process.profiling),
-    automation: !isNil(process.automaticProcessing),
-    retention: !isNil(process.retention?.retentionPlan),
+    dpiaReference: !behandling.pvk?.behovForPvk || !isNil(behandling.pvk?.referanseTilPvk),
+    profiling: !isNil(behandling.benyttesProfilering),
+    automation: !isNil(behandling.helautomatiskBehandling),
+    retention: !isNil(behandling.lagringsbehov?.omfattesAvLagringsVedtak),
     retentionTime:
-      !process.retention?.retentionPlan ||
-      (!!process.retention.retentionStart && !!process.retention.retentionMonths),
-    dataProcessor: !isNil(process.dataProcessing?.dataProcessor),
+      !behandling.lagringsbehov?.omfattesAvLagringsVedtak ||
+      (!!behandling.lagringsbehov.lagresFra && !!behandling.lagringsbehov.lagringstidMnd),
+    dataProcessor: !isNil(behandling.databehandling?.benyttesDatabehandler),
     dataProcessors:
-      !process.dataProcessing?.dataProcessor || !!process.dataProcessing?.processors.length,
-    policies: process.usesAllInformationTypes || !!process.policies.length,
-    completed: process.status === EProcessStatus.COMPLETED,
+      !behandling.databehandling?.benyttesDatabehandler ||
+      !!behandling.databehandling?.databehandlere.length,
+    policies: behandling.brukerAlleOpplysningstyper || !!behandling.policies.length,
+    completed: behandling.status === EBehandlingsStatus.FERDIG,
   }
   const completed: number = sum(
     Object.keys(completeness).map((k) => ((completeness as any)[k] ? 1 : 0))
@@ -748,4 +754,4 @@ const Completeness = (props: ICompletenessProps) => {
   )
 }
 
-export default ProcessData
+export default BehandlingData

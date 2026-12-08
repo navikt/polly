@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,14 +13,14 @@ import java.time.LocalDate;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class AiUsageDescription implements Serializable {
+public class KiBruk implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
-    private Boolean aiUsage;
-    private String description;
-    private Boolean reusingPersonalInformation;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private String registryNumber;
+    private Boolean benyttesKi;
+    private String rolleBeskrivelse;
+    private Boolean gjenbrukesPersonopplysninger;
+    private LocalDate gyldigFra;
+    private LocalDate gyldigTil;
+    private String modellregId;
 }

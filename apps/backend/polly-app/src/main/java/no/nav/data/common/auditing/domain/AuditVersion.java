@@ -20,7 +20,7 @@ import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import org.hibernate.annotations.Type;
 
 import java.time.LocalDateTime;
@@ -84,11 +84,11 @@ public class AuditVersion {
     private String findName() {
         JsonNode json = JsonUtils.toJsonNode(data);
         if (table.equals(tableName(Policy.class))) {
-            List<String> purposes = getPurposes(json);
+            List<String> purposes = getPurposes(json, "purposes");
             return String.join(", ", purposes) + " - " + json.get("informationTypeName").textValue();
-        } else if (table.equals(tableName(Process.class))) {
-            List<String> purposes = getPurposes(json);
-            return String.join(", ", purposes) + " - " + findName(json);
+        } else if (table.equals(tableName(Behandling.class))) {
+            List<String> behandlingsaktivitet = getPurposes(json, "behandlingsaktivitet");
+            return String.join(", ", behandlingsaktivitet) + " - " + findName(json);
         }
         return findName(json);
     }
@@ -108,8 +108,8 @@ public class AuditVersion {
         return "";
     }
 
-    private List<String> getPurposes(JsonNode json) {
-        var purposesNewFormat = Optional.ofNullable(json.get("data").get("purposes"))
+    private List<String> getPurposes(JsonNode json, String purposesKey) {
+        var purposesNewFormat = Optional.ofNullable(json.get("data").get(purposesKey))
                 .map(JsonNode::elements).stream()
                 .flatMap(e -> StreamSupport.stream(Spliterators.spliteratorUnknownSize(e, Spliterator.ORDERED), false))
                 .map(JsonNode::textValue)

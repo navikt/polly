@@ -42,8 +42,8 @@ export const deletePolicy = async (policyId: string) => {
   return (await axios.delete<IPolicy>(`${env.pollyBaseUrl}/policy/${policyId}`)).data
 }
 
-export const deletePoliciesByProcessId = async (processId: string) => {
-  return (await axios.delete<IPolicy[]>(`${env.pollyBaseUrl}/policy/process/${processId}`)).data
+export const deletePoliciesByBehandlingId = async (behandlingId: string) => {
+  return (await axios.delete<IPolicy[]>(`${env.pollyBaseUrl}/policy/process/${behandlingId}`)).data
 }
 
 const mapPolicyFromForm = (values: IPolicyFormValues) => {

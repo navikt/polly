@@ -12,7 +12,7 @@ type TProps = {
   exportHref?: string
 }
 
-const ExportProcessModal: FunctionComponent<TProps> = ({
+const ExportBehandlingModal: FunctionComponent<TProps> = ({
   code,
   listName,
   marginRight,
@@ -76,9 +76,9 @@ const ExportProcessModal: FunctionComponent<TProps> = ({
     listName &&
     (
       {
-        DEPARTMENT: 'department',
-        SUB_DEPARTMENT: 'subDepartment',
-        PURPOSE: 'purpose',
+        DEPARTMENT: 'avdeling',
+        SUB_DEPARTMENT: 'linja',
+        PURPOSE: 'behandlingsaktivitet',
         SYSTEM: 'system',
         DATA_PROCESSOR: 'processor', // TODO: databehandler
         THIRD_PARTY: 'thirdparty',
@@ -134,7 +134,7 @@ const ExportProcessModal: FunctionComponent<TProps> = ({
                   onClick={async () => {
                     const exportUrl = exportHref
                       ? exportHref
-                      : `${env.pollyBaseUrl}/export/process?${listNameToUrl()}=${code}`
+                      : `${env.pollyBaseUrl}/export/behandling?${listNameToUrl()}=${code}`
                     await handleExport(exportUrl, 'internal')
                   }}
                 >
@@ -154,7 +154,7 @@ const ExportProcessModal: FunctionComponent<TProps> = ({
                   onClick={async () => {
                     const exportUrl = exportHref
                       ? exportHref
-                      : `${env.pollyBaseUrl}/export/process?${listNameToUrl()}=${code}&documentAccess=EXTERNAL`
+                      : `${env.pollyBaseUrl}/export/behandling?${listNameToUrl()}=${code}&documentAccess=EXTERNAL`
                     await handleExport(exportUrl, 'external')
                   }}
                 >
@@ -177,4 +177,4 @@ const ExportProcessModal: FunctionComponent<TProps> = ({
     </>
   )
 }
-export default ExportProcessModal
+export default ExportBehandlingModal

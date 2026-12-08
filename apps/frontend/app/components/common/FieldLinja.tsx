@@ -6,18 +6,30 @@ import { useEffect, useState } from 'react'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { getFylkerOptions, searchNavKontorOptions } from '../../api/NomApi'
-import { IDpProcessFormValues, INomData, IProcessFormValues, TOption } from '../../constants'
+import {
+  IBehandlingFormValues,
+  IDpProcessFormValues,
+  INomData,
+  IOrganiseringFormValues,
+  TOption,
+} from '../../constants'
 import CustomSearchSelect from './AsyncSelectComponents'
 import { ModalLabel } from './ModalSchema'
 import { renderTagList } from './TagList'
 
 interface IFieldSubDepartmentsProps {
-  formikBag: FormikProps<IProcessFormValues> | FormikProps<IDpProcessFormValues>
+  formikBag: FormikProps<IBehandlingFormValues> | FormikProps<IDpProcessFormValues>
+  /** 'organisering' for behandling, 'affiliation' for DpProcess */
+  fieldName?: 'organisering' | 'affiliation'
   codelistUtils: ICodelistProps
 }
 
-const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
+const FieldLinja = (props: IFieldSubDepartmentsProps) => {
   const { formikBag, codelistUtils } = props
+  const fieldName = props.fieldName ?? 'organisering'
+  const organisering = (formikBag.values as unknown as Record<string, IOrganiseringFormValues>)[
+    fieldName
+  ]
 
   const [alleFylker, setAlleFylker] = useState<TOption[]>([])
 
@@ -30,7 +42,7 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
   return (
     <div>
       <FieldArray
-        name='affiliation.subDepartments'
+        name={`${fieldName}.linja`}
         render={(arrayHelpers: FieldArrayRenderProps) => (
           <div className='w-full'>
             <div className='w-full'>
@@ -39,8 +51,8 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                 hideLabel
                 onChange={(event) => {
                   if (event.target.value) {
-                    arrayHelpers.form.setFieldValue('affiliation.subDepartments', [
-                      ...formikBag.values.affiliation.subDepartments,
+                    arrayHelpers.form.setFieldValue(`${fieldName}.linja`, [
+                      ...organisering.linja,
                       event.target.value,
                     ])
                   }
@@ -49,7 +61,7 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                 <option value=''>Velg linje</option>
                 {codelistUtils
                   .getParsedOptions(EListName.SUB_DEPARTMENT)
-                  .filter((code) => !formikBag.values.affiliation.subDepartments.includes(code.id))
+                  .filter((code) => !organisering.linja.includes(code.id))
                   .map((code) => (
                     <option key={code.id} value={code.id}>
                       {code.label}
@@ -59,7 +71,7 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
             </div>
             <div className='mt-2 flex flex-wrap gap-2'>
               {renderTagList(
-                formikBag.values.affiliation.subDepartments.map((subDepartment: string) =>
+                organisering.linja.map((subDepartment: string) =>
                   codelistUtils.getShortname(EListName.SUB_DEPARTMENT, subDepartment)
                 ),
                 arrayHelpers
@@ -69,11 +81,11 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
         )}
       />
 
-      {formikBag.values.affiliation.subDepartments.includes('NAVFYLKE') && (
+      {organisering.linja.includes('NAVFYLKE') && (
         <div className='mt-3'>
           <ModalLabel label='Fylke' tooltip='Angi fylke.' />
 
-          <FieldArray name='affiliation.fylker'>
+          <FieldArray name={`${fieldName}.fylker`}>
             {(FieldArrayRenderProps: FieldArrayRenderProps) => (
               <div className='w-full'>
                 <div className='w-full'>
@@ -87,13 +99,13 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                         )[0]
 
                         const ikkeFinnesAlleredeIListe =
-                          FieldArrayRenderProps.form.values.affiliation.fylker.filter(
+                          organisering.fylker.filter(
                             (fylke: INomData) => fylke.nomId === event.target.value
                           ).length === 0
 
                         if (ikkeFinnesAlleredeIListe) {
-                          FieldArrayRenderProps.form.setFieldValue('affiliation.fylker', [
-                            ...FieldArrayRenderProps.form.values.affiliation.fylker,
+                          FieldArrayRenderProps.form.setFieldValue(`${fieldName}.fylker`, [
+                            ...organisering.fylker,
                             {
                               nomId: selectedFylke.value,
                               nomName: selectedFylke.label,
@@ -113,9 +125,7 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                 </div>
                 <div className='mt-2 flex flex-wrap gap-2'>
                   {renderTagList(
-                    FieldArrayRenderProps.form.values.affiliation.fylker.map(
-                      (fylke: INomData) => fylke.nomName
-                    ),
+                    organisering.fylker.map((fylke: INomData) => fylke.nomName),
                     FieldArrayRenderProps
                   )}
                 </div>
@@ -125,11 +135,11 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
         </div>
       )}
 
-      {formikBag.values.affiliation.subDepartments.includes('NAVKONTORSTAT') && (
+      {organisering.linja.includes('NAVKONTORSTAT') && (
         <div className='mt-3'>
           <ModalLabel label='Kontor' tooltip='Angi Nav kontor.' />
 
-          <FieldArray name='affiliation.navKontorer'>
+          <FieldArray name={`${fieldName}.navKontorer`}>
             {(fieldArrayRenderProps: FieldArrayRenderProps) => (
               <div className='w-full'>
                 <div className='w-full'>
@@ -140,13 +150,13 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                     onChange={async (event: any) => {
                       if (event) {
                         const ikkeFinnesAlleredeIListe =
-                          fieldArrayRenderProps.form.values.affiliation.navKontorer.filter(
+                          organisering.navKontorer.filter(
                             (navKontor: INomData) => navKontor.nomId === event.value
                           ).length === 0
 
                         if (ikkeFinnesAlleredeIListe) {
-                          fieldArrayRenderProps.form.setFieldValue('affiliation.navKontorer', [
-                            ...fieldArrayRenderProps.form.values.affiliation.navKontorer,
+                          fieldArrayRenderProps.form.setFieldValue(`${fieldName}.navKontorer`, [
+                            ...organisering.navKontorer,
                             {
                               nomId: event.value,
                               nomName: event.label,
@@ -159,9 +169,7 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
                 </div>
                 <div className='mt-2 flex flex-wrap gap-2'>
                   {renderTagList(
-                    fieldArrayRenderProps.form.values.affiliation.navKontorer.map(
-                      (navKontor: INomData) => navKontor.nomName
-                    ),
+                    organisering.navKontorer.map((navKontor: INomData) => navKontor.nomName),
                     fieldArrayRenderProps
                   )}
                 </div>
@@ -174,4 +182,4 @@ const FieldSubDepartments = (props: IFieldSubDepartmentsProps) => {
   )
 }
 
-export default FieldSubDepartments
+export default FieldLinja

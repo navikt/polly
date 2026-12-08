@@ -4,23 +4,29 @@ import { FileExcelIcon } from '@navikt/aksel-icons'
 import { Button, Link, Loader, SortState, Table } from '@navikt/ds-react'
 import { useEffect, useState } from 'react'
 import { getResourceById } from '../../api/TeamApi'
-import { IProcessShort, IProcessShortWithEmail } from '../../constants'
+import { IBehandlingShort, IBehandlingShortWithEmail } from '../../constants'
 import handleExcelExport from '../../util/excelExport'
 import { handleSort, sortTableData } from '../../util/handleTableSort'
-import { processStatusText } from './Accordion/ProcessData'
+import { behandlingStatusText } from './Accordion/BehandlingData'
 
 interface IProps {
-  processes: IProcessShort[]
+  behandlinger: IBehandlingShort[]
   title: string
-  showCommonExternalProcessResponsible?: boolean
+  showCommonExternalBehandlingResponsible?: boolean
 }
 
-const processLabel = (process: Pick<IProcessShort, 'purposes' | 'name'>): string =>
-  process.purposes.map((purpose) => purpose.shortName).join(', ') + ': ' + process.name
+const behandlingLabel = (
+  behandling: Pick<IBehandlingShort, 'behandlingsaktivitet' | 'navn'>
+): string =>
+  behandling.behandlingsaktivitet.map((purpose) => purpose.shortName).join(', ') +
+  ': ' +
+  behandling.navn
 
-export const SimpleProcessTable = (props: IProps) => {
-  const { processes, showCommonExternalProcessResponsible, title } = props
-  const [processesWithEmail, setProcessesWithEmail] = useState<IProcessShortWithEmail[]>([])
+export const SimpleBehandlingTable = (props: IProps) => {
+  const { behandlinger, showCommonExternalBehandlingResponsible, title } = props
+  const [behandlingerWithEmail, setBehandlingerWithEmail] = useState<IBehandlingShortWithEmail[]>(
+    []
+  )
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [sort, setSort] = useState<SortState>()
 
@@ -30,49 +36,49 @@ export const SimpleProcessTable = (props: IProps) => {
     ;(async () => {
       setIsLoading(true)
 
-      const enrichedProcesses: IProcessShortWithEmail[] = await Promise.all(
-        (processes ?? []).map(async (process: IProcessShort) => {
-          const userIdent: string = process.changeStamp.lastModifiedBy.split(' ')[0]
-          if (userIdent === 'migration') return { ...process }
+      const enrichedBehandlinger: IBehandlingShortWithEmail[] = await Promise.all(
+        (behandlinger ?? []).map(async (behandling: IBehandlingShort) => {
+          const userIdent: string = behandling.changeStamp.lastModifiedBy.split(' ')[0]
+          if (userIdent === 'migration') return { ...behandling }
 
           try {
             const result = await getResourceById(userIdent)
-            return { ...process, lastModifiedEmail: result.email }
+            return { ...behandling, lastModifiedEmail: result.email }
           } catch {
-            return { ...process }
+            return { ...behandling }
           }
         })
       )
 
       if (!isActive) return
-      setProcessesWithEmail(enrichedProcesses)
+      setBehandlingerWithEmail(enrichedBehandlinger)
       setIsLoading(false)
     })()
 
     return () => {
       isActive = false
     }
-  }, [processes])
+  }, [behandlinger])
 
   const comparator = (
-    a: IProcessShortWithEmail,
-    b: IProcessShortWithEmail,
+    a: IBehandlingShortWithEmail,
+    b: IBehandlingShortWithEmail,
     orderBy: string
   ): number => {
     switch (orderBy) {
-      case 'name':
-        return processLabel(a).localeCompare(processLabel(b))
-      case 'affiliation':
-        return (a.affiliation.nomDepartmentName || '').localeCompare(
-          b.affiliation.nomDepartmentName || ''
+      case 'navn':
+        return behandlingLabel(a).localeCompare(behandlingLabel(b))
+      case 'organisering':
+        return (a.organisering.nomAvdelingNavn || '').localeCompare(
+          b.organisering.nomAvdelingNavn || ''
         )
       case 'seksjon':
-        return (a.affiliation.seksjoner?.[0]?.nomSeksjonName || '').localeCompare(
-          b.affiliation.seksjoner?.[0]?.nomSeksjonName || ''
+        return (a.organisering.seksjoner?.[0]?.nomSeksjonName || '').localeCompare(
+          b.organisering.seksjoner?.[0]?.nomSeksjonName || ''
         )
-      case 'commonExternalProcessResponsible':
-        return (a.commonExternalProcessResponsible?.shortName || '').localeCompare(
-          b.commonExternalProcessResponsible?.shortName || ''
+      case 'fellesBehandlingsansvarlig':
+        return (a.fellesBehandlingsansvarlig?.shortName || '').localeCompare(
+          b.fellesBehandlingsansvarlig?.shortName || ''
         )
       case 'status':
         return (a.status || '').localeCompare(b.status || '')
@@ -83,10 +89,10 @@ export const SimpleProcessTable = (props: IProps) => {
     }
   }
 
-  const sortedData: IProcessShortWithEmail[] = sortTableData(
-    processesWithEmail,
+  const sortedData: IBehandlingShortWithEmail[] = sortTableData(
+    behandlingerWithEmail,
     comparator,
-    'name',
+    'navn',
     sort
   )
 
@@ -105,7 +111,7 @@ export const SimpleProcessTable = (props: IProps) => {
           variant='tertiary'
           size='xsmall'
           icon={<FileExcelIcon />}
-          onClick={() => handleExcelExport(processesWithEmail, title)}
+          onClick={() => handleExcelExport(behandlingerWithEmail, title)}
         >
           Eksportér
         </Button>
@@ -118,17 +124,17 @@ export const SimpleProcessTable = (props: IProps) => {
       >
         <Table.Header>
           <Table.Row>
-            <Table.ColumnHeader sortKey='name' sortable>
+            <Table.ColumnHeader sortKey='navn' sortable>
               Behandling
             </Table.ColumnHeader>
-            <Table.ColumnHeader sortKey='affiliation' sortable>
+            <Table.ColumnHeader sortKey='organisering' sortable>
               Avdeling
             </Table.ColumnHeader>
             <Table.ColumnHeader sortKey='seksjon' sortable>
               Seksjon
             </Table.ColumnHeader>
-            {showCommonExternalProcessResponsible && (
-              <Table.ColumnHeader sortKey='commonExternalProcessResponsible' sortable>
+            {showCommonExternalBehandlingResponsible && (
+              <Table.ColumnHeader sortKey='fellesBehandlingsansvarlig' sortable>
                 Felles behandlingsansvarlig
               </Table.ColumnHeader>
             )}
@@ -143,49 +149,51 @@ export const SimpleProcessTable = (props: IProps) => {
         <Table.Body>
           {sortedData.length === 0 ? (
             <Table.Row>
-              <Table.DataCell colSpan={showCommonExternalProcessResponsible ? 6 : 5}>
+              <Table.DataCell colSpan={showCommonExternalBehandlingResponsible ? 6 : 5}>
                 Ingen behandlinger
               </Table.DataCell>
             </Table.Row>
           ) : (
-            sortedData.map((process: IProcessShortWithEmail) => (
-              <Table.Row key={process.id}>
+            sortedData.map((behandling: IBehandlingShortWithEmail) => (
+              <Table.Row key={behandling.id}>
                 <Table.DataCell textSize='small'>
-                  <Link href={`/process/purpose/${process.purposes[0].code}/${process.id}`}>
-                    {processLabel(process)}
+                  <Link
+                    href={`/behandling/purpose/${behandling.behandlingsaktivitet[0].code}/${behandling.id}`}
+                  >
+                    {behandlingLabel(behandling)}
                   </Link>
                 </Table.DataCell>
                 <Table.DataCell textSize='small'>
-                  {process.affiliation.nomDepartmentId === null ? (
+                  {behandling.organisering.nomAvdelingId === null ? (
                     ''
                   ) : (
-                    <Link href={`/process/department/${process.affiliation.nomDepartmentId}`}>
-                      {process.affiliation.nomDepartmentName}
+                    <Link href={`/behandling/department/${behandling.organisering.nomAvdelingId}`}>
+                      {behandling.organisering.nomAvdelingNavn}
                     </Link>
                   )}
                 </Table.DataCell>
                 <Table.DataCell textSize='small'>
-                  {process.affiliation.seksjoner?.length > 0
-                    ? process.affiliation.seksjoner.map((s) => s.nomSeksjonName).join(', ')
+                  {behandling.organisering.seksjoner?.length > 0
+                    ? behandling.organisering.seksjoner.map((s) => s.nomSeksjonName).join(', ')
                     : ''}
                 </Table.DataCell>
-                {showCommonExternalProcessResponsible && (
+                {showCommonExternalBehandlingResponsible && (
                   <Table.DataCell textSize='small'>
-                    {process.commonExternalProcessResponsible === null ? (
+                    {behandling.fellesBehandlingsansvarlig === null ? (
                       ''
                     ) : (
-                      <Link href={`/thirdparty/${process.commonExternalProcessResponsible?.code}`}>
-                        {process.commonExternalProcessResponsible?.shortName}
+                      <Link href={`/thirdparty/${behandling.fellesBehandlingsansvarlig?.code}`}>
+                        {behandling.fellesBehandlingsansvarlig?.shortName}
                       </Link>
                     )}
                   </Table.DataCell>
                 )}
                 <Table.DataCell textSize='small'>
-                  {processStatusText(process.status)}
+                  {behandlingStatusText(behandling.status)}
                 </Table.DataCell>
                 <Table.DataCell textSize='small'>
-                  <Link href={'mailto: ' + process.lastModifiedEmail}>
-                    {process.lastModifiedEmail}
+                  <Link href={'mailto: ' + behandling.lastModifiedEmail}>
+                    {behandling.lastModifiedEmail}
                   </Link>
                 </Table.DataCell>
               </Table.Row>

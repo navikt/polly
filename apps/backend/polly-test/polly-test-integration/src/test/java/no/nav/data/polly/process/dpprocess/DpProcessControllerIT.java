@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess;
+package no.nav.data.polly.process.dpprocess; // TODO: no.nav.data.polly.behandling.dpprocess
 
 import no.nav.data.polly.IntegrationTestBase;
 import no.nav.data.polly.codelist.CodelistStaticService;
@@ -106,12 +106,12 @@ class DpProcessControllerIT extends IntegrationTestBase {
         assertThat(body).isEqualTo(DpProcessResponse.builder()
                 .name("name")
                 .dpProcessNumber(body.getDpProcessNumber())
-                .affiliation(affiliationResponse())
+                .affiliation(organiseringResponse())
                 .externalProcessResponsible(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, "SKATT"))
                 .start(LocalDate.now())
                 .end(LocalDate.now().plusDays(1))
                 .dataProcessingAgreement("Agreement 1")
-                .subDataProcessing(dataProcessingResponse())
+                .subDataProcessing(databehandlingResponse())
                 .purposeDescription("purpose description")
                 .description("description")
                 .art9(true)
@@ -123,12 +123,12 @@ class DpProcessControllerIT extends IntegrationTestBase {
     private DpProcessRequest createDpProcessRequest() {
         return DpProcessRequest.builder()
                 .name("name")
-                .affiliation(affiliationRequest())
+                .affiliation(organiseringRequest())
                 .externalProcessResponsible("SKATT")
                 .start(LocalDate.now().toString())
                 .end(LocalDate.now().plusDays(1).toString())
                 .dataProcessingAgreement("Agreement 1")
-                .subDataProcessing(dataProcessingRequest())
+                .subDataProcessing(databehandlingRequest())
                 .purposeDescription("purpose description")
                 .description("description")
                 .art9(true)

@@ -13,13 +13,17 @@ import {
   getDatabehandler,
   updateDatabehandler,
 } from '../../api/DatabehandlerApi'
-// TODO: databehandler (getProcessesByProcessor)
-import { getProcessesByProcessor, getResourceById, getResourcesByIds } from '../../api/GetAllApi'
+// TODO: databehandler (getBehandlingerByDatabehandler)
 import {
+  getBehandlingerByDatabehandler,
+  getResourceById,
+  getResourcesByIds,
+} from '../../api/GetAllApi'
+import {
+  IBehandling,
   IDatabehandler,
   IDatabehandlerFormValues,
   IPageResponse,
-  IProcess,
   ITeamResource,
   TRANSFER_GROUNDS_OUTSIDE_EU_OTHER,
 } from '../../constants'
@@ -35,7 +39,7 @@ import DataText from '../common/DataText'
 import { boolToText } from '../common/Radio'
 import DatabehandlerModal from './DatabehandlerModal'
 import { DeleteDatabehandlerModal } from './DeleteDatabehandlerModal'
-import RelatedProcessesTable from './components/RelatedProcessesTable'
+import RelatedBehandlingerTable from './components/RelatedBehandlingerTable'
 
 const DatabehandlerView = () => {
   const user: IUserContext = useContext(UserContext)
@@ -43,7 +47,7 @@ const DatabehandlerView = () => {
 
   const [isLoading, setIsLoading] = useState<boolean>(true)
   const [currentDatabehandler, setCurrentDatabehandler] = useState<IDatabehandler>()
-  const [relatedProcesses, setRelatedProcess] = useState<IProcess[]>([])
+  const [relatedBehandlinger, setRelatedBehandling] = useState<IBehandling[]>([])
   const [showEditDatabehandlerModal, setShowEditDatabehandlerModal] = useState<boolean>(false)
   const [showDeleteDatabehandlerModal, setShowDeleteDatabehandlerModal] = useState<boolean>(false)
   const [avtaleeier, setAvtaleeier] = useState<ITeamResource>()
@@ -62,7 +66,7 @@ const DatabehandlerView = () => {
   useEffect(() => {
     ;(async () => {
       if (params.id && showDeleteDatabehandlerModal) {
-        const response: IPageResponse<IProcess> = await getProcessesByProcessor(params.id)
+        const response: IPageResponse<IBehandling> = await getBehandlingerByDatabehandler(params.id)
         setUsageCount(response.numberOfElements)
       }
     })()
@@ -110,7 +114,7 @@ const DatabehandlerView = () => {
       if (params.id) {
         setIsLoading(true)
         setCurrentDatabehandler(await getDatabehandler(params.id))
-        setRelatedProcess((await getProcessesByProcessor(params.id)).content)
+        setRelatedBehandling((await getBehandlingerByDatabehandler(params.id)).content)
         setIsLoading(false)
       }
     })()
@@ -249,7 +253,7 @@ const DatabehandlerView = () => {
             usageCount={usageCount}
           />
           <div>
-            <RelatedProcessesTable relatedProcesses={relatedProcesses} />
+            <RelatedBehandlingerTable relatedBehandlinger={relatedBehandlinger} />
           </div>
         </>
       )}

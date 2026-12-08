@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,9 +11,9 @@ import lombok.experimental.FieldNameConstants;
 import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.Validated;
 import no.nav.data.polly.codelist.domain.ListName;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.NomData;
-import no.nav.data.polly.process.domain.sub.nomSeksjon;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.NomData;
+import no.nav.data.polly.behandling.domain.sub.nomSeksjon;
 
 import java.util.List;
 
@@ -27,57 +27,57 @@ import static no.nav.data.common.utils.StringUtils.toUpperCaseAndTrim;
 @AllArgsConstructor
 @NoArgsConstructor
 @FieldNameConstants
-public class AffiliationRequest implements Validated {
+public class OrganiseringRequest implements Validated {
 
     @Schema(description = "Codelist DEPARTMENT")
-    private String department;
-    private String nomDepartmentId;
-    private String nomDepartmentName;
+    private String department; // TODO: Skal slettes
+    private String nomAvdelingId;
+    private String nomAvdelingNavn;
     private List<nomSeksjon> seksjoner;
     private List<NomData> fylker;
     private List<NomData> navKontorer;
-    @Singular
+    @Singular("enLinja")
     @Schema(description = "Codelist SUB_DEPARTMENT")
-    private List<String> subDepartments;
-    @Singular
-    private List<String> productTeams;
-    @Singular
+    private List<String> linja;
+    @Singular("etTeam")
+    private List<String> team;
+    @Singular("etSystem")
     @Schema(description = "Codelist SYSTEM")
-    private List<String> products;
-    @Singular
+    private List<String> system;
+    @Singular("enAvsender")
     @Schema(description = "Codelist SYSTEM")
-    private List<String> disclosureDispatchers; // TODO: avsendere
+    private List<String> avsender;
 
     @Override
     public void format() {
         setDepartment(toUpperCaseAndTrim(getDepartment()));
-        setNomDepartmentId(getNomDepartmentId());
-        setNomDepartmentName(getNomDepartmentName());
-        setSubDepartments(formatListToUppercase(getSubDepartments()));
-        setProductTeams(formatList(getProductTeams()));
-        setProducts(formatListToUppercase(getProducts()));
-        setDisclosureDispatchers(formatListToUppercase(getDisclosureDispatchers()));
+        setNomAvdelingId(getNomAvdelingId());
+        setNomAvdelingNavn(getNomAvdelingNavn());
+        setLinja(formatListToUppercase(getLinja()));
+        setTeam(formatList(getTeam()));
+        setSystem(formatListToUppercase(getSystem()));
+        setAvsender(formatListToUppercase(getAvsender()));
     }
 
     @Override
     public void validate(FieldValidator validator) {
         validator.checkCodelist(Fields.department, department, ListName.DEPARTMENT);
-        subDepartments.forEach(sd -> validator.checkCodelist(Fields.subDepartments, sd, ListName.SUB_DEPARTMENT));
-        products.forEach(product -> validator.checkCodelist(Fields.products, product, ListName.SYSTEM));
+        linja.forEach(sd -> validator.checkCodelist(Fields.linja, sd, ListName.SUB_DEPARTMENT));
+        system.forEach(s -> validator.checkCodelist(Fields.system, s, ListName.SYSTEM));
     }
     
-    public Affiliation convertToAffiliation() {
-        return Affiliation.builder()
+    public Organisering convertToOrganisering() {
+        return Organisering.builder()
                 .department(getDepartment())
-                .nomDepartmentId(getNomDepartmentId())
-                .nomDepartmentName(getNomDepartmentName())
+                .nomAvdelingId(getNomAvdelingId())
+                .nomAvdelingNavn(getNomAvdelingNavn())
                 .seksjoner(copyOf(getSeksjoner()))
                 .fylker(copyOf(getFylker()))
                 .navKontorer(copyOf(getNavKontorer()))
-                .subDepartments(copyOf(getSubDepartments()))
-                .productTeams(copyOf(getProductTeams()))
-                .products(copyOf(getProducts()))
-                .disclosureDispatchers(copyOf(getDisclosureDispatchers()))
+                .linja(copyOf(getLinja()))
+                .team(copyOf(getTeam()))
+                .system(copyOf(getSystem()))
+                .avsender(copyOf(getAvsender()))
                 .build();
     }
 

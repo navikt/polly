@@ -2,24 +2,24 @@ import { FieldArray, FieldArrayRenderProps, FormikProps } from 'formik'
 import { useContext } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
-import { getProcessesByPurpose, searchProcess } from '../../api/GetAllApi'
-import { IProcess, IProcessShort, IUtleveringFormValues } from '../../constants'
+import { getBehandlingerByBehandlingsaktivitet, searchBehandling } from '../../api/GetAllApi'
+import { IBehandling, IBehandlingShort, IUtleveringFormValues } from '../../constants'
 import CustomSearchSelect from './AsyncSelectComponents'
 import { renderTagList } from './TagList'
 
-type TSelectProcessProps = {
+type TSelectBehandlingProps = {
   formikBag: FormikProps<IUtleveringFormValues>
   inputId?: string
   hasError?: boolean
 }
 
-const SelectProcess = (props: TSelectProcessProps) => {
+const SelectBehandling = (props: TSelectBehandlingProps) => {
   const { formikBag, inputId, hasError } = props
   const { utils: codelistUtils } = useContext(CodelistContext)
 
-  const useSearchProcessOptions = async (searchParam: string): Promise<IProcess[]> => {
+  const useSearchBehandlingOptions = async (searchParam: string): Promise<IBehandling[]> => {
     if (searchParam && searchParam.length > 2) {
-      const behandlinger: IProcess[] = (await searchProcess(searchParam)).content
+      const behandlinger: IBehandling[] = (await searchBehandling(searchParam)).content
 
       const purposes: ICode[] = codelistUtils
         .getCodes(EListName.PURPOSE)
@@ -27,26 +27,27 @@ const SelectProcess = (props: TSelectProcessProps) => {
           (code: ICode) => code.shortName.toLowerCase().indexOf(searchParam.toLowerCase()) >= 0
         )
 
-      const processesPromise: Promise<any>[] = []
+      const behandlingerPromise: Promise<any>[] = []
 
       for (let i = 0; i < purposes.length; i++) {
-        processesPromise.push(getProcessesByPurpose(purposes[i].code))
+        behandlingerPromise.push(getBehandlingerByBehandlingsaktivitet(purposes[i].code))
       }
 
-      let searchResult: IProcess[] = [
+      let searchResult: IBehandling[] = [
         ...behandlinger,
-        ...(await Promise.all(processesPromise))
+        ...(await Promise.all(behandlingerPromise))
           .map((value) => value.content)
           .flatMap((value) => value),
       ]
 
       searchResult = searchResult
         .filter(
-          (p1: IProcess, index: number, self) => index === self.findIndex((p2) => p2.id === p1.id)
+          (p1: IBehandling, index: number, self) =>
+            index === self.findIndex((p2) => p2.id === p1.id)
         )
         .filter(
-          (p1: IProcess) =>
-            !formikBag.values.processes.map((value: IProcessShort) => value.id).includes(p1.id)
+          (p1: IBehandling) =>
+            !formikBag.values.processes.map((value: IBehandlingShort) => value.id).includes(p1.id)
         )
 
       const OptionList = searchResult.map((behandling) => {
@@ -55,11 +56,13 @@ const SelectProcess = (props: TSelectProcessProps) => {
           value: behandling.id,
           label:
             'B' +
-            behandling.number +
+            behandling.behandlingsnummer +
             ' ' +
-            (behandling.purposes !== undefined ? behandling.purposes[0].shortName : '') +
+            (behandling.behandlingsaktivitet !== undefined
+              ? behandling.behandlingsaktivitet[0].shortName
+              : '') +
             ': ' +
-            behandling.name,
+            behandling.navn,
         }
       })
 
@@ -81,7 +84,7 @@ const SelectProcess = (props: TSelectProcessProps) => {
               inputId={inputId}
               instanceId={inputId}
               hasError={hasError}
-              loadOptions={useSearchProcessOptions}
+              loadOptions={useSearchBehandlingOptions}
               onChange={(value: any) => {
                 if (value) {
                   arrayHelpers.form.setFieldValue('processes', [
@@ -97,8 +100,13 @@ const SelectProcess = (props: TSelectProcessProps) => {
             <div className='mt-2 flex flex-wrap gap-2'>
               {renderTagList(
                 formikBag.values.processes.map(
-                  (process: IProcessShort) =>
-                    'B' + process.number + ' ' + process.purposes[0].shortName + ': ' + process.name
+                  (behandling: IBehandlingShort) =>
+                    'B' +
+                    behandling.behandlingsnummer +
+                    ' ' +
+                    behandling.behandlingsaktivitet[0].shortName +
+                    ': ' +
+                    behandling.navn
                 ),
                 arrayHelpers
               )}
@@ -110,4 +118,4 @@ const SelectProcess = (props: TSelectProcessProps) => {
   )
 }
 
-export default SelectProcess
+export default SelectBehandling

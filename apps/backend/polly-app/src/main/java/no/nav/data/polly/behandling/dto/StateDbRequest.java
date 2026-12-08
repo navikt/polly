@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import java.util.List;
 
@@ -7,24 +7,24 @@ import org.jspecify.annotations.Nullable;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessField;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessState;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingField;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingState;
 
 @Data
 @Builder
 @AllArgsConstructor
 public class StateDbRequest {
 
-    private final ProcessField processField;
-    private final ProcessState processState;
+    private final BehandlingField behandlingField;
+    private final BehandlingState behandlingState;
     @Nullable
-    private final String department;
+    private final String nomAvdelingId;
     @Nullable
     private final String seksjonId;
     @Nullable
     private final List<String> teamIds;
     @Nullable
-    private final ProcessStatus status;
+    private final BehandlingsStatus status;
 
 }

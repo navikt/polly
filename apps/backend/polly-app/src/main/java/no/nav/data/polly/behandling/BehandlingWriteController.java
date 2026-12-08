@@ -1,4 +1,4 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -8,12 +8,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.exceptions.ValidationException;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.dto.ProcessRequest;
-import no.nav.data.polly.process.dto.ProcessRequestValidator;
-import no.nav.data.polly.process.dto.ProcessResponse;
-import no.nav.data.polly.process.dto.ProcessRevisionRequest;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.dto.BehandlingRequest;
+import no.nav.data.polly.behandling.dto.BehandlingRequestValidator;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
+import no.nav.data.polly.behandling.dto.BehandlingRevisionRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,38 +30,38 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@Tag(name = "Process", description = "REST API for Process")
-@RequestMapping("/process")
+@Tag(name = "Behandling", description = "REST API for Behandling")
+@RequestMapping("/behandling")
 @RequiredArgsConstructor
 @Transactional
-public class ProcessWriteController {
+public class BehandlingWriteController {
 
     // TODO: Implementerer ikke controller → service → DB. Flytt all forretningslogikk, *Repository-aksess og @Transactional til tjenestelaget.
     
-    private final ProcessService service;
-    private final ProcessRequestValidator requestValidator;
-    private final ProcessRepository repository;
+    private final BehandlingService service;
+    private final BehandlingRequestValidator requestValidator;
+    private final BehandlingRepository repository;
 
-    @Operation(summary = "Create Processes")
-    @ApiResponse(responseCode = "201", description = "Processes to be created successfully accepted")
+    @Operation(summary = "Create Behandling")
+    @ApiResponse(responseCode = "201", description = "Behandling to be created successfully accepted")
     @PostMapping
-    public ResponseEntity<ProcessResponse> createProcess(@RequestBody ProcessRequest request) {
-        log.info("Received requests to create Process");
+    public ResponseEntity<BehandlingResponse> createBehandling(@RequestBody BehandlingRequest request) {
+        log.info("Received requests to create Behandling");
 
         requestValidator.validateRequest(request, false);
 
-        request.setNewProcessNumber(repository.nextProcessNumber());
-        Process process = new Process().copyFieldsFrom(request);
-        service.setOverordnetBehandlingAndUpdateAktivitet(process, request, null);
-        process = service.save(process);
-        return new ResponseEntity<>(process.convertToResponseWithPoliciesAndUnderordnetBehandlinger(), HttpStatus.CREATED);
+        request.setNyttBehandlingsnummer(repository.nextBehandlingsnummer());
+        Behandling behandling = new Behandling().copyFieldsFrom(request);
+        service.setOverordnetBehandlingAndUpdateAktivitet(behandling, request, null);
+        behandling = service.save(behandling);
+        return new ResponseEntity<>(behandling.convertToResponseWithPoliciesAndUnderordnetBehandlinger(), HttpStatus.CREATED);
     }
 
-    @Operation(summary = "Update Process")
-    @ApiResponse(description = "Process updated")
+    @Operation(summary = "Update Behandling")
+    @ApiResponse(description = "Behandling updated")
     @PutMapping("/{id}")
-    public ResponseEntity<ProcessResponse> updateProcess(@PathVariable UUID id, @Valid @RequestBody ProcessRequest request) {
-        log.debug("Received request to update Process with id={}", id);
+    public ResponseEntity<BehandlingResponse> updateBehandling(@PathVariable UUID id, @Valid @RequestBody BehandlingRequest request) {
+        log.debug("Received request to update Behandling with id={}", id);
         if (!Objects.equals(id, request.getIdAsUUID())) {
             throw new ValidationException(String.format("id mismatch in request %s and path %s", request.getId(), id));
         }
@@ -70,14 +70,14 @@ public class ProcessWriteController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ProcessResponse> deleteProcessById(@PathVariable UUID id, @RequestParam(required = false) Integer version) {
-        log.info("Received a request to delete Process with id={} and version={}", id, version);
+    public ResponseEntity<BehandlingResponse> deleteBehandlingById(@PathVariable UUID id, @RequestParam(required = false) Integer version) {
+        log.info("Received a request to delete Behandling with id={} and version={}", id, version);
         return ResponseEntity.ok(service.deleteById(id, version).convertToResponse());
     }
 
-    @Operation(summary = "Set revision for processe(s)")
+    @Operation(summary = "Set revision for behandling(er)")
     @PostMapping("/revision")
-    public void requireRevision(@RequestBody ProcessRevisionRequest request) {
+    public void requireRevision(@RequestBody BehandlingRevisionRequest request) {
         log.info("Request for revision {}", request);
         request.validateFieldsAndThrow();
 

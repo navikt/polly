@@ -8,8 +8,8 @@ import { getDpProcessByDepartment } from '@/api/DpProcessApi'
 import { getAvdelingByNomId, getSeksjonerForNomAvdeling } from '@/api/NomApi'
 import { getUtleveringByAvdeling } from '@/api/UtleveringApi'
 import {
-  EProcessStatus,
-  EProcessStatusFilter,
+  EBehandlingsStatus,
+  EBehandlingsStatusFilter,
   IDashboardData,
   IDepartmentDashCount,
   IDpProcess,
@@ -18,11 +18,11 @@ import {
   IUtlevering,
 } from '@/constants'
 import { EListName } from '@/constants/codelistConstant'
+import BehandlingList from '../Behandling/BehandlingList'
 import Charts from '../Charts/Charts'
+import BehandlingUtleveringTabs from '../Dashboard/BehandlingUtleveringTabs'
 import DashboardBreadcrumbs from '../Dashboard/DashboardBreadcrumbs'
-import ProcessUtleveringTabs from '../Dashboard/ProcessUtleveringTabs'
 import Seksjoner from '../Dashboard/Seksjoner'
-import ProcessList from '../Process/ProcessList'
 import { PageHeader } from '../common/PageHeader'
 
 export enum ESection {
@@ -49,10 +49,10 @@ export const listNameForSection = (section: ESection) => {
 export type TPathParams = {
   section: ESection
   code: string
-  processId?: string
+  behandlingId?: string
 }
 
-const ProcessPage = () => {
+const BehandlingPage = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [chartData, setChartData] = useState<IDepartmentDashCount>()
   const [dashboardData, setDashboardData] = useState<IDashboardData>()
@@ -65,11 +65,11 @@ const ProcessPage = () => {
   const [utleveringData, setUtleveringData] = useState<IUtlevering[]>([])
   const [dpProcessData, setDpProcessData] = useState<IDpProcess[]>([])
   const searchParams = useSearchParams()
-  const filter = (searchParams.get('filter') as EProcessStatus) || undefined
+  const filter = (searchParams.get('filter') as EBehandlingsStatus) || undefined
   const tab = searchParams.get('tab') || undefined
   const avdeling = searchParams.get('avdeling') || undefined
   const params = useParams<TPathParams>()
-  const { section, code, processId } = params
+  const { section, code, behandlingId } = params
   const isNoDepartment = section === ESection.department && code === 'Ingen avdeling'
   const departmentCode = isNoDepartment ? '' : (code ?? '')
 
@@ -77,7 +77,7 @@ const ProcessPage = () => {
     if (section === ESection.department) {
       ;(async () => {
         setIsLoading(true)
-        const res = await getDashboard(EProcessStatusFilter.All)
+        const res = await getDashboard(EBehandlingsStatusFilter.All)
         if (res) {
           setChartData(res.departments.find((d) => d.department === departmentCode))
           setDashboardData(res)
@@ -109,7 +109,7 @@ const ProcessPage = () => {
       ;(async () => {
         setIsLoading(true)
         const [res, seksjonerForAvdeling, avdelingData] = await Promise.all([
-          getDashboard(EProcessStatusFilter.All),
+          getDashboard(EBehandlingsStatusFilter.All),
           getSeksjonerForNomAvdeling(avdeling),
           getAvdelingByNomId(avdeling),
         ])
@@ -154,10 +154,10 @@ const ProcessPage = () => {
         {section && code && (
           <div>
             {section !== ESection.department && (
-              <ProcessList
+              <BehandlingList
                 code={code}
                 listName={listNameForSection(section)}
-                processId={processId}
+                behandlingId={behandlingId}
                 filter={filter}
                 section={section}
                 isEditable={true}
@@ -205,13 +205,13 @@ const ProcessPage = () => {
                     </LocalAlert.Content>
                   </LocalAlert>
                 )}
-                <ProcessUtleveringTabs
+                <BehandlingUtleveringTabs
                   utleveringData={utleveringData}
                   setUtleveringData={setUtleveringData}
                   dpProcessData={dpProcessData}
                   code={departmentCode}
                   listName={listNameForSection(section)}
-                  processId={processId}
+                  behandlingId={behandlingId}
                   filter={filter}
                   section={section}
                   isEditable={true}
@@ -232,7 +232,7 @@ const ProcessPage = () => {
                             return seksjonChart ? (
                               <Charts
                                 chartData={seksjonChart}
-                                processStatus={EProcessStatusFilter.All}
+                                behandlingStatus={EBehandlingsStatusFilter.All}
                                 type={ESection.seksjon}
                                 seksjonId={selectedSeksjonId}
                                 departmentCode={departmentCode}
@@ -242,7 +242,7 @@ const ProcessPage = () => {
                         : chartData && (
                             <Charts
                               chartData={chartData}
-                              processStatus={EProcessStatusFilter.All}
+                              behandlingStatus={EBehandlingsStatusFilter.All}
                               departmentCode={departmentCode}
                               type={ESection.department}
                             />
@@ -261,7 +261,7 @@ const ProcessPage = () => {
                 {seksjonChartData && (
                   <Charts
                     chartData={seksjonChartData}
-                    processStatus={EProcessStatusFilter.All}
+                    behandlingStatus={EBehandlingsStatusFilter.All}
                     type={ESection.seksjon}
                     seksjonId={code}
                   />
@@ -291,4 +291,4 @@ const ProcessPage = () => {
   )
 }
 
-export default ProcessPage
+export default BehandlingPage

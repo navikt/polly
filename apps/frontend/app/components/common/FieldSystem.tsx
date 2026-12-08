@@ -2,19 +2,29 @@ import { UNSAFE_Combobox as Combobox } from '@navikt/ds-react'
 import { FieldArray, FieldArrayRenderProps, FormikProps } from 'formik'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { IDpProcessFormValues, IProcessFormValues } from '../../constants'
+import {
+  IBehandlingFormValues,
+  IDpProcessFormValues,
+  IOrganiseringFormValues,
+} from '../../constants'
 
 type TFieldProductsProps = {
-  formikBag: FormikProps<IProcessFormValues> | FormikProps<IDpProcessFormValues>
+  formikBag: FormikProps<IBehandlingFormValues> | FormikProps<IDpProcessFormValues>
+  /** 'organisering' for behandling, 'affiliation' for DpProcess */
+  fieldName?: 'organisering' | 'affiliation'
   codelistUtils: ICodelistProps
 }
 
-const FieldProduct = (props: TFieldProductsProps) => {
+const FieldSystem = (props: TFieldProductsProps) => {
   const { formikBag, codelistUtils } = props
+  const fieldName = props.fieldName ?? 'organisering'
+  const organisering = (formikBag.values as unknown as Record<string, IOrganiseringFormValues>)[
+    fieldName
+  ]
 
   return (
     <FieldArray
-      name='affiliation.products'
+      name={`${fieldName}.system`}
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <div className='w-full'>
           <Combobox
@@ -24,22 +34,20 @@ const FieldProduct = (props: TFieldProductsProps) => {
             options={codelistUtils
               .getParsedOptions(EListName.SYSTEM)
               .map((code) => ({ label: code.label, value: code.id }))}
-            selectedOptions={formikBag.values.affiliation.products.map((product: string) => ({
+            selectedOptions={organisering.system.map((product: string) => ({
               label: codelistUtils.getShortname(EListName.SYSTEM, product),
               value: product,
             }))}
             onToggleSelected={(option, isSelected) => {
               if (isSelected) {
-                arrayHelpers.form.setFieldValue('affiliation.products', [
-                  ...formikBag.values.affiliation.products,
+                arrayHelpers.form.setFieldValue(`${fieldName}.system`, [
+                  ...organisering.system,
                   option,
                 ])
               } else {
                 arrayHelpers.form.setFieldValue(
-                  'affiliation.products',
-                  formikBag.values.affiliation.products.filter(
-                    (product: string) => product !== option
-                  )
+                  `${fieldName}.system`,
+                  organisering.system.filter((product: string) => product !== option)
                 )
               }
             }}
@@ -50,4 +58,4 @@ const FieldProduct = (props: TFieldProductsProps) => {
   )
 }
 
-export default FieldProduct
+export default FieldSystem

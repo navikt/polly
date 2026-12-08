@@ -7,7 +7,7 @@ import no.nav.data.polly.codelist.dto.CodelistUsageResponse;
 import no.nav.data.polly.codelist.dto.ReplaceCodelistRequest;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import org.junit.jupiter.api.BeforeEach;
@@ -197,11 +197,10 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
         InformationType arbeidsforhold = createInformationType("ARBEIDSFORHOLD", "POL", "AA_REG", "ARBEIDSFORHOLD", "ARBEIDSGIVER");
         informationTypeRepository.saveAll(List.of(sivilstand, arbeidsforhold));
 
-        Process dagpengerSaksbehandling = createProcess("Saksbehandling", "DAGPENGER", "YTA", "NAY",
-                List.of(createLegalBasis("ART61E", "FTRL", "§ 2-1"), createLegalBasis("ART92A", "FTRL", "§ 2-1")), "TPS", "SKATTEETATEN", "OTHER");
-        Process dagpengerAnalyse = createProcess("Analyse", "BARNETRYGD", "YTA", "NAY", List.of(createLegalBasis("ART61E", "FTRL", "§ 12-4")), "AA_REG", "ARBEIDSGIVER",
-                "APPROVED_THIRD_COUNTRY");
-        processRepository.saveAll(List.of(dagpengerSaksbehandling, dagpengerAnalyse));
+        Behandling dagpengerSaksbehandling = createBehandling("Saksbehandling", "DAGPENGER", "YTA", "NAY",
+                List.of(createLegalBasis("ART61E", "FTRL", "§ 2-1"), createLegalBasis("ART92A", "FTRL", "§ 2-1")), "TPS", "SKATTEETATEN");
+        Behandling dagpengerAnalyse = createBehandling("Analyse", "BARNETRYGD", "YTA", "NAY", List.of(createLegalBasis("ART61E", "FTRL", "§ 12-4")), "AA_REG", "ARBEIDSGIVER");
+        behandlingRepository.saveAll(List.of(dagpengerSaksbehandling, dagpengerAnalyse));
 
         Policy dagpengerBruker = createPolicy("DAGPENGER", "BRUKER", List.of(createLegalBasis("ART61E", "FTRL", "§ 2-1")));
         Policy barnetrygdBruker = createPolicy("BARNETRYGD", "BRUKER", List.of(createLegalBasis("ART61E", "FTRL", "§ 2-1")));
@@ -215,8 +214,8 @@ public class CodeUsageControllerIT extends IntegrationTestBase {
 
         policyRepository.saveAll(List.of(dagpengerBruker, barnetrygdBruker));
 
-        DpProcess skattDpProcess = createDpProcess("YTA", "NAY", "TPS", "SKATTEETATEN", "OTHER");
-        DpProcess arbeidsgiverDpProcess = createDpProcess("OTHER_DEP", "NAY", "AA_REG", "ARBEIDSGIVER", "APPROVED_THIRD_COUNTRY");
+        DpProcess skattDpProcess = createDpProcess("YTA", "NAY", "TPS", "SKATTEETATEN");
+        DpProcess arbeidsgiverDpProcess = createDpProcess("OTHER_DEP", "NAY", "AA_REG", "ARBEIDSGIVER");
 
         dpProcessRepository.saveAll(List.of(skattDpProcess, arbeidsgiverDpProcess));
 

@@ -19,51 +19,51 @@ const GROUPS: IGroup[] = [
   {
     label: 'Organisering',
     fields: [
-      { value: 'AFFILIATION_DEPARTMENT', label: 'Avdeling' },
-      { value: 'AFFILIATION_SUB_DEPARTMENTS', label: 'Linja' },
-      { value: 'AFFILIATION_PRODUCT_TEAMS', label: 'Team (Oppslag i Teamkatalogen)' },
-      { value: 'COMMON_EXTERNAL_PROCESS_RESPONSIBLE', label: 'Felles behandlingsansvarlig' },
+      { value: 'ORGANISERING_AVDELING', label: 'Avdeling' },
+      { value: 'ORGANISERING_LINJA', label: 'Linja' },
+      { value: 'ORGANISERING_TEAM', label: 'Team (Oppslag i Teamkatalogen)' },
+      { value: 'FELLES_BEHANDLINGSANSVARLIG', label: 'Felles behandlingsansvarlig' },
     ],
   },
   {
     label: 'Behandlingsgrunnlag for hele behandlingen',
-    fields: [{ value: 'LEGAL_BASES', label: 'Behandlingsgrunnlag for hele behandlingen' }],
+    fields: [{ value: 'BEHANDLINGSGRUNNLAG', label: 'Behandlingsgrunnlag for hele behandlingen' }],
   },
   {
     label: 'Automatisering og profilering',
     fields: [
       {
-        value: 'AUTOMATIC_PROCESSING',
+        value: 'HELAUTOMATISK_BEHANDLING',
         label:
           'Treffes det et vedtak eller en avgjørelse som er basert på helautomatisert behandling?',
       },
-      { value: 'PROFILING', label: 'Benyttes profilering' },
+      { value: 'BENYTTES_PROFILERING', label: 'Benyttes profilering' },
     ],
   },
   {
     label: 'Kunstig intelligens',
     fields: [
       {
-        value: 'AI_IN_USE',
+        value: 'BENYTTES_KI',
         label: 'Benyttes det KI-systemer for å gjennomføre behandlingen?',
       },
       {
-        value: 'AI_REUSING_PERSONAL_INFORMATION',
+        value: 'GJENBRUKES_PERSONOPPLYSNINGER',
         label: 'Gjenbrukes personopplysningene til å utvikle KI-systemer?',
       },
     ],
   },
   {
     label: 'Databehandler',
-    fields: [{ value: 'DATA_PROCESSING', label: 'Benyttes databehandler(e)' }],
+    fields: [{ value: 'DATABEHANDLING', label: 'Benyttes databehandler(e)' }],
   },
   {
     label: 'Lagringsbehov',
-    fields: [{ value: 'RETENTION', label: 'Lagringsbehov' }],
+    fields: [{ value: 'LAGRINGSBEHOV', label: 'Lagringsbehov' }],
   },
   {
     label: 'Personkonsekvensvurdering (PVK)',
-    fields: [{ value: 'DPIA', label: 'Er det behov for PVK?' }],
+    fields: [{ value: 'PVK', label: 'Er det behov for PVK?' }],
   },
 ]
 
@@ -106,13 +106,13 @@ const getFieldChangeSummary = async (
   to: string
 ): Promise<IFieldChangeSummary> => {
   return (
-    await axios.get<IFieldChangeSummary>(`${env.pollyBaseUrl}/process/fieldchanges`, {
+    await axios.get<IFieldChangeSummary>(`${env.pollyBaseUrl}/behandling/fieldchanges`, {
       params: { field, from, to },
     })
   ).data
 }
 
-export const ProcessChangesPage = () => {
+export const BehandlingChangesPage = () => {
   const [groupLabel, setGroupLabel] = useState(ALL_LABEL)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')

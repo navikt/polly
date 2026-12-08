@@ -20,9 +20,7 @@ const ThirdPartiesDpProcessTable = ({ dpProcesses }: TTableDpProcessType) => {
 
   useEffect(() => {
     ;(async () => {
-      const teamIds: string[] = dpProcesses
-        .map((dp: IDpProcess) => dp.affiliation.productTeams)
-        .flat()
+      const teamIds: string[] = dpProcesses.map((dp: IDpProcess) => dp.affiliation.team).flat()
       const teamsPromises: Promise<ITeam>[] = []
       teamIds.forEach((id) => teamsPromises.push((async () => await getTeam(id))()))
       const totalResponse: ITeam[] = await Promise.all(teamsPromises)
@@ -53,12 +51,12 @@ const ThirdPartiesDpProcessTable = ({ dpProcesses }: TTableDpProcessType) => {
           <Cell>{<RouteLink href={`/dpprocess/${row.id}`}>{row.name}</RouteLink>}</Cell>
           <Cell>{row.description}</Cell>
           <Cell>
-            <RouteLink href={`/process/department/${row.affiliation.nomDepartmentId}`}>
-              {row.affiliation.nomDepartmentName}
+            <RouteLink href={`/behandling/department/${row.affiliation.nomAvdelingId}`}>
+              {row.affiliation.nomAvdelingNavn}
             </RouteLink>
           </Cell>
           <Cell>
-            {row.affiliation.productTeams.map((productTeam: string) => (
+            {row.affiliation.team.map((productTeam: string) => (
               <Fragment key={productTeam}>
                 <RouteLink href={`/team/${productTeam}`}>
                   {productTeams?.get(productTeam)?.id === productTeam &&

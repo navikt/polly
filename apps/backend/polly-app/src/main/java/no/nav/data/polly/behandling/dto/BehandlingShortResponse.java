@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import no.nav.data.common.rest.ChangeStampResponse;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,18 +20,18 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"id", "name", "number", "description", "purposes", "affiliation", "commonExternalProcessResponsible", "status", "changeStamp"})
-public class ProcessShortResponse {
+@JsonPropertyOrder({"id", "navn", "behandlingsnummer", "formal", "behandlingsaktivitet", "organisering", "fellesBehandlingsansvarlig", "status", "changeStamp"})
+public class BehandlingShortResponse {
 
     private UUID id;
-    private String name;
-    private int number;
-    private String description;
-    private List<CodelistResponse> purposes;
-    private AffiliationResponse affiliation;
-    private CodelistResponse commonExternalProcessResponsible;
-    private ProcessStatus status;
-    private LocalDate end;
+    private String navn;
+    private int behandlingsnummer;
+    private String formal;
+    private List<CodelistResponse> behandlingsaktivitet;
+    private OrganiseringResponse organisering;
+    private CodelistResponse fellesBehandlingsansvarlig;
+    private BehandlingsStatus status;
+    private LocalDate gyldigTil;
     private ChangeStampResponse changeStamp;
     private BehandlingsNivaa behandlingsNivaa;
 

@@ -9,8 +9,8 @@ import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.dto.PolicyRequest;
 import no.nav.data.polly.policy.dto.PolicyResponse;
 import no.nav.data.polly.policy.PolicyController.PolicyPage;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,11 +42,11 @@ class PolicyControllerIT extends IntegrationTestBase {
     
     @BeforeEach
     void setUp() {
-        processRepository.save(Process.builder().id(PROCESS_ID_1)
-                .data(ProcessData.builder().purpose(PURPOSE_CODE1).name(PROCESS_NAME_1).start(LocalDate.now()).end(LocalDate.now()).build())
+        behandlingRepository.save(Behandling.builder().id(BEHANDLING_ID_1)
+                .data(BehandlingData.builder().enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1).gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                 .build());
-        processRepository.save(Process.builder().id(PROCESS_ID_2)
-                .data(ProcessData.builder().purpose(PURPOSE_CODE1).name(PROCESS_NAME_1 + " 2nd").start(LocalDate.now()).end(LocalDate.now()).build())
+        behandlingRepository.save(Behandling.builder().id(BEHANDLING_ID_2)
+                .data(BehandlingData.builder().enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1 + " 2nd").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                 .build());
     }
 
@@ -57,7 +57,7 @@ class PolicyControllerIT extends IntegrationTestBase {
                 POLICY_REST_ENDPOINT, HttpMethod.POST, new HttpEntity<>(requestList), PolicyPage.class);
         assertThat(createEntity.getBody(), notNullValue());
         assertThat(policyRepository.count(), is(1L));
-        assertPolicy(createEntity.getBody().getContent().get(0), PROCESS_NAME_1, INFORMATION_TYPE_NAME);
+        assertPolicy(createEntity.getBody().getContent().get(0), BEHANDLING_NAVN_1, INFORMATION_TYPE_NAME);
     }
 
     @Test
@@ -129,7 +129,7 @@ class PolicyControllerIT extends IntegrationTestBase {
                 PolicyResponse.class);
         assertThat(getEntity.getStatusCode(), is(HttpStatus.OK));
         assertThat(getEntity.getBody(), notNullValue());
-        assertPolicy(getEntity.getBody(), PROCESS_NAME_1, INFORMATION_TYPE_NAME);
+        assertPolicy(getEntity.getBody(), BEHANDLING_NAVN_1, INFORMATION_TYPE_NAME);
         assertThat(policyRepository.count(), is(1L));
     }
 
@@ -151,7 +151,7 @@ class PolicyControllerIT extends IntegrationTestBase {
 
         PolicyRequest request = requestList.get(0);
         request.setId(createEntity.getBody().getContent().get(0).getId().toString());
-        request.setProcessId(PROCESS_ID_2.toString());
+        request.setProcessId(BEHANDLING_ID_2.toString());
         var newInfoType = createAndSaveInformationType(UUID.randomUUID(), "newname");
         request.setInformationTypeId(newInfoType.getId().toString());
 
@@ -160,7 +160,7 @@ class PolicyControllerIT extends IntegrationTestBase {
         assertThat(updateEntity.getStatusCode(), is(HttpStatus.OK));
         assertThat(policyRepository.count(), is(1L));
         assertThat(updateEntity.getBody(), notNullValue());
-        assertPolicy(updateEntity.getBody(), PROCESS_NAME_1 + " 2nd", newInfoType.getData().getName());
+        assertPolicy(updateEntity.getBody(), BEHANDLING_NAVN_1 + " 2nd", newInfoType.getData().getName());
         assertThat(policyRepository.findByInformationTypeId(newInfoType.getId()), hasSize(1));
     }
 
@@ -192,7 +192,7 @@ class PolicyControllerIT extends IntegrationTestBase {
         assertThat(createEntity.getBody().getTotalElements(), is(2L));
         assertThat(policyRepository.count(), is(2L));
 
-        requestList.forEach(request -> request.setProcessId(PROCESS_ID_2.toString()));
+        requestList.forEach(request -> request.setProcessId(BEHANDLING_ID_2.toString()));
         requestList.get(0).setId(createEntity.getBody().getContent().get(0).getId().toString());
         requestList.get(1).setId(createEntity.getBody().getContent().get(1).getId().toString());
 
@@ -200,8 +200,8 @@ class PolicyControllerIT extends IntegrationTestBase {
         assertThat(updateEntity.getStatusCode(), is(HttpStatus.OK));
         assertThat(updateEntity.getBody(), notNullValue());
         assertThat(updateEntity.getBody().getTotalElements(), is(2L));
-        assertPolicy(updateEntity.getBody().getContent().get(0), PROCESS_NAME_1 + " 2nd", INFORMATION_TYPE_NAME);
-        assertThat(updateEntity.getBody().getContent().get(1).getProcess().getName(), is(PROCESS_NAME_1 + " 2nd"));
+        assertPolicy(updateEntity.getBody().getContent().get(0), BEHANDLING_NAVN_1 + " 2nd", INFORMATION_TYPE_NAME);
+        assertThat(updateEntity.getBody().getContent().get(1).getProcess().getNavn(), is(BEHANDLING_NAVN_1 + " 2nd"));
         assertThat(policyRepository.count(), is(2L));
     }
 
@@ -220,7 +220,7 @@ class PolicyControllerIT extends IntegrationTestBase {
 
         requestList.get(0).setProcessId(null);
         requestList.get(1).setProcessId(null);
-        requestList.get(2).setProcessId(PROCESS_ID_2.toString());
+        requestList.get(2).setProcessId(BEHANDLING_ID_2.toString());
         requestList.get(0).setId(createEntity.getBody().getContent().get(0).getId().toString());
         requestList.get(1).setId(createEntity.getBody().getContent().get(1).getId().toString());
         requestList.get(2).setId(createEntity.getBody().getContent().get(2).getId().toString());
@@ -380,16 +380,16 @@ class PolicyControllerIT extends IntegrationTestBase {
         return PolicyRequest.builder()
                 .legalBasesUse(LegalBasesUse.DEDICATED_LEGAL_BASES)
                 .subjectCategory("Bruker")
-                .processId(PROCESS_ID_1.toString())
+                .processId(BEHANDLING_ID_1.toString())
                 .informationTypeId(informationType.getId().toString())
                 .legalBases(List.of(LegalBasisRequest.builder().gdpr("9a").nationalLaw("Ftrl").description("§ 1-4").build()))
-                .purpose(PURPOSE_CODE1).build();
+                .purpose(BEHANDLINGSAKTIVITET_CODE1).build();
     }
 
     private void assertPolicy(PolicyResponse policy, String process, String informationTypeName) {
         assertThat(policy.getInformationType().getName(), is(informationTypeName));
-        assertThat(policy.getProcess().getName(), is(process));
-        assertThat(policy.getPurposes().get(0).getCode(), is(PURPOSE_CODE1));
+        assertThat(policy.getProcess().getNavn(), is(process));
+        assertThat(policy.getPurposes().get(0).getCode(), is(BEHANDLINGSAKTIVITET_CODE1));
         assertThat(policy.getLegalBasesUse(), is(LegalBasesUse.DEDICATED_LEGAL_BASES));
     }
 }

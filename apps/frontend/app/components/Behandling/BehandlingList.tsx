@@ -6,51 +6,51 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import {
-  genProcessPath,
+  genBehandlingPath,
   handleAddDocument,
   handleCreatePolicy,
   handleDeleteAllPolicies,
+  handleDeleteBehandling,
   handleDeletePolicy,
-  handleDeleteProcess,
+  handleEditBehandling,
   handleEditPolicy,
-  handleEditProcess,
-  sortProcess,
-} from '@/util/processUtils'
+  sortBehandling,
+} from '@/util/behandlingUtils'
 import { useLocation, useNavigate } from '@/util/router'
+import { getBehandlingerUtenAvdeling } from '../../api/BehandlingApi'
 import {
-  convertProcessToFormValues,
+  convertBehandlingToFormValues,
   convertUtleveringToFormValues,
-  createProcess,
+  createBehandling,
+  getBehandling,
+  getBehandlingerFor,
   getCodelistUsage,
-  getProcess,
-  getProcessesFor,
   updateUtlevering,
 } from '../../api/GetAllApi'
 import { getAvdelingByNomId } from '../../api/NomApi'
-import { getProcessesWithNoDepartment } from '../../api/ProcessApi'
 import {
   EBehandlingsNivaa,
-  EProcessStatus,
-  IAddDocumentToProcessFormValues,
+  EBehandlingsStatus,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
+  IBehandlingFormValues,
+  IBehandlingShort,
   IPageResponse,
   IPolicy,
   IPolicyFormValues,
-  IProcess,
-  IProcessFormValues,
-  IProcessShort,
 } from '../../constants'
 import { env } from '../../util/env'
-import { ESection } from '../mainPages/ProcessPage'
-import AccordionProcess from './Accordion/AccordionProcess'
-import ModalProcess from './Accordion/ModalProcess'
-import ProcessPageButtonGroup from './common/processPageButtonGroup'
+import { ESection } from '../mainPages/BehandlingPage'
+import AccordionBehandling from './Accordion/AccordionBehandling'
+import ModalBehandling from './Accordion/ModalBehandling'
+import BehandlingPageButtonGroup from './common/behandlingPageButtonGroup'
 import SavedAlertMovedBehandling from './common/savedAlertMovedBehandling'
 
-type TProcessListProps = {
+type TBehandlingListProps = {
   section: ESection
-  filter?: EProcessStatus
+  filter?: EBehandlingsStatus
   seksjonFilter?: string
-  processId?: string
+  behandlingId?: string
   titleOverride?: string
   hideTitle?: boolean
   code: string
@@ -59,32 +59,32 @@ type TProcessListProps = {
   getCount?: (i: number) => void
 }
 
-const ProcessList = ({
+const BehandlingList = ({
   code,
   listName,
   filter,
   seksjonFilter,
-  processId,
+  behandlingId,
   section,
   titleOverride,
   hideTitle,
   isEditable,
   getCount,
-}: TProcessListProps) => {
+}: TBehandlingListProps) => {
   const navigate = useNavigate()
   const router = useRouter()
   const { utils: codelistUtils, lists } = useContext(CodelistContext)
 
-  const [processList, setProcessList] = useState<IProcessShort[]>([])
-  const [fullProcessList, setFullProcessList] = useState<IProcessShort[]>([])
-  const [currentProcess, setCurrentProcess] = useState<IProcess | undefined>()
-  const [showCreateProcessModal, setShowCreateProcessModal] = useState(false)
-  const [createProcessModalKey, setCreateProcessModalKey] = useState(0)
-  const [errorProcessModal, setErrorProcessModal] = useState<string>('')
+  const [behandlingList, setBehandlingList] = useState<IBehandlingShort[]>([])
+  const [fullBehandlingList, setFullBehandlingList] = useState<IBehandlingShort[]>([])
+  const [currentBehandling, setCurrentBehandling] = useState<IBehandling | undefined>()
+  const [showCreateBehandlingModal, setShowCreateBehandlingModal] = useState(false)
+  const [createBehandlingModalKey, setCreateBehandlingModalKey] = useState(0)
+  const [errorBehandlingModal, setErrorBehandlingModal] = useState<string>('')
   const [errorPolicyModal, setErrorPolicyModal] = useState<string | null>(null)
   const [errorDocumentModal, setErrorDocumentModal] = useState<string | null>(null)
-  const [isLoadingProcessList, setIsLoadingProcessList] = useState(true)
-  const [isLoadingProcess, setIsLoadingProcess] = useState(true)
+  const [isLoadingBehandlingList, setIsLoadingBehandlingList] = useState(true)
+  const [isLoadingBehandling, setIsLoadingBehandling] = useState(true)
   const current_location = useLocation()
   const [codelistLoading, setCodelistLoading] = useState(true)
   const [exportHref, setExportHref] = useState<string>('')
@@ -104,36 +104,36 @@ const ProcessList = ({
     return () => window.cancelAnimationFrame(frameId)
   }, [movedBehandlingLink])
 
-  const getProcessList = async (): Promise<void> => {
+  const getBehandlingList = async (): Promise<void> => {
     try {
-      let list: IProcessShort[]
+      let list: IBehandlingShort[]
 
       if (current_location.pathname.includes('team')) {
-        const response: IPageResponse<IProcess> = await getProcessesFor({ productTeam: code })
+        const response: IPageResponse<IBehandling> = await getBehandlingerFor({ team: code })
         if (response.content) {
-          list = response.content as IProcessShort[]
+          list = response.content as IBehandlingShort[]
         } else {
           list = []
         }
       } else if (current_location.pathname.includes('seksjon')) {
-        const response: IPageResponse<IProcess> = await getProcessesFor({ seksjonId: code })
+        const response: IPageResponse<IBehandling> = await getBehandlingerFor({ seksjonId: code })
         if (response.content) {
-          list = response.content as IProcessShort[]
+          list = response.content as IBehandlingShort[]
         } else {
           list = []
         }
       } else if (section === ESection.department && !code) {
-        const response = await getProcessesWithNoDepartment()
+        const response = await getBehandlingerUtenAvdeling()
         list = response.content ?? []
       } else {
         list = (await getCodelistUsage(listName as EListName, code)).processes
       }
-      const filtered = sortProcess(list).filter(
-        (process: IProcessShort) =>
-          (!filter || process.status === filter) &&
-          process.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET
+      const filtered = sortBehandling(list).filter(
+        (behandling: IBehandlingShort) =>
+          (!filter || behandling.status === filter) &&
+          behandling.behandlingsNivaa !== EBehandlingsNivaa.UNDERORDNET
       )
-      setFullProcessList(filtered)
+      setFullBehandlingList(filtered)
     } catch (error: any) {
       console.debug(error)
     }
@@ -141,73 +141,79 @@ const ProcessList = ({
 
   const navCode = section === ESection.department && !code ? 'Ingen avdeling' : code
 
-  const handleChangePanel: (process?: Partial<IProcess>) => void = (
-    process?: Partial<IProcess>
+  const handleChangePanel: (behandling?: Partial<IBehandling>) => void = (
+    behandling?: Partial<IBehandling>
   ) => {
-    if (process?.id !== currentProcess?.id) {
-      navigate(genProcessPath(section, navCode, process, filter), { scroll: false })
+    if (behandling?.id !== currentBehandling?.id) {
+      navigate(genBehandlingPath(section, navCode, behandling, filter), { scroll: false })
     }
     // reuse method to reload a process
-    else if (process?.id) {
-      getProcessById(process.id).catch(setErrorProcessModal)
-      navigate(genProcessPath(section, navCode, process, filter), { scroll: false })
+    else if (behandling?.id) {
+      getBehandlingById(behandling.id).catch(setErrorBehandlingModal)
+      navigate(genBehandlingPath(section, navCode, behandling, filter), { scroll: false })
     }
   }
 
-  const getProcessById = async (id: string) => {
+  const getBehandlingById = async (id: string) => {
     try {
-      setIsLoadingProcess(true)
-      setCurrentProcess(await getProcess(id))
+      setIsLoadingBehandling(true)
+      setCurrentBehandling(await getBehandling(id))
     } catch (error: any) {
       console.debug(error)
     }
-    setIsLoadingProcess(false)
+    setIsLoadingBehandling(false)
   }
 
-  const handleCreateProcess = async (process: IProcessFormValues): Promise<void> => {
-    if (!process) return
+  const handleCreateBehandling = async (behandling: IBehandlingFormValues): Promise<void> => {
+    if (!behandling) return
     try {
-      const newProcess = await createProcess(process)
-      setProcessList(sortProcess([...processList, newProcess]))
-      setErrorProcessModal('')
-      setShowCreateProcessModal(false)
-      setCurrentProcess(newProcess)
+      const newBehandling = await createBehandling(behandling)
+      setBehandlingList(sortBehandling([...behandlingList, newBehandling]))
+      setErrorBehandlingModal('')
+      setShowCreateBehandlingModal(false)
+      setCurrentBehandling(newBehandling)
       // todo uh multipurpose url....
       navigate(
-        genProcessPath(ESection.purpose, newProcess.purposes[0].code, newProcess, undefined, true)
+        genBehandlingPath(
+          ESection.purpose,
+          newBehandling.behandlingsaktivitet[0].code,
+          newBehandling,
+          undefined,
+          true
+        )
       )
-      process.disclosures.forEach((d) => {
+      behandling.disclosures.forEach((d) => {
         updateUtlevering(
           convertUtleveringToFormValues({
             ...d,
-            behandlingIder: [...d.behandlingIder, newProcess.id ? newProcess.id : ''],
+            behandlingIder: [...d.behandlingIder, newBehandling.id ? newBehandling.id : ''],
           })
         )
       })
     } catch (error: any) {
       if (error.response.data.message && error.response.data.message.includes('already exists')) {
-        setErrorProcessModal('Behandlingen eksisterer allerede.')
+        setErrorBehandlingModal('Behandlingen eksisterer allerede.')
         return
       }
-      setErrorProcessModal(error.response.data.message)
+      setErrorBehandlingModal(error.response.data.message)
     }
   }
 
-  useEffect(() => getCount && getCount(processList.length), [processList.length])
+  useEffect(() => getCount && getCount(behandlingList.length), [behandlingList.length])
 
   useEffect(() => {
     ;(async () => {
-      setProcessList(
-        fullProcessList.filter(
-          (process: IProcessShort) =>
+      setBehandlingList(
+        fullBehandlingList.filter(
+          (behandling: IBehandlingShort) =>
             !seksjonFilter ||
             (seksjonFilter === '__INGEN_SEKSJON__'
-              ? process.affiliation.seksjoner.length === 0
-              : process.affiliation.seksjoner.some((s) => s.nomSeksjonId === seksjonFilter))
+              ? behandling.organisering.seksjoner.length === 0
+              : behandling.organisering.seksjoner.some((s) => s.nomSeksjonId === seksjonFilter))
         )
       )
     })()
-  }, [seksjonFilter, fullProcessList])
+  }, [seksjonFilter, fullBehandlingList])
 
   useEffect(() => {
     ;(async () => {
@@ -219,23 +225,23 @@ const ProcessList = ({
 
   useEffect(() => {
     ;(async () => {
-      if (processId) {
-        await getProcessById(processId)
+      if (behandlingId) {
+        await getBehandlingById(behandlingId)
       }
     })()
-  }, [processId])
+  }, [behandlingId])
 
   useEffect(() => {
     if (
-      processId &&
-      currentProcess?.id === processId &&
-      !isLoadingProcess &&
+      behandlingId &&
+      currentBehandling?.id === behandlingId &&
+      !isLoadingBehandling &&
       section === ESection.purpose &&
-      !currentProcess.purposes.some((purpose) => purpose.code === code)
+      !currentBehandling.behandlingsaktivitet.some((purpose) => purpose.code === code)
     ) {
-      router.replace(`/process/${processId}`)
+      router.replace(`/behandling/${behandlingId}`)
     }
-  }, [processId, currentProcess, isLoadingProcess, section, code, router])
+  }, [behandlingId, currentBehandling, isLoadingBehandling, section, code, router])
 
   useEffect(() => {
     ;(async () => {
@@ -247,14 +253,14 @@ const ProcessList = ({
 
   useEffect(() => {
     ;(async () => {
-      setIsLoadingProcessList(true)
-      await getProcessList()
-      setIsLoadingProcessList(false)
+      setIsLoadingBehandlingList(true)
+      await getBehandlingList()
+      setIsLoadingBehandlingList(false)
       const pathName: string = current_location.pathname.split('/')[1]
       if (pathName === 'seksjon') {
-        setExportHref(`${env.pollyBaseUrl}/export/process?section=${code}`)
+        setExportHref(`${env.pollyBaseUrl}/export/behandling?seksjonId=${code}`)
       } else if (pathName === 'team') {
-        setExportHref(`${env.pollyBaseUrl}/export/process?productTeam=${code}`)
+        setExportHref(`${env.pollyBaseUrl}/export/behandling?team=${code}`)
       }
     })()
   }, [code, filter])
@@ -275,124 +281,137 @@ const ProcessList = ({
         <div className='min-w-0 sm:mr-auto'>
           {!hideTitle && (
             <Heading size='small' level='2'>
-              {titleOverride || 'Behandlinger'} ({processList.length})
+              {titleOverride || 'Behandlinger'} ({behandlingList.length})
             </Heading>
           )}
         </div>
 
-        <ProcessPageButtonGroup
+        <BehandlingPageButtonGroup
           isEditable={isEditable}
           exportHref={exportHref}
-          setErrorProcessModal={setErrorProcessModal}
-          setCreateProcessModalKey={setCreateProcessModalKey}
-          setShowCreateProcessModal={setShowCreateProcessModal}
+          setErrorBehandlingModal={setErrorBehandlingModal}
+          setCreateBehandlingModalKey={setCreateBehandlingModalKey}
+          setShowCreateBehandlingModal={setShowCreateBehandlingModal}
           forUnderordnetBehandling={false}
           filter={filter}
         />
       </div>
-      {isLoadingProcessList && (
+      {isLoadingBehandlingList && (
         <div className='flex w-full justify-center'>
           <Loader size='3xlarge' />
         </div>
       )}
-      {!isLoadingProcessList && (
-        <AccordionProcess
+      {!isLoadingBehandlingList && (
+        <AccordionBehandling
           codelistUtils={codelistUtils}
-          isLoading={isLoadingProcess}
-          processList={processList}
-          setProcessList={setProcessList}
-          currentProcess={currentProcess}
+          isLoading={isLoadingBehandling}
+          behandlingList={behandlingList}
+          setBehandlingList={setBehandlingList}
+          currentBehandling={currentBehandling}
           onUnderordnetBehandlingerChange={(underordnetBehandlinger) =>
-            setCurrentProcess((process) => process && { ...process, underordnetBehandlinger })
+            setCurrentBehandling(
+              (behandling) => behandling && { ...behandling, underordnetBehandlinger }
+            )
           }
-          onChangeProcess={(id) => handleChangePanel({ id })}
-          submitDeleteProcess={(processTodelete) =>
-            handleDeleteProcess(processTodelete, processList, setProcessList, setErrorProcessModal)
+          onChangeBehandling={(id) => handleChangePanel({ id })}
+          submitDeleteBehandling={(behandlingTodelete) =>
+            handleDeleteBehandling(
+              behandlingTodelete,
+              behandlingList,
+              setBehandlingList,
+              setErrorBehandlingModal
+            )
           }
-          submitEditProcess={(process: IProcessFormValues) =>
-            handleEditProcess(
-              process,
-              currentProcess,
-              setCurrentProcess,
-              processList,
-              setProcessList,
-              getProcessById,
-              setErrorProcessModal,
+          submitEditBehandling={(behandling: IBehandlingFormValues) =>
+            handleEditBehandling(
+              behandling,
+              currentBehandling,
+              setCurrentBehandling,
+              behandlingList,
+              setBehandlingList,
+              getBehandlingById,
+              setErrorBehandlingModal,
               code,
               setMovedBehandlingLink,
               setMovedBehandlingNavn
             )
           }
-          submitCreatePolicy={(process: IPolicyFormValues) =>
-            handleCreatePolicy(process, currentProcess, getProcessById, setErrorPolicyModal)
+          submitCreatePolicy={(behandling: IPolicyFormValues) =>
+            handleCreatePolicy(
+              behandling,
+              currentBehandling,
+              getBehandlingById,
+              setErrorPolicyModal
+            )
           }
           submitEditPolicy={(values: IPolicyFormValues) =>
             handleEditPolicy(
               values,
-              currentProcess,
-              setCurrentProcess,
+              currentBehandling,
+              setCurrentBehandling,
               setErrorPolicyModal,
-              getProcessById
+              getBehandlingById
             )
           }
           submitDeletePolicy={(values: IPolicy) =>
-            handleDeletePolicy(values, currentProcess, setCurrentProcess, setErrorPolicyModal)
+            handleDeletePolicy(values, currentBehandling, setCurrentBehandling, setErrorPolicyModal)
           }
-          submitDeleteAllPolicy={(processId: string) =>
+          submitDeleteAllPolicy={(processId: string) => // TODO: behandlingId
+            // TODO: behandlingId
             handleDeleteAllPolicies(
               processId,
-              currentProcess,
-              setCurrentProcess,
+              currentBehandling,
+              setCurrentBehandling,
               setErrorPolicyModal
             )
           }
-          submitAddDocument={(document: IAddDocumentToProcessFormValues) =>
-            handleAddDocument(document, getProcessById, setErrorDocumentModal)
+          submitAddDocument={(document: IAddDocumentToBehandlingFormValues) =>
+            handleAddDocument(document, getBehandlingById, setErrorDocumentModal)
           }
-          errorProcessModal={errorProcessModal}
+          errorBehandlingModal={errorBehandlingModal}
           errorPolicyModal={errorPolicyModal}
           errorDocumentModal={errorDocumentModal}
           forUnderordnetBehandlinger={false}
         />
       )}
-      {!codelistLoading && showCreateProcessModal && (
-        <ModalProcess
-          key={createProcessModalKey}
+      {!codelistLoading && showCreateBehandlingModal && (
+        <ModalBehandling
+          key={createBehandlingModalKey}
           codelistUtils={codelistUtils}
           title='Opprett ny behandling'
           onClose={() => {
-            setErrorProcessModal('')
-            setShowCreateProcessModal(false)
+            setErrorBehandlingModal('')
+            setShowCreateBehandlingModal(false)
           }}
-          isOpen={showCreateProcessModal}
-          submit={(values: IProcessFormValues) => handleCreateProcess(values)}
-          errorOnCreate={errorProcessModal}
+          isOpen={showCreateBehandlingModal}
+          submit={(values: IBehandlingFormValues) => handleCreateBehandling(values)}
+          errorOnCreate={errorBehandlingModal}
           isEdit={false}
-          initialValues={convertProcessToFormValues({
-            purposes:
+          initialValues={convertBehandlingToFormValues({
+            behandlingsaktivitet:
               section === ESection.purpose
                 ? [codelistUtils.getCode(EListName.PURPOSE, code) as ICode]
                 : [],
-            affiliation: {
+            organisering: {
               department:
                 section === ESection.department
                   ? codelistUtils.getCode(EListName.DEPARTMENT, code)
                   : undefined,
-              nomDepartmentId: section === ESection.department ? code : undefined,
-              nomDepartmentName: nomAvdelingName,
+              nomAvdelingId: section === ESection.department ? code : undefined,
+              nomAvdelingNavn: nomAvdelingName,
               seksjoner: [],
               fylker: [],
               navKontorer: [],
-              subDepartments:
+              linja:
                 section === ESection.subdepartment
                   ? [codelistUtils.getCode(EListName.SUB_DEPARTMENT, code) as ICode]
                   : [],
-              products:
+              system:
                 section === ESection.system
                   ? [codelistUtils.getCode(EListName.SYSTEM, code) as ICode]
                   : [],
-              productTeams: section === ESection.team ? [code] : [],
-              disclosureDispatchers:
+              team: section === ESection.team ? [code] : [],
+              avsender:
                 section === ESection.system
                   ? [codelistUtils.getCode(EListName.SYSTEM, code) as ICode]
                   : [],
@@ -404,4 +423,4 @@ const ProcessList = ({
   )
 }
 
-export default ProcessList
+export default BehandlingList

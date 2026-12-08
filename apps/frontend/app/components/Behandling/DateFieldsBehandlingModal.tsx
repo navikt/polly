@@ -11,7 +11,7 @@ interface IDateModalProps {
   avvikKeys?: string[]
 }
 
-export const DateFieldsProcessModal = (props: IDateModalProps) => {
+export const DateFieldsBehandlingModal = (props: IDateModalProps) => {
   const [showDates, setShowDates] = useState<boolean>(props.showDates)
 
   return (
@@ -30,7 +30,7 @@ export const DateFieldsProcessModal = (props: IDateModalProps) => {
               <LabelWithDescription
                 label='Behandlingen er gyldig fra og med'
                 description='Rediger dato dersom behandlingen ikke var gyldig allerede den datoen Nav ble opprettet. Datoen kan også settes fram i tid.'
-                icon={props.avvikKeys && props.avvikKeys.includes('start') && <AvvikTag />}
+                icon={props.avvikKeys && props.avvikKeys.includes('gyldigFra') && <AvvikTag />}
               />
               <StartDate withoutLabel={true} />
             </div>
@@ -38,7 +38,7 @@ export const DateFieldsProcessModal = (props: IDateModalProps) => {
               <LabelWithDescription
                 label='Behandlingen er gyldig til og med'
                 description='Velg dato kun dersom behandlingen er midlertidig og har en sluttdato.'
-                icon={props.avvikKeys && props.avvikKeys.includes('end') && <AvvikTag />}
+                icon={props.avvikKeys && props.avvikKeys.includes('gyldigTil') && <AvvikTag />}
               />
               <EndDate withoutLabel={true} />
             </div>

@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto;
+package no.nav.data.polly.behandling.dto;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,13 +12,13 @@ import no.nav.data.common.utils.DateUtil;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.legalbasis.dto.LegalBasisResponse;
 import no.nav.data.polly.policy.dto.PolicyResponse;
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.sub.AiUsageDescription;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
-import no.nav.data.polly.process.dto.sub.DataProcessingResponse;
-import no.nav.data.polly.process.dto.sub.DpiaResponse;
-import no.nav.data.polly.process.dto.sub.RetentionResponse;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.sub.KiBruk;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingResponse;
+import no.nav.data.polly.behandling.dto.sub.PvkResponse;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovResponse;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,68 +30,68 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"id", "number", "name", "description", "additionalDescription", "purpose", "purposes", "affiliation",
-        "commonExternalProcessResponsible", "start", "end", "active",
-        "usesAllInformationTypes", "automaticProcessing", "profiling", "dataProcessing", "retention", "dpia", "status", "revisionText", "changeStamp",
-        "behandlingsNivaa", "overordnetBehandling", "underordnetBehandlinger", "legalBases", "policies"})
-public class ProcessResponse {
+@JsonPropertyOrder({"id", "behandlingsnummer", "navn", "formal", "ytterligereBeskrivelse", "purpose", "behandlingsaktivitet", "organisering",
+        "fellesBehandlingsansvarlig", "gyldigFra", "gyldigTil", "active",
+        "brukerAlleOpplysningstyper", "helautomatiskBehandling", "benyttesProfilering", "databehandling", "lagringsbehov", "pvk", "status", "revisjonsBegrunnelse",
+        "changeStamp", "behandlingsNivaa", "overordnetBehandling", "underordnetBehandlinger", "behandlingsgrunnlag", "policies"})
+public class BehandlingResponse {
 
     private UUID id;
-    private int number;
-    private String name;
-    private String description;
-    private String additionalDescription;
-    private List<CodelistResponse> purposes;
-    @Schema(deprecated = true, description = "Deprecated, returns first purpose, use 'purposes' instead")
-    private CodelistResponse purpose;
-    private AffiliationResponse affiliation;
+    private int behandlingsnummer;
+    private String navn;
+    private String formal;
+    private String ytterligereBeskrivelse;
+    private List<CodelistResponse> behandlingsaktivitet;
+    @Schema(deprecated = true, description = "Deprecated, returns first behandlingsaktivitet, use 'behandlingsaktivitet' instead")
+    private CodelistResponse purpose; // TODO: purpose → behandlingsaktivitet (deprecated)
+    private OrganiseringResponse organisering;
 
-    private CodelistResponse commonExternalProcessResponsible;
-    private LocalDate start;
-    private LocalDate end;
+    private CodelistResponse fellesBehandlingsansvarlig;
+    private LocalDate gyldigFra;
+    private LocalDate gyldigTil;
 
-    private boolean usesAllInformationTypes;
-    private Boolean automaticProcessing;
-    private Boolean profiling;
-    private AiUsageDescription aiUsageDescription;
-    private DataProcessingResponse dataProcessing;
-    private RetentionResponse retention;
-    private DpiaResponse dpia;
-    private ProcessStatus status;
-    private String revisionText;
+    private boolean brukerAlleOpplysningstyper;
+    private Boolean helautomatiskBehandling;
+    private Boolean benyttesProfilering;
+    private KiBruk kiBruk;
+    private DatabehandlingResponse databehandling;
+    private LagringsbehovResponse lagringsbehov;
+    private PvkResponse pvk;
+    private BehandlingsStatus status;
+    private String revisjonsBegrunnelse;
     private ChangeStampResponse changeStamp;
     @Schema(description = "Versjon for optimistisk låsing. Må sendes tilbake ved oppdatering")
     private Integer version; // For optimistisk låsing, kopieres fra entity (etter flush) og sendes til klienten
 
     private BehandlingsNivaa behandlingsNivaa;
 
-    private ProcessShortResponse overordnetBehandling;
+    private BehandlingShortResponse overordnetBehandling;
 
     @Singular("underordnetBehandling")
-    private List<ProcessShortResponse> underordnetBehandlinger;
+    private List<BehandlingShortResponse> underordnetBehandlinger;
 
     private LocalDateTime relasjonsDato;
 
     private LocalDateTime sistGodkjentAvvikFraOverordnetBehandling;
     private String avviksBegrunnelse;
 
-    @Singular("legalBasis")
-    private List<LegalBasisResponse> legalBases;
-    @Schema(description = "Only set when get/create/update one process")
+    @Singular("etBehandlingsgrunnlag")
+    private List<LegalBasisResponse> behandlingsgrunnlag;
+    @Schema(description = "Only set when get/create/update one behandling")
     @Singular
-    private List<PolicyResponse> policies;
+    private List<PolicyResponse> policies; // TODO: Opplysningstyper
 
     public boolean isActive() {
-        return DateUtil.isNow(start, end);
+        return DateUtil.isNow(gyldigFra, gyldigTil);
     }
 
-    public static class ProcessResponseBuilder {
+    public static class BehandlingResponseBuilder {
 
-        private List<CodelistResponse> purposes = new ArrayList<>();
+        private List<CodelistResponse> behandlingsaktivitet = new ArrayList<>();
 
-        public ProcessResponseBuilder purposes(List<CodelistResponse> purposes) {
-            this.purposes = new ArrayList<>(purposes);
-            purpose = purposes.isEmpty() ? null : purposes.get(0);
+        public BehandlingResponseBuilder behandlingsaktivitet(List<CodelistResponse> behandlingsaktivitet) {
+            this.behandlingsaktivitet = new ArrayList<>(behandlingsaktivitet);
+            purpose = behandlingsaktivitet.isEmpty() ? null : behandlingsaktivitet.get(0);
             return this;
         }
     }

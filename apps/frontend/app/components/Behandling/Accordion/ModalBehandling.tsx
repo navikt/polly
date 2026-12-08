@@ -37,46 +37,46 @@ import { DropdownIndicator, noOptionMessage } from '@/components/common/AsyncSel
 import { LabelWithDescription } from '@/components/common/LabelWithTooltip'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { checkForAvvikKeys, organiseringAvvikCheck } from '@/util/processUtils'
+import { checkForAvvikKeys, organiseringAvvikCheck } from '@/util/behandlingUtils'
 import {
   getDatabehandlereByIds,
   getDatabehandlereByPageAndPageSize,
 } from '../../../api/DatabehandlerApi'
-import { getAll, getUtleveringerByMottaker, searchProcessOptions } from '../../../api/GetAllApi'
+import { getAll, getUtleveringerByMottaker, searchBehandlingOptions } from '../../../api/GetAllApi'
 import { writeLog } from '../../../api/LogApi'
 import {
   EBehandlingsNivaa,
-  EProcessStatus,
+  EBehandlingsStatus,
+  IBehandling,
+  IBehandlingFormValues,
   IDatabehandler,
-  IProcess,
-  IProcessFormValues,
   IUtlevering,
 } from '../../../constants'
 import { env } from '../../../util/env'
 import { disableEnter } from '../../../util/helper-functions'
 import CustomizedModalBlock from '../../common/CustomizedModalBlock'
-import FieldDispatcher from '../../common/FieldDispatcher'
-import FieldProduct from '../../common/FieldProduct'
-import FieldSubDepartments from '../../common/FieldSubDepartments'
+import FieldAvsender from '../../common/FieldAvsender'
+import FieldLinja from '../../common/FieldLinja'
+import FieldSystem from '../../common/FieldSystem'
 import { Error, ModalLabel } from '../../common/ModalSchema'
 import { RadioBoolButton } from '../../common/Radio'
 import { renderTagList } from '../../common/TagList'
 import FieldProductTeam from '../../common/form/FieldProductTeam'
-import { processSchema } from '../../common/schemaValidation'
-import { DateFieldsAiUsageDescriptionModal } from '../AiUsageDescription/DateFieldsAiUsageDescriptionModal'
-import { DateFieldsProcessModal } from '../DateFieldsProcessModal'
+import { behandlingSchema } from '../../common/schemaValidation'
+import { DateFieldsBehandlingModal } from '../DateFieldsBehandlingModal'
+import { DateFieldsKiBrukModal } from '../KiBruk/DateFieldsKiBrukModal'
 import AvvikTag from '../common/AvvikTag'
 import BoolField from '../common/BoolField'
-import FieldAdditionalDescription from '../common/FieldAdditionalDescription'
-import FieldCommonExternalProcessResponsible from '../common/FieldCommonExternalProcessResponsible'
-import FieldDataProcessors from '../common/FieldDataProcessors'
-import FieldDepartment from '../common/FieldDepartment'
-import FieldDescription from '../common/FieldDescription'
+import FieldAvdeling from '../common/FieldAvdeling'
+import FieldBehandlingsaktivitet from '../common/FieldBehandlingsaktivitet'
+import FieldDatabehandlere from '../common/FieldDatabehandlere'
+import FieldFellesBehandlingsansvarlig from '../common/FieldFellesBehandlingsansvarlig'
+import FieldFormal from '../common/FieldFormal'
 import FieldLegalBasis from '../common/FieldLegalBasis'
-import FieldName from '../common/FieldName'
-import FieldPurpose from '../common/FieldPurpose'
-import FieldRiskOwner from '../common/FieldRiskOwner'
-import RetentionItems from '../common/RetentionItems'
+import FieldNavn from '../common/FieldNavn'
+import FieldRisikoeier from '../common/FieldRisikoeier'
+import FieldYtterligereBeskrivelse from '../common/FieldYtterligereBeskrivelse'
+import LagringsbehovItems from '../common/LagringsbehovItems'
 
 const flattenFormikErrors = (
   errors: unknown,
@@ -106,7 +106,7 @@ const flattenFormikErrors = (
 const pathToAnchorId = (path: string): string => {
   if (!path) return 'form'
 
-  if (path.startsWith('purposes')) return 'purposes'
+  if (path.startsWith('behandlingsaktivitet')) return 'behandlingsaktivitet'
 
   const root = path.replace(/\[\d+\]/g, '')
   const anchor = root.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '')
@@ -120,7 +120,7 @@ const errorSummaryFieldLabels: Record<string, string> = {
   purposes: 'Behandlingsaktivitet',
   description: 'Formål med behandlingen',
   additionalDescription: 'Ytterligere beskrivelse',
-  'dpia.processImplemented': 'Er behandlingen innført i Nav?',
+  'pvk.innfortINav': 'Er behandlingen innført i Nav?',
   legalBasesOpen: 'Behandlingsgrunnlag',
   affiliation: 'Organisering',
 }
@@ -133,7 +133,7 @@ const errorSummaryLabelForPath = (path: string): string | undefined => {
 }
 
 const FormikSubmitEffects = (props: {
-  formikBag: FormikProps<IProcessFormValues>
+  formikBag: FormikProps<IBehandlingFormValues>
   setLegalBasesOpen: (open: boolean) => void
   setOrganizingOpen: (open: boolean) => void
 }) => {
@@ -147,13 +147,13 @@ const FormikSubmitEffects = (props: {
       console.debug(formikBag.errors)
       writeLog('warn', 'submit process', JSON.stringify(formikBag.errors))
 
-      if (formikBag.errors.affiliation) {
+      if (formikBag.errors.organisering) {
         setOrganizingOpen(true)
       }
 
-      if (formikBag.errors.legalBasesOpen) {
+      if (formikBag.errors.behandlingsgrunnlagOpen) {
         setLegalBasesOpen(true)
-        formikBag.setFieldTouched('legalBasesOpen', true, false)
+        formikBag.setFieldTouched('behandlingsgrunnlagOpen', true, false)
       }
     }
 
@@ -163,23 +163,23 @@ const FormikSubmitEffects = (props: {
   return null
 }
 
-type TModalProcessProps = {
+type TModalBehandlingProps = {
   codelistUtils: ICodelistProps
   title: string
   isOpen: boolean
   isEdit?: boolean
-  initialValues: IProcessFormValues
+  initialValues: IBehandlingFormValues
   errorOnCreate: any | undefined
-  submit: (process: IProcessFormValues) => void
+  submit: (behandling: IBehandlingFormValues) => void
   onClose: () => void
   forUnderordnetBehandling?: boolean
-  overordnetBehandling?: IProcess
+  overordnetBehandling?: IBehandling
   overordnetBehandlingUtleveringer?: IUtlevering[]
   underordnetBehandlingUtleveringer?: IUtlevering[]
-  underordnetBehandling?: IProcess
+  underordnetBehandling?: IBehandling
 }
 
-const ModalProcess = ({
+const ModalBehandling = ({
   codelistUtils,
   submit,
   errorOnCreate,
@@ -192,9 +192,9 @@ const ModalProcess = ({
   underordnetBehandling,
   overordnetBehandlingUtleveringer,
   underordnetBehandlingUtleveringer,
-}: TModalProcessProps) => {
+}: TModalBehandlingProps) => {
   const [showResponsibleSelect, setShowResponsibleSelect] = useState<boolean>(
-    !!initialValues.commonExternalProcessResponsible
+    !!initialValues.fellesBehandlingsansvarlig
   )
 
   const [dataProcessors, setDataProcessors] = useState(new Map<string, string>())
@@ -221,11 +221,11 @@ const ModalProcess = ({
 
   useEffect(() => {
     ;(async () => {
-      if (initialValues.dataProcessing.processors?.length > 0) {
+      if (initialValues.databehandling.databehandlere?.length > 0) {
         // TODO: databehandler
-        const result = await getDatabehandlereByIds(initialValues.dataProcessing.processors)
+        const result = await getDatabehandlereByIds(initialValues.databehandling.databehandlere)
         const newProcs = new Map<string, string>()
-        result.forEach((process) => newProcs.set(process.id, process.navn))
+        result.forEach((behandling) => newProcs.set(behandling.id, behandling.navn))
         setDataProcessors(newProcs)
       }
     })()
@@ -261,9 +261,9 @@ const ModalProcess = ({
         onSubmit={(values) => {
           submit(values)
         }}
-        validationSchema={processSchema(codelistUtils.getCodes(EListName.PURPOSE))}
+        validationSchema={behandlingSchema(codelistUtils.getCodes(EListName.PURPOSE))}
       >
-        {(formikBag: FormikProps<IProcessFormValues>) => (
+        {(formikBag: FormikProps<IBehandlingFormValues>) => (
           <>
             <Modal.Body>
               <div className='w-full max-w-240 px-8'>
@@ -303,7 +303,7 @@ const ModalProcess = ({
                   )}
 
                   <div className='mb-7'>
-                    <FieldName />
+                    <FieldNavn />
                   </div>
 
                   <ReadMore
@@ -321,7 +321,7 @@ const ModalProcess = ({
                     </List>
                     Det forutsettes at underordnede behandlinger deler samme behandlingsaktivitet
                     som den overordnede behandlingenen.
-                    {formikBag.values.status !== EProcessStatus.COMPLETED &&
+                    {formikBag.values.status !== EBehandlingsStatus.FERDIG &&
                       !forUnderordnetBehandling && (
                         <div className='mt-7'>
                           <InlineMessage status='info'>
@@ -355,7 +355,7 @@ const ModalProcess = ({
                     )}
                     <div className='mt-7'>
                       <Field name='behandlingsNivaa'>
-                        {({ form }: FieldProps<string, IProcessFormValues>) => (
+                        {({ form }: FieldProps<string, IBehandlingFormValues>) => (
                           <RadioGroup
                             legend={
                               <div className='flex gap-2 items-center'>Velg behandlingsnivå</div>
@@ -369,7 +369,7 @@ const ModalProcess = ({
                             <Radio value={EBehandlingsNivaa.VANLIG}>
                               Dette er en vanlig behandling uten kobling til andre{' '}
                             </Radio>
-                            {form.values.status === EProcessStatus.COMPLETED && (
+                            {form.values.status === EBehandlingsStatus.FERDIG && (
                               <Radio value={EBehandlingsNivaa.OVERORDNET}>
                                 Denne behandlingen skal være overordnet andre
                               </Radio>
@@ -421,19 +421,21 @@ const ModalProcess = ({
                               ? {
                                   ...formikBag.values.overordnetBehandling,
                                   value: formikBag.values.overordnetBehandling.id,
-                                  label: `B${formikBag.values.overordnetBehandling.number} ${formikBag.values.overordnetBehandling.purposes[0].shortName}: ${formikBag.values.overordnetBehandling.name}`,
+                                  label: `B${formikBag.values.overordnetBehandling.behandlingsnummer} ${formikBag.values.overordnetBehandling.behandlingsaktivitet[0].shortName}: ${formikBag.values.overordnetBehandling.navn}`,
                                 }
                               : null
                           }
-                          loadOptions={(input) => searchProcessOptions(input, true)}
+                          loadOptions={(input) => searchBehandlingOptions(input, true)}
                           onChange={(val) => {
                             formikBag.setFieldValue(
                               'overordnetBehandling',
-                              val ? (val as any).processShort : undefined
+                              val ? (val as any).behandlingShort : undefined
                             )
 
-                            if (val && (val as any).purpose) {
-                              formikBag.setFieldValue('purposes', [(val as any).purposes[0].code])
+                            if (val && (val as any).behandlingsaktivitet?.length) {
+                              formikBag.setFieldValue('behandlingsaktivitet', [
+                                (val as any).behandlingsaktivitet[0].code,
+                              ])
                             }
                           }}
                         />
@@ -479,10 +481,13 @@ const ModalProcess = ({
                         }
                       />
                     </div>
-                    <FieldPurpose formikBag={formikBag} codelistUtils={codelistUtils} />
-                    {initialValues.purposes.length !== 0 &&
-                      initialValues.purposes.toLocaleString() !==
-                        formikBag.values.purposes.toLocaleString() && (
+                    <FieldBehandlingsaktivitet
+                      formikBag={formikBag}
+                      codelistUtils={codelistUtils}
+                    />
+                    {initialValues.behandlingsaktivitet.length !== 0 &&
+                      initialValues.behandlingsaktivitet.toLocaleString() !==
+                        formikBag.values.behandlingsaktivitet.toLocaleString() && (
                         <InfoCard data-color='info' className='my-5'>
                           <InfoCard.Header icon={<InformationSquare aria-hidden />}>
                             <InfoCard.Title> Du endrer behandlingsaktivitet</InfoCard.Title>
@@ -500,28 +505,28 @@ const ModalProcess = ({
                       label='Formål med behandlingen'
                       description='Skriv en kort oppsummering, for eksempel “Behandle og vurdere rett til
                         stønad ved behov for førerhund på grunn av nedsatt syn.”'
-                      icon={avvikKeys.includes('description') && <AvvikTag />}
+                      icon={avvikKeys.includes('formal') && <AvvikTag />}
                     />
-                    <FieldDescription />
-                    <Error fieldName='description' fullWidth={true} />
+                    <FieldFormal />
+                    <Error fieldName='formal' fullWidth={true} />
                   </div>
                   <div className='my-7'>
                     <LabelWithDescription
                       label='Ytterligere beskrivelse'
                       description='Personrelevant informasjon som ikke passer inn i andre felt kan beskrives her. For eksempel, om man i behandlingen får uønskede personopplysninger gjennom et fritekstfelt.'
-                      icon={avvikKeys.includes('additionalDescription') && <AvvikTag />}
+                      icon={avvikKeys.includes('ytterligereBeskrivelse') && <AvvikTag />}
                     />
-                    <FieldAdditionalDescription />
-                    <Error fieldName='additionalDescription' fullWidth={true} />
+                    <FieldYtterligereBeskrivelse />
+                    <Error fieldName='ytterligereBeskrivelse' fullWidth={true} />
                   </div>
                   <div className='my-7'>
                     <LabelWithDescription
                       label='Er behandlingen innført i Nav?'
-                      icon={avvikKeys.includes('dpia.processImplemented') && <AvvikTag />}
+                      icon={avvikKeys.includes('pvk.innfortINav') && <AvvikTag />}
                     />
                     <BoolField
-                      value={formikBag.values.dpia?.processImplemented}
-                      fieldName='dpia.processImplemented'
+                      value={formikBag.values.pvk?.innfortINav}
+                      fieldName='pvk.innfortINav'
                       omitUndefined
                       direction='horizontal'
                     />
@@ -530,12 +535,12 @@ const ModalProcess = ({
                     <div className='my-7'>
                       <LabelWithDescription
                         label='Risikoeier'
-                        icon={avvikKeys.includes('dpia.riskOwner') && <AvvikTag />}
+                        icon={avvikKeys.includes('pvk.risikoeier') && <AvvikTag />}
                       />
-                      <FieldRiskOwner riskOwner={formikBag.values.dpia?.riskOwner} />
+                      <FieldRisikoeier riskOwner={formikBag.values.pvk?.risikoeier} />
                     </div>
                   )}
-                  <DateFieldsProcessModal
+                  <DateFieldsBehandlingModal
                     showDates={true}
                     showLabels={true}
                     avvikKeys={avvikKeys}
@@ -543,19 +548,19 @@ const ModalProcess = ({
                   <div className='my-7'>
                     <LabelWithDescription
                       label='Angi hvilke systemer som er primært i bruk i denne behandlingen'
-                      icon={avvikKeys.includes('affiliation.products') && <AvvikTag />}
+                      icon={avvikKeys.includes('organisering.system') && <AvvikTag />}
                     />
-                    <FieldProduct formikBag={formikBag} codelistUtils={codelistUtils} />
+                    <FieldSystem formikBag={formikBag} codelistUtils={codelistUtils} />
                   </div>
                   <div className='my-7'>
                     <LabelWithDescription
                       label='Bruker behandlingen alle opplysningstyper?'
                       description='De aller fleste behandlinger vil ikke bruke alle opplysningstyper. Det vil kun skje unntaksvis for noen spesielle behandlinger, eksempelvis logginnsyn, innsyn etter personopplysningsloven, behandlinger knyttet til personvernombudet eller Sikkerhetsseksjonens virksomhet.'
-                      icon={avvikKeys.includes('usesAllInformationTypes') && <AvvikTag />}
+                      icon={avvikKeys.includes('brukerAlleOpplysningstyper') && <AvvikTag />}
                     />
                     <BoolField
-                      value={formikBag.values.usesAllInformationTypes}
-                      fieldName='usesAllInformationTypes'
+                      value={formikBag.values.brukerAlleOpplysningstyper}
+                      fieldName='brukerAlleOpplysningstyper'
                       omitUndefined
                       firstButtonLabel='(Brukes unntaksvis)'
                       direction='horizontal'
@@ -563,7 +568,7 @@ const ModalProcess = ({
                     />
                   </div>
 
-                  {formikBag.values.usesAllInformationTypes === false && (
+                  {formikBag.values.brukerAlleOpplysningstyper === false && (
                     <InfoCard data-color='warning' className='my-7'>
                       <InfoCard.Message icon={<ExclamationmarkTriangleIcon aria-hidden />}>
                         Fordi du har valgt “Nei, bruker ikke alle”, må du når du lagrer behandlingen
@@ -584,12 +589,12 @@ const ModalProcess = ({
                               label='Avdeling'
                               description='Angi hvilken avdeling som har hovedansvar for behandlingen.'
                               icon={
-                                avvikKeys.includes('affiliation.nomDepartmentId') && <AvvikTag />
+                                avvikKeys.includes('organisering.nomAvdelingId') && <AvvikTag />
                               }
                             />
                             <div className='mt-2'>
-                              <FieldDepartment
-                                department={formikBag.values.affiliation.nomDepartmentId}
+                              <FieldAvdeling
+                                department={formikBag.values.organisering.nomAvdelingId}
                               />
                             </div>
                           </div>
@@ -598,15 +603,10 @@ const ModalProcess = ({
                             <LabelWithDescription
                               label='Linja'
                               description='Dersom behandlingen utføres i linja, angi hvor i linja behandlingen utføres.'
-                              icon={
-                                avvikKeys.includes('affiliation.subDepartments') && <AvvikTag />
-                              }
+                              icon={avvikKeys.includes('organisering.linja') && <AvvikTag />}
                             />
                             <div className='mt-2'>
-                              <FieldSubDepartments
-                                formikBag={formikBag}
-                                codelistUtils={codelistUtils}
-                              />
+                              <FieldLinja formikBag={formikBag} codelistUtils={codelistUtils} />
                             </div>
                           </div>
 
@@ -614,12 +614,12 @@ const ModalProcess = ({
                             <LabelWithDescription
                               label='Team (Oppslag i Teamkatalogen)'
                               description='Angi hvilke team som har forvaltningsansvaret for IT-systemene.'
-                              icon={avvikKeys.includes('affiliation.productTeams') && <AvvikTag />}
+                              icon={avvikKeys.includes('organisering.team') && <AvvikTag />}
                             />
                             <div className='mt-2'>
                               <FieldProductTeam
-                                productTeams={formikBag.values.affiliation.productTeams}
-                                fieldName='affiliation.productTeams'
+                                productTeams={formikBag.values.organisering.team}
+                                fieldName='organisering.team'
                               />
                             </div>
                           </div>
@@ -629,9 +629,7 @@ const ModalProcess = ({
                               label='Felles behandlingsansvarlig'
                               description='Er Nav behandlingsansvarlig sammen med annen virksomhet?'
                               icon={
-                                avvikKeys.includes('commonExternalProcessResponsible') && (
-                                  <AvvikTag />
-                                )
+                                avvikKeys.includes('fellesBehandlingsansvarlig') && <AvvikTag />
                               }
                             />
                             <div className='mt-2 mb-4'>
@@ -640,7 +638,7 @@ const ModalProcess = ({
                                 setValue={(value) => {
                                   setShowResponsibleSelect(!!value)
                                   if (!value) {
-                                    formikBag.setFieldValue('commonExternalProcessResponsible', '')
+                                    formikBag.setFieldValue('fellesBehandlingsansvarlig', '')
                                   }
                                 }}
                                 omitUndefined
@@ -648,8 +646,8 @@ const ModalProcess = ({
                               />
                               {showResponsibleSelect && (
                                 <div className='mt-2'>
-                                  <FieldCommonExternalProcessResponsible
-                                    thirdParty={formikBag.values.commonExternalProcessResponsible}
+                                  <FieldFellesBehandlingsansvarlig
+                                    thirdParty={formikBag.values.fellesBehandlingsansvarlig}
                                     hideSelect={() => setShowResponsibleSelect(false)}
                                   />
                                 </div>
@@ -663,24 +661,25 @@ const ModalProcess = ({
                       open={legalBasesOpen}
                       onOpenChange={(open) => {
                         setLegalBasesOpen(open)
-                        formikBag.setFieldValue('legalBasesOpen', open)
+                        formikBag.setFieldValue('behandlingsgrunnlagOpen', open)
                       }}
                     >
-                      <Accordion.Header id='legalBasesOpen' className='z-0'>
-                        {avvikKeys.includes('legalBases') && <AvvikTag />} Behandlingsgrunnlag for
-                        hele behandlingen
+                      <Accordion.Header id='behandlingsgrunnlagOpen' className='z-0'>
+                        {avvikKeys.includes('behandlingsgrunnlag') && <AvvikTag />}{' '}
+                        Behandlingsgrunnlag for hele behandlingen
                       </Accordion.Header>
                       <Accordion.Content>
                         {legalBasesOpen && (
                           <FieldLegalBasis
                             formikBag={formikBag}
+                            fieldName='behandlingsgrunnlag'
                             openArt6OnEmpty
                             codelistUtils={codelistUtils}
                             layout='vertical'
                           />
                         )}
                         <Error
-                          fieldName='legalBasesOpen'
+                          fieldName='behandlingsgrunnlagOpen'
                           fullWidth={true}
                           messageClassName='!text-(--a-text-danger)'
                         />
@@ -688,8 +687,8 @@ const ModalProcess = ({
                     </Accordion.Item>
                     <Accordion.Item>
                       <Accordion.Header className='z-0'>
-                        {(avvikKeys.includes('automaticProcessing') ||
-                          avvikKeys.includes('profiling')) && <AvvikTag />}{' '}
+                        {(avvikKeys.includes('helautomatiskBehandling') ||
+                          avvikKeys.includes('benyttesProfilering')) && <AvvikTag />}{' '}
                         Automatisering og profilering
                       </Accordion.Header>
                       <Accordion.Content>
@@ -697,12 +696,12 @@ const ModalProcess = ({
                           <LabelWithDescription
                             label='Treffes det et vedtak eller en avgjørelse som er basert på helautomatisert behandling?'
                             description='Med helautomatisert behandling menes behandling som fører til en individuell avgjørelser eller vedtak uten menneskelig involvering'
-                            icon={avvikKeys.includes('automaticProcessing') && <AvvikTag />}
+                            icon={avvikKeys.includes('helautomatiskBehandling') && <AvvikTag />}
                           />
                           <div className='mt-2'>
                             <BoolField
-                              fieldName='automaticProcessing'
-                              value={formikBag.values.automaticProcessing}
+                              fieldName='helautomatiskBehandling'
+                              value={formikBag.values.helautomatiskBehandling}
                               direction='horizontal'
                             />
                           </div>
@@ -711,12 +710,12 @@ const ModalProcess = ({
                           <LabelWithDescription
                             label='Benyttes profilering'
                             description='Med profilering menes det å utlede nye egenskaper, tilbøyeligheter eller behov hos en bruker etter sammenligning med andre brukere i liknende omstendigheter'
-                            icon={avvikKeys.includes('profiling') && <AvvikTag />}
+                            icon={avvikKeys.includes('benyttesProfilering') && <AvvikTag />}
                           />
                           <div className='mt-2'>
                             <BoolField
-                              fieldName='profiling'
-                              value={formikBag.values.profiling}
+                              fieldName='benyttesProfilering'
+                              value={formikBag.values.benyttesProfilering}
                               direction='horizontal'
                             />
                           </div>
@@ -726,17 +725,15 @@ const ModalProcess = ({
                     <Accordion.Item>
                       <Accordion.Header className='z-0'>
                         <div className='flex items-center gap-1'>
-                          {avvikKeys.some((key: string) => key.includes('aiUsageDescription')) && (
-                            <AvvikTag />
-                          )}{' '}
+                          {avvikKeys.some((key: string) => key.includes('kiBruk')) && <AvvikTag />}{' '}
                           Kunstig intelligens
-                          {formikBag.errors.aiUsageDescription &&
-                            ((!!formikBag.errors.aiUsageDescription.description &&
-                              formikBag.touched.aiUsageDescription?.description) ||
-                              (!!formikBag.errors.aiUsageDescription.registryNumber &&
-                                formikBag.touched.aiUsageDescription?.registryNumber) ||
-                              (!!formikBag.errors.aiUsageDescription.startDate &&
-                                formikBag.touched.aiUsageDescription?.startDate)) && (
+                          {formikBag.errors.kiBruk &&
+                            ((!!formikBag.errors.kiBruk.rolleBeskrivelse &&
+                              formikBag.touched.kiBruk?.rolleBeskrivelse) ||
+                              (!!formikBag.errors.kiBruk.modellregId &&
+                                formikBag.touched.kiBruk?.modellregId) ||
+                              (!!formikBag.errors.kiBruk.gyldigFra &&
+                                formikBag.touched.kiBruk?.gyldigFra)) && (
                               <InfoCard data-color='danger' className='ml-5' size='small'>
                                 <InfoCard.Message icon={<XMarkOctagonIcon aria-hidden />}>
                                   Inneholder feil
@@ -750,35 +747,33 @@ const ModalProcess = ({
                           <LabelWithDescription
                             label='Benyttes det KI-systemer for å gjennomføre behandlingen?'
                             description='Registrér om KI-systemer brukes for å realisere formålet med behandlingen.'
-                            icon={avvikKeys.includes('aiUsageDescription.aiUsage') && <AvvikTag />}
+                            icon={avvikKeys.includes('kiBruk.benyttesKi') && <AvvikTag />}
                           />
                           <div className='mt-2'>
                             <BoolField
-                              fieldName='aiUsageDescription.aiUsage'
-                              value={formikBag.values.aiUsageDescription.aiUsage}
+                              fieldName='kiBruk.benyttesKi'
+                              value={formikBag.values.kiBruk.benyttesKi}
                               direction='horizontal'
                             />
                           </div>
                         </div>
-                        {formikBag.values.aiUsageDescription.aiUsage && (
+                        {formikBag.values.kiBruk.benyttesKi && (
                           <div className='w-full mt-4'>
                             <LabelWithDescription
                               label='Hvilken rolle har KI-systemet? Beskriv for alle KI-systemer som benyttes.'
-                              icon={
-                                avvikKeys.includes('aiUsageDescription.description') && <AvvikTag />
-                              }
+                              icon={avvikKeys.includes('kiBruk.rolleBeskrivelse') && <AvvikTag />}
                             />
                             <div className='mt-2'>
-                              <Field name='aiUsageDescription.description'>
-                                {({ field, form }: FieldProps<string, IProcessFormValues>) => (
+                              <Field name='kiBruk.rolleBeskrivelse'>
+                                {({ field, form }: FieldProps<string, IBehandlingFormValues>) => (
                                   <Textarea
                                     className='w-full'
                                     label=''
                                     hideLabel
                                     {...field}
                                     error={
-                                      !!form.errors.aiUsageDescription?.description &&
-                                      form.touched.aiUsageDescription?.description
+                                      !!form.errors.kiBruk?.rolleBeskrivelse &&
+                                      form.touched.kiBruk?.rolleBeskrivelse
                                     }
                                   />
                                 )}
@@ -791,59 +786,55 @@ const ModalProcess = ({
                             label='Gjenbrukes personopplysningene til å utvikle KI-systemer?'
                             description='Registrer her dersom personopplysninger innhentet til dette formålet brukes også til utvikling av KI-algoritmer/ systemer. Dette gjelder påstartede prosjekter for å utvikle KI-systemer, som muligens vil bli satt i produksjon i fremtiden.'
                             icon={
-                              avvikKeys.includes(
-                                'aiUsageDescription.reusingPersonalInformation'
-                              ) && <AvvikTag />
+                              avvikKeys.includes('kiBruk.gjenbrukesPersonopplysninger') && (
+                                <AvvikTag />
+                              )
                             }
                           />
                           <div className='mt-2'>
                             <BoolField
-                              fieldName='aiUsageDescription.reusingPersonalInformation'
-                              value={formikBag.values.aiUsageDescription.reusingPersonalInformation}
+                              fieldName='kiBruk.gjenbrukesPersonopplysninger'
+                              value={formikBag.values.kiBruk.gjenbrukesPersonopplysninger}
                               direction='horizontal'
                             />
                           </div>
                         </div>
-                        {(formikBag.values.aiUsageDescription.aiUsage ||
-                          formikBag.values.aiUsageDescription.reusingPersonalInformation) && (
+                        {(formikBag.values.kiBruk.benyttesKi ||
+                          formikBag.values.kiBruk.gjenbrukesPersonopplysninger) && (
                           <div className='w-full mt-4'>
                             <LabelWithDescription
                               label='Velg datoer for bruk av KI-systemer'
                               icon={
-                                (avvikKeys.includes('aiUsageDescription.startDate') ||
-                                  avvikKeys.includes('aiUsageDescription.endDate')) && <AvvikTag />
+                                (avvikKeys.includes('kiBruk.gyldigFra') ||
+                                  avvikKeys.includes('kiBruk.gyldigTil')) && <AvvikTag />
                               }
                             />
                             <div className='mt-2'>
-                              <DateFieldsAiUsageDescriptionModal
+                              <DateFieldsKiBrukModal
                                 showDates={true}
-                                hasStartDateAvvik={avvikKeys.includes('aiUsageDescription.endDate')}
-                                hasEndDateAvvik={avvikKeys.includes('aiUsageDescription.startDate')}
+                                hasStartDateAvvik={avvikKeys.includes('kiBruk.gyldigTil')}
+                                hasEndDateAvvik={avvikKeys.includes('kiBruk.gyldigFra')}
                               />
                             </div>
                           </div>
                         )}
-                        {formikBag.values.aiUsageDescription.reusingPersonalInformation && (
+                        {formikBag.values.kiBruk.gjenbrukesPersonopplysninger && (
                           <div className='w-full mt-4'>
                             <LabelWithDescription
                               label='Registreringsnummer i modellregisteret. Ved flere systemer, oppgi alle registreringsnumre.'
-                              icon={
-                                avvikKeys.includes('aiUsageDescription.registryNumber') && (
-                                  <AvvikTag />
-                                )
-                              }
+                              icon={avvikKeys.includes('kiBruk.modellregId') && <AvvikTag />}
                             />
                             <div className='mt-2'>
-                              <Field name='aiUsageDescription.registryNumber'>
-                                {({ field, form }: FieldProps<string, IProcessFormValues>) => (
+                              <Field name='kiBruk.modellregId'>
+                                {({ field, form }: FieldProps<string, IBehandlingFormValues>) => (
                                   <Textarea
                                     className='w-full'
                                     label=''
                                     hideLabel
                                     {...field}
                                     error={
-                                      !!form.errors.aiUsageDescription?.registryNumber &&
-                                      form.touched.aiUsageDescription?.registryNumber
+                                      !!form.errors.kiBruk?.modellregId &&
+                                      form.touched.kiBruk?.modellregId
                                     }
                                   />
                                 )}
@@ -855,7 +846,7 @@ const ModalProcess = ({
                     </Accordion.Item>
                     <Accordion.Item>
                       <Accordion.Header className='z-0'>
-                        {avvikKeys.includes('dataProcessing.dataProcessor') && <AvvikTag />}{' '}
+                        {avvikKeys.includes('databehandling.benyttesDatabehandler') && <AvvikTag />}{' '}
                         Databehandler
                       </Accordion.Header>
                       <Accordion.Content>
@@ -864,23 +855,25 @@ const ModalProcess = ({
                             label='Benyttes databehandler(e)'
                             description='En databehandler er en virksomhet som behandler personopplysninger på vegne av Nav.'
                             icon={
-                              avvikKeys.includes('dataProcessing.dataProcessor') && <AvvikTag />
+                              avvikKeys.includes('databehandling.benyttesDatabehandler') && (
+                                <AvvikTag />
+                              )
                             }
                           />
                           <div className='mt-2'>
                             <BoolField
-                              fieldName='dataProcessing.dataProcessor'
-                              value={formikBag.values.dataProcessing.dataProcessor}
+                              fieldName='databehandling.benyttesDatabehandler'
+                              value={formikBag.values.databehandling.benyttesDatabehandler}
                               direction='horizontal'
                             />
                           </div>
                         </div>
-                        {formikBag.values.dataProcessing.dataProcessor && (
+                        {formikBag.values.databehandling.benyttesDatabehandler && (
                           <>
                             <div className='w-full mt-4'>
                               <LabelWithDescription label='Databehandler' />
                               <div className='mt-2'>
-                                <FieldDataProcessors
+                                <FieldDatabehandlere
                                   formikBag={formikBag}
                                   dataProcessors={dataProcessors}
                                   options={processorList.map((processor: IDatabehandler) => {
@@ -889,7 +882,7 @@ const ModalProcess = ({
                                 />
                               </div>
                             </div>
-                            <Error fieldName='dataProcessing.processors' />
+                            <Error fieldName='databehandling.databehandlere' />
                             <div />
                           </>
                         )}
@@ -897,17 +890,18 @@ const ModalProcess = ({
                     </Accordion.Item>
                     <Accordion.Item>
                       <Accordion.Header className='z-0'>
-                        {avvikKeys.some((key: string) => key.includes('retention')) && <AvvikTag />}{' '}
+                        {avvikKeys.some((key: string) => key.includes('lagringsbehov')) && (
+                          <AvvikTag />
+                        )}{' '}
                         Lagringsbehov
                       </Accordion.Header>
                       <Accordion.Content>
-                        <RetentionItems formikBag={formikBag} avvikKeys={avvikKeys} />
+                        <LagringsbehovItems formikBag={formikBag} avvikKeys={avvikKeys} />
                       </Accordion.Content>
                     </Accordion.Item>
                     <Accordion.Item>
                       <Accordion.Header className='z-0'>
-                        {(utleveringAvvik ||
-                          avvikKeys.includes('affiliation.disclosureDispatchers')) && (
+                        {(utleveringAvvik || avvikKeys.includes('organisering.avsender')) && (
                           <AvvikTag />
                         )}{' '}
                         Utlevering
@@ -917,17 +911,10 @@ const ModalProcess = ({
                           <div className='w-full mt-0'>
                             <LabelWithDescription
                               label='Avsender'
-                              icon={
-                                avvikKeys.includes('affiliation.disclosureDispatchers') && (
-                                  <AvvikTag />
-                                )
-                              }
+                              icon={avvikKeys.includes('organisering.avsender') && <AvvikTag />}
                             />
                             <div className='mt-2'>
-                              <FieldDispatcher
-                                formikBag={formikBag}
-                                codelistUtils={codelistUtils}
-                              />
+                              <FieldAvsender formikBag={formikBag} codelistUtils={codelistUtils} />
                             </div>
                           </div>
 
@@ -1013,7 +1000,7 @@ const ModalProcess = ({
                   {avvikKeys.length > 0 && (
                     <div className='w-full flex flex-col'>
                       <Field name='avviksBegrunnelse'>
-                        {({ field }: FieldProps<string, IProcessFormValues>) => (
+                        {({ field }: FieldProps<string, IBehandlingFormValues>) => (
                           <Textarea
                             id='avviksBegrunnelse'
                             className='w-full my-5'
@@ -1031,7 +1018,7 @@ const ModalProcess = ({
                       <ModalLabel fullwidth label='Status på utfylling' />
                       <div className='mt-2'>
                         <Field name='status'>
-                          {({ form }: FieldProps<IProcessFormValues>) => (
+                          {({ form }: FieldProps<IBehandlingFormValues>) => (
                             <RadioGroup
                               value={formikBag.values.status}
                               legend=''
@@ -1039,10 +1026,10 @@ const ModalProcess = ({
                               className='[&_.aksel-radio-buttons]:flex [&_.aksel-radio-buttons]:flex-row [&_.aksel-radio-buttons]:flex-wrap [&_.aksel-radio-buttons]:gap-4'
                               onChange={(value) => form.setFieldValue('status', value)}
                             >
-                              <Radio value={EProcessStatus.COMPLETED}>Ferdig dokumentert</Radio>
-                              <Radio value={EProcessStatus.IN_PROGRESS}>Under arbeid</Radio>
-                              {initialValues.status === EProcessStatus.NEEDS_REVISION && (
-                                <Radio value={EProcessStatus.NEEDS_REVISION}>
+                              <Radio value={EBehandlingsStatus.FERDIG}>Ferdig dokumentert</Radio>
+                              <Radio value={EBehandlingsStatus.UNDER_ARBEID}>Under arbeid</Radio>
+                              {initialValues.status === EBehandlingsStatus.TRENGER_REVISJON && (
+                                <Radio value={EBehandlingsStatus.TRENGER_REVISJON}>
                                   Trenger revidering
                                 </Radio>
                               )}
@@ -1113,4 +1100,4 @@ const ModalProcess = ({
   )
 }
 
-export default ModalProcess
+export default ModalBehandling

@@ -11,8 +11,8 @@ import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -36,7 +36,7 @@ public class PolicyRequestValidator extends RequestValidator<PolicyRequest> {
 
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository processRepository;
 
     @Transactional // TODO: Å sjekke (bl.a.) at ting eksisterer er forretningslogikk. Transactional må flyttes til service.
     public void validateRequests(List<PolicyRequest> requests, boolean isUpdate) {
@@ -121,7 +121,7 @@ public class PolicyRequestValidator extends RequestValidator<PolicyRequest> {
             }
         }
         if (request.getProcessIdAsUUID() != null) {
-            Process process = processRepository.findById(request.getProcessIdAsUUID()).orElse(null);
+            Behandling process = processRepository.findById(request.getProcessIdAsUUID()).orElse(null);
             if (process == null) {
                 validations.add(new ValidationError(request.getReference(), "processId",
                         String.format("A Process with id %s does not exist", request.getProcessId())));

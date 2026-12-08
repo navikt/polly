@@ -18,7 +18,7 @@ import no.nav.data.polly.alert.dto.AlertEventResponse.AlertEventResponseBuilder;
 import no.nav.data.polly.alert.dto.DisclosureAlert;
 import no.nav.data.polly.alert.dto.InformationTypeAlert;
 import no.nav.data.polly.alert.dto.ProcessAlert;
-import no.nav.data.polly.process.DomainCache;
+import no.nav.data.polly.behandling.DomainCache;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -101,8 +101,8 @@ public class AlertController {
                 .changeStamp(event.convertChangeStampResponse());
 
         Optional.ofNullable(event.getProcessId())
-                .flatMap(domainCache::getProcess)
-                .ifPresent(p -> builder.process(p.convertToShortResponse()));
+                .flatMap(domainCache::getBehandling)
+                .ifPresent(p -> builder.process(p.convertToShortResponse())); // TODO: process → behandling
 
         Optional.ofNullable(event.getInformationTypeId())
                 .flatMap(domainCache::getInfoType)

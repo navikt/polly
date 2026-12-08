@@ -13,16 +13,16 @@ import no.nav.data.polly.alert.domain.AlertRepository;
 import no.nav.data.polly.dashboard.dto.DashResponse;
 import no.nav.data.polly.dashboard.dto.DashResponse.Counter;
 import no.nav.data.polly.dashboard.dto.DashResponse.DashCount;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
-import no.nav.data.polly.process.domain.sub.Dpia;
-import no.nav.data.polly.process.domain.sub.Retention;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
+import no.nav.data.polly.behandling.domain.sub.Pvk;
+import no.nav.data.polly.behandling.domain.sub.Lagringsbehov;
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessStatusFilter;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingsStatusFilter;
 import no.nav.data.polly.teams.TeamService;
 import no.nav.data.polly.utlevering.domain.Utlevering;
 import no.nav.data.polly.utlevering.domain.UtleveringRepository;
@@ -58,25 +58,25 @@ public class DashboardController {
     
     // TODO: Implementerer ikke controller → service → DB. Flytt all forretningslogikk, *Repository-aksess og @Transactional til tjenestelaget.
 
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final DpProcessRepository dpProcessRepository;
     private final UtleveringRepository utleveringRepository;
     private final NomGraphClient nomGraphClient;
     private final AlertRepository alertRepository;
     private final TeamService teamService;
-    private final LoadingCache<ProcessStatusFilter, DashResponse> dashDataCache = Caffeine.newBuilder()
+    private final LoadingCache<BehandlingsStatusFilter, DashResponse> dashDataCache = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(3))
             .maximumSize(5).build(this::calcDash);
 
     @Operation(summary = "Get Dashboard data")
     @ApiResponse(description = "Data fetched")
     @GetMapping
-    public ResponseEntity<DashResponse> getDashboardData(@RequestParam(value = "filter", defaultValue = "ALL") ProcessStatusFilter filter) {
+    public ResponseEntity<DashResponse> getDashboardData(@RequestParam(value = "filter", defaultValue = "ALL") BehandlingsStatusFilter filter) {
         var response = dashDataCache.get(filter);
         return ResponseEntity.ok(requireNonNull(response));
     }
 
-    private DashResponse calcDash(ProcessStatusFilter filter) {
+    private DashResponse calcDash(BehandlingsStatusFilter filter) {
         var dash = new DashResponse();
         // init all departments and load teamId -> productArea mapping
         var nomAvdeling = nomGraphClient.getAllAvdelinger();
@@ -87,65 +87,65 @@ public class DashboardController {
         );
         teamService.getAllTeams().forEach(t -> dash.registerTeam(t.getId(), t.getProductAreaId()));
 
-        doPaged(processRepository, 50, processes -> {
-            var alerts = convert(alertRepository.findByProcessIds(convert(processes, Process::getId)), GenericStorage::toAlertEvent);
-            processes.forEach(p -> calcDashForProcess(filter, dash, p, filter(alerts, a -> p.getId().equals(a.getProcessId()))));
+        doPaged(behandlingRepository, 50, processes -> {
+            var alerts = convert(alertRepository.findByProcessIds(convert(processes, Behandling::getId)), GenericStorage::toAlertEvent);
+            processes.forEach(p -> calcDashForBehandling(filter, dash, p, filter(alerts, a -> p.getId().equals(a.getProcessId()))));
         });
         doPaged(dpProcessRepository, 50, dpProcesses -> dpProcesses.forEach(dpp -> calcDashForDpProcess(dash, dpp)));
         doPaged(utleveringRepository, 50, utleveringer -> utleveringer.forEach(u -> calcDashForUtlevering(dash, u)));
         return dash;
     }
 
-    private void calcDashForProcess(ProcessStatusFilter filter, DashResponse dash, Process process, List<AlertEvent> alerts) {
-        var processStatusFilter = filter.processStatus;
-        if (processStatusFilter != null && process.getData().getStatus() != processStatusFilter) {
+    private void calcDashForBehandling(BehandlingsStatusFilter filter, DashResponse dash, Behandling behandling, List<AlertEvent> alerts) {
+        var behandlingStatusFilter = filter.behandlingsStatus;
+        if (behandlingStatusFilter != null && behandling.getData().getStatus() != behandlingStatusFilter) {
             return;
         }
-        ArrayList<DashCount> dashes = getDashes(dash, process.getData().getAffiliation());
+        ArrayList<DashCount> dashes = getDashes(dash, behandling.getData().getOrganisering());
 
-        dashes.forEach(DashCount::processes);
-        switch (process.getData().getStatus()) {
-            case COMPLETED -> dashes.forEach(DashCount::processesCompleted);
-            case IN_PROGRESS -> dashes.forEach(DashCount::processesInProgress);
-            case NEEDS_REVISION -> dashes.forEach(DashCount::processesNeedsRevision);
+        dashes.forEach(DashCount::behandlinger);
+        switch (behandling.getData().getStatus()) {
+            case FERDIG -> dashes.forEach(DashCount::behandlingerFerdig);
+            case UNDER_ARBEID -> dashes.forEach(DashCount::behandlingerUnderArbeid);
+            case TRENGER_REVISJON -> dashes.forEach(DashCount::behandlingerTrengerRevisjon);
         }
 
-        if (process.getData().isUsesAllInformationTypes()) {
-            dashes.forEach(DashCount::processesUsingAllInfoTypes);
+        if (behandling.getData().isBrukerAlleOpplysningstyper()) {
+            dashes.forEach(DashCount::behandlingerUsingAllInfoTypes);
         }
 
         if (alerts.stream().anyMatch(a -> a.getType() == MISSING_LEGAL_BASIS)) {
-            dashes.forEach(DashCount::processesMissingLegalBases);
+            dashes.forEach(DashCount::behandlingerMissingLegalBases);
         }
         if (alerts.stream().anyMatch(a -> a.getType() == MISSING_ARTICLE_6)) {
-            dashes.forEach(DashCount::processesMissingArt6);
+            dashes.forEach(DashCount::behandlingerMissingArt6);
         }
         if (alerts.stream().anyMatch(a -> a.getType() == MISSING_ARTICLE_9)) {
-            dashes.forEach(DashCount::processesMissingArt9);
+            dashes.forEach(DashCount::behandlingerMissingArt9);
         }
 
-        var pd = Optional.of(process.getData());
+        var pd = Optional.of(behandling.getData());
 
-        Optional<Dpia> dpia = pd.map(ProcessData::getDpia);
-        dashes.stream().map(DashCount::getDpia).forEach(d -> count(d, dpia.map(Dpia::getNeedForDpia).orElse(null)));
-        if (dpia.map(Dpia::getNeedForDpia).orElse(false) && StringUtils.isBlank(dpia.map(Dpia::getRefToDpia).orElse(null))) {
-            dashes.forEach(DashCount::dpiaReferenceMissing);
+        Optional<Pvk> dpia = pd.map(BehandlingData::getPvk);
+        dashes.stream().map(DashCount::getDpia).forEach(d -> count(d, dpia.map(Pvk::getBehovForPvk).orElse(null)));
+        if (dpia.map(Pvk::getBehovForPvk).orElse(false) && StringUtils.isBlank(dpia.map(Pvk::getReferanseTilPvk).orElse(null))) {
+            dashes.forEach(DashCount::pvkReferanseMissing);
         }
 
-        dashes.stream().map(DashCount::getAiUsage).forEach(d -> count(d, pd.map((data) -> data.getAiUsageDescription().getAiUsage()).orElse(null)));
-        dashes.stream().map(DashCount::getProfiling).forEach(d -> count(d, pd.map(ProcessData::getProfiling).orElse(null)));
-        dashes.stream().map(DashCount::getAutomation).forEach(d -> count(d, pd.map(ProcessData::getAutomaticProcessing).orElse(null)));
-        var ret = pd.map(ProcessData::getRetention);
-        dashes.stream().map(DashCount::getRetention).forEach(d -> count(d, ret.map(Retention::getRetentionPlan).orElse(null)));
-        var retPlan = ret.map(Retention::getRetentionPlan).orElse(false);
-        var retMonths = ret.map(Retention::getRetentionMonths).orElse(0);
+        dashes.stream().map(DashCount::getAiUsage).forEach(d -> count(d, pd.map((data) -> data.getKiBruk().getBenyttesKi()).orElse(null)));
+        dashes.stream().map(DashCount::getProfiling).forEach(d -> count(d, pd.map(BehandlingData::getBenyttesProfilering).orElse(null)));
+        dashes.stream().map(DashCount::getAutomation).forEach(d -> count(d, pd.map(BehandlingData::getHelautomatiskBehandling).orElse(null)));
+        var ret = pd.map(BehandlingData::getLagringsbehov);
+        dashes.stream().map(DashCount::getRetention).forEach(d -> count(d, ret.map(Lagringsbehov::getOmfattesAvLagringsVedtak).orElse(null)));
+        var retPlan = ret.map(Lagringsbehov::getOmfattesAvLagringsVedtak).orElse(false);
+        var retMonths = ret.map(Lagringsbehov::getLagringstidMnd).orElse(0);
         if (retPlan && retMonths == 0) {
             dashes.forEach(DashCount::retentionDataIncomplete);
         }
 
-        var dataProc = pd.map(ProcessData::getDataProcessing);
-        dashes.stream().map(DashCount::getDataProcessor).forEach(d -> count(d, dataProc.map(DataProcessing::getDataProcessor).orElse(null))); // TODO: databehandlerBenyttes
-        pd.map(ProcessData::getCommonExternalProcessResponsible).ifPresent(c -> dashes.forEach(DashCount::commonExternalProcessResponsible));
+        var dataProc = pd.map(BehandlingData::getDatabehandling);
+        dashes.stream().map(DashCount::getDataProcessor).forEach(d -> count(d, dataProc.map(Databehandling::getBenyttesDatabehandler).orElse(null)));
+        pd.map(BehandlingData::getFellesBehandlingsansvarlig).ifPresent(c -> dashes.forEach(DashCount::commonExternalProcessResponsible));
     }
 
     private void calcDashForDpProcess(DashResponse dash, DpProcess dpProcess) {
@@ -155,28 +155,28 @@ public class DashboardController {
 
     private void calcDashForUtlevering(DashResponse dash, Utlevering utlevering) {
         DashCount dashes = dash.getAll();
-        dashes.disclosures(); // TODO: utleveringer
+        dashes.utleveringer();
         if (isEmpty(utlevering.getData().getBehandlingsgrunnlag())) {
-            dash.getAll().disclosuresIncomplete(); // TODO: utleveringerIncomplete
+            dash.getAll().utleveringerIncomplete();
         }
     }
 
-    private ArrayList<DashCount> getDashes(DashResponse dash, Affiliation affiliation) {
+    private ArrayList<DashCount> getDashes(DashResponse dash, Organisering organisering) {
         var dashes = new ArrayList<DashCount>();
         dashes.add(dash.getAll());
-        var depId = affiliation.getNomDepartmentId();
+        var depId = organisering.getNomAvdelingId();
         if (depId != null && !depId.isEmpty()) {
             dashes.add(dash.department(depId));
         } else {
             dashes.add(dash.department(""));
         }
-        var seksjonerList = nullToEmptyList(affiliation.getSeksjoner());
+        var seksjonerList = nullToEmptyList(organisering.getSeksjoner());
         if (seksjonerList.isEmpty() && depId != null && !depId.isEmpty()) {
             dashes.add(dash.noSeksjonForDepartment(depId));
         }
         seksjonerList.forEach(s -> dashes.add(dash.seksjon(s.getNomSeksjonId(), s.getNomSeksjonName())));
         // A team might be stored that doesnt exist, producing nulls here
-        nullToEmptyList(affiliation.getProductTeams()).stream().map(dash::team).filter(Objects::nonNull).forEach(dashes::add);
+        nullToEmptyList(organisering.getTeam()).stream().map(dash::team).filter(Objects::nonNull).forEach(dashes::add);
         return dashes;
     }
 
@@ -192,7 +192,7 @@ public class DashboardController {
 
 //    @Scheduled(initialDelayString = "PT2M", fixedRateString = "PT30S")
     public void warmup() {
-        Arrays.stream(ProcessStatusFilter.values()).forEach(this::getDashboardData);
+        Arrays.stream(BehandlingsStatusFilter.values()).forEach(this::getDashboardData);
     }
 
 }

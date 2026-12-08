@@ -6,29 +6,29 @@ import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { getInformationTypesBy } from '../../../api/GetAllApi'
 import {
-  IAddDocumentToProcessFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
   IDocumentInfoTypeUse,
   IInformationType,
   IPageResponse,
-  IProcess,
 } from '../../../constants'
 import { disableEnter } from '../../../util/helper-functions'
 import { Sensitivity } from '../../InformationType/Sensitivity'
 import Button from '../../common/Button/CustomButton'
 import { Error, ModalLabel } from '../../common/ModalSchema'
-import { addBatchInfoTypesToProcessSchema } from '../../common/schemaValidation'
+import { addBatchInfoTypesToBehandlingSchema } from '../../common/schemaValidation'
 
 type TAddBatchInformationTypesProps = {
   isOpen: boolean
-  submit: (values: IAddDocumentToProcessFormValues) => void
+  submit: (values: IAddDocumentToBehandlingFormValues) => void
   onClose: () => void
-  process: IProcess
+  behandling: IBehandling
   error: string | null
   codelistUtils: ICodelistProps
 }
 
 export const AddBatchInformationTypesModal = (props: TAddBatchInformationTypesProps) => {
-  const { isOpen, submit, onClose, process, error, codelistUtils } = props
+  const { isOpen, submit, onClose, behandling, error, codelistUtils } = props
 
   const [infoTypes, setInfoTypes] = useState<IInformationType[]>([])
   const [searchLoading, setSearchLoading] = useState<boolean>(false)
@@ -56,7 +56,7 @@ export const AddBatchInformationTypesModal = (props: TAddBatchInformationTypesPr
     const userCode: ICode | undefined = codelistUtils.getCode(EListName.SUBJECT_CATEGORY, 'BRUKER')
 
     return {
-      informationType: informationType,
+      informationType,
       informationTypeId: informationType.id,
       subjectCategories: userCode ? [userCode] : [],
     }
@@ -74,16 +74,16 @@ export const AddBatchInformationTypesModal = (props: TAddBatchInformationTypesPr
         initialValues={
           {
             informationTypes: [],
-            process: props.process,
+            behandling: props.behandling,
             linkDocumentToPolicies: false,
-          } as IAddDocumentToProcessFormValues
+          } as IAddDocumentToBehandlingFormValues
         }
-        validationSchema={addBatchInfoTypesToProcessSchema(
-          process.policies,
+        validationSchema={addBatchInfoTypesToBehandlingSchema(
+          behandling.policies,
           codelistUtils.getCodes(EListName.SUBJECT_CATEGORY)
         )}
       >
-        {(formik: FormikProps<IAddDocumentToProcessFormValues>) => {
+        {(formik: FormikProps<IAddDocumentToBehandlingFormValues>) => {
           return (
             <Form onKeyDown={disableEnter}>
               <Modal.Body>

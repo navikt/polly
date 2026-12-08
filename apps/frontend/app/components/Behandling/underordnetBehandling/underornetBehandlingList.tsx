@@ -2,48 +2,48 @@ import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { InfoCard, Link, List, ReadMore } from '@navikt/ds-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { FunctionComponent, useEffect, useMemo, useRef, useState } from 'react'
+import { convertBehandlingToFormValues, createBehandling, getBehandling } from '@/api/BehandlingApi'
 import { convertPolicyToFormValues, createPolicies } from '@/api/PolicyApi'
-import { convertProcessToFormValues, createProcess, getProcess } from '@/api/ProcessApi'
 import { convertUtleveringToFormValues, updateUtlevering } from '@/api/UtleveringApi'
-import { ESection, TPathParams } from '@/components/mainPages/ProcessPage'
+import { ESection, TPathParams } from '@/components/mainPages/BehandlingPage'
 import {
   EBehandlingsNivaa,
-  EProcessStatus,
-  IAddDocumentToProcessFormValues,
+  EBehandlingsStatus,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
+  IBehandlingFormValues,
+  IBehandlingShort,
   IPolicy,
   IPolicyFormValues,
-  IProcess,
-  IProcessFormValues,
-  IProcessShort,
   IUtlevering,
 } from '@/constants'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { env } from '@/util/env'
 import {
-  genUnderordnetProcessPath,
+  genUnderordnetBehandlingPath,
   handleAddDocument,
   handleCreatePolicy,
   handleDeleteAllPolicies,
+  handleDeleteBehandling,
   handleDeletePolicy,
-  handleDeleteProcess,
+  handleEditBehandling,
   handleEditPolicy,
-  handleEditProcess,
-  sortProcess,
-} from '@/util/processUtils'
+  sortBehandling,
+} from '@/util/behandlingUtils'
+import { env } from '@/util/env'
 import { useLocation, useNavigate } from '@/util/router'
-import AccordionProcess from '../Accordion/AccordionProcess'
-import ModalProcess from '../Accordion/ModalProcess'
-import ProcessPageButtonGroup from '../common/processPageButtonGroup'
+import AccordionBehandling from '../Accordion/AccordionBehandling'
+import ModalBehandling from '../Accordion/ModalBehandling'
+import BehandlingPageButtonGroup from '../common/behandlingPageButtonGroup'
 import SavedAlertMovedBehandling from '../common/savedAlertMovedBehandling'
 
 type TProps = {
-  overordnetBehandling: IProcess
+  overordnetBehandling: IBehandling
   overordnetBehandlingUtleveringer: IUtlevering[]
   codelistUtils: ICodelistProps
-  overordnetOgVanligBehandlingList: IProcessShort[]
-  setOverordnetOgVanligBehandlingList: (value: IProcessShort[]) => void
-  onUnderordnetBehandlingerChange: (underordnetBehandlinger: IProcessShort[]) => void
+  overordnetOgVanligBehandlingList: IBehandlingShort[]
+  setOverordnetOgVanligBehandlingList: (value: IBehandlingShort[]) => void
+  onUnderordnetBehandlingerChange: (underordnetBehandlinger: IBehandlingShort[]) => void
 }
 
 const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
@@ -59,18 +59,19 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
   const searchParams = useSearchParams()
   const current_location = useLocation()
   const { section, code } = params
-  const underordnetfilter = (searchParams.get('underordnetfilter') as EProcessStatus) || undefined
+  const underordnetfilter =
+    (searchParams.get('underordnetfilter') as EBehandlingsStatus) || undefined
   const [currentUnderordnetBehandling, setCurrentUnderordnetBehandling] = useState<
-    IProcess | undefined
+    IBehandling | undefined
   >()
   const [isUnderordnetBehandlingLoading, setIsUnderordnetBehandlingLoading] =
     useState<boolean>(false)
 
   const [exportHref, setExportHref] = useState<string>('')
-  const [errorProcessModal, setErrorProcessModal] = useState<string>('')
+  const [errorBehandlingModal, setErrorBehandlingModal] = useState<string>('')
   const [errorDocumentModal, setErrorDocumentModal] = useState<string | null>(null)
-  const [createProcessModalKey, setCreateProcessModalKey] = useState<number>(0)
-  const [showCreateProcessModal, setShowCreateProcessModal] = useState<boolean>(false)
+  const [createBehandlingModalKey, setCreateBehandlingModalKey] = useState<number>(0)
+  const [showCreateBehandlingModal, setShowCreateBehandlingModal] = useState<boolean>(false)
   const [errorPolicyModal, setErrorPolicyModal] = useState<string | null>(null)
   const navCode = section === ESection.department && !code ? 'Ingen avdeling' : code
   const underordnetBehandlingId = searchParams.get('underordnetBehandlingId')
@@ -94,9 +95,9 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
     ;(async () => {
       const pathName: string = current_location.pathname.split('/')[1]
       if (pathName === 'seksjon') {
-        setExportHref(`${env.pollyBaseUrl}/export/process?section=${code}`)
+        setExportHref(`${env.pollyBaseUrl}/export/behandling?seksjonId=${code}`)
       } else if (pathName === 'team') {
-        setExportHref(`${env.pollyBaseUrl}/export/process?productTeam=${code}`)
+        setExportHref(`${env.pollyBaseUrl}/export/behandling?team=${code}`)
       }
     })()
   }, [code, underordnetfilter])
@@ -112,10 +113,10 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
     return () => window.cancelAnimationFrame(frameId)
   }, [movedBehandlingLink])
 
-  const getProcessById = async (id: string) => {
+  const getBehandlingById = async (id: string) => {
     try {
       setIsUnderordnetBehandlingLoading(true)
-      setCurrentUnderordnetBehandling(await getProcess(id))
+      setCurrentUnderordnetBehandling(await getBehandling(id))
     } catch (error: any) {
       console.debug(error)
     }
@@ -125,21 +126,21 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
   useEffect(() => {
     ;(async () => {
       if (underordnetBehandlingId && currentUnderordnetBehandling?.id !== underordnetBehandlingId) {
-        await getProcessById(underordnetBehandlingId)
+        await getBehandlingById(underordnetBehandlingId)
       }
     })()
   }, [underordnetBehandlingId, currentUnderordnetBehandling?.id])
 
-  const handleChangePanel: (process?: Partial<IProcess>) => void = (
-    process?: Partial<IProcess>
+  const handleChangePanel: (behandling?: Partial<IBehandling>) => void = (
+    behandling?: Partial<IBehandling>
   ) => {
-    if (process?.id !== currentUnderordnetBehandling?.id) {
+    if (behandling?.id !== currentUnderordnetBehandling?.id) {
       navigate(
-        genUnderordnetProcessPath(
+        genUnderordnetBehandlingPath(
           section,
           navCode,
           overordnetBehandling,
-          process,
+          behandling,
           underordnetfilter
         ),
         {
@@ -148,14 +149,14 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
       )
     }
     // reuse method to reload a process
-    else if (process?.id) {
-      getProcessById(process.id).catch(setErrorProcessModal)
+    else if (behandling?.id) {
+      getBehandlingById(behandling.id).catch(setErrorBehandlingModal)
       navigate(
-        genUnderordnetProcessPath(
+        genUnderordnetBehandlingPath(
           section,
           navCode,
           overordnetBehandling,
-          process,
+          behandling,
           underordnetfilter
         ),
         {
@@ -165,46 +166,48 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
     }
   }
 
-  const handleCreateProcess = async (process: IProcessFormValues): Promise<void> => {
-    if (!process) return
+  const handleCreateBehandling = async (behandling: IBehandlingFormValues): Promise<void> => {
+    if (!behandling) return
     try {
-      const newProcess = await createProcess(process)
+      const newBehandling = await createBehandling(behandling)
       const policyCopies: IPolicyFormValues[] = overordnetBehandling.policies.map((policy) => ({
         ...convertPolicyToFormValues(policy, []),
         id: undefined,
         version: undefined,
-        process: newProcess,
+        process: newBehandling,
       }))
       const copiedPolicies = policyCopies.length > 0 ? await createPolicies(policyCopies) : []
 
-      onUnderordnetBehandlingerChange(sortProcess([...allUnderordnetBehandlinger, newProcess]))
-      setErrorProcessModal('')
-      setShowCreateProcessModal(false)
-      setCurrentUnderordnetBehandling({ ...newProcess, policies: copiedPolicies })
+      onUnderordnetBehandlingerChange(
+        sortBehandling([...allUnderordnetBehandlinger, newBehandling])
+      )
+      setErrorBehandlingModal('')
+      setShowCreateBehandlingModal(false)
+      setCurrentUnderordnetBehandling({ ...newBehandling, policies: copiedPolicies })
       navigate(
-        genUnderordnetProcessPath(
+        genUnderordnetBehandlingPath(
           section,
           navCode,
           overordnetBehandling,
-          newProcess,
+          newBehandling,
           undefined,
           true
         )
       )
-      process.disclosures.forEach((d) => {
+      behandling.disclosures.forEach((d) => {
         updateUtlevering(
           convertUtleveringToFormValues({
             ...d,
-            behandlingIder: [...d.behandlingIder, newProcess.id ? newProcess.id : ''],
+            behandlingIder: [...d.behandlingIder, newBehandling.id ? newBehandling.id : ''],
           })
         )
       })
     } catch (error: any) {
       if (error.response.data.message && error.response.data.message.includes('already exists')) {
-        setErrorProcessModal('Behandlingen eksisterer allerede.')
+        setErrorBehandlingModal('Behandlingen eksisterer allerede.')
         return
       }
-      setErrorProcessModal(error.response.data.message)
+      setErrorBehandlingModal(error.response.data.message)
     }
   }
 
@@ -213,21 +216,21 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
       <ReadMore header='Om overordnede og underordnede behandlinger' className='mb-5'>
         Behandlingen{' '}
         <strong>
-          B{overordnetBehandling.number}{' '}
-          {overordnetBehandling.purposes
+          B{overordnetBehandling.behandlingsnummer}{' '}
+          {overordnetBehandling.behandlingsaktivitet
             .map((purpose: ICode) => codelistUtils.getShortname(EListName.PURPOSE, purpose.code))
             .join(', ')}
-          : {overordnetBehandling.name}
+          : {overordnetBehandling.navn}
         </strong>{' '}
         kan brukes som overordnet behandling. Dette kan gjøres hvis:
         <List as='ul' className='my-5'>
           <List.Item>
             den underordnede behandlingen har, eller skal ha, samme behandlingsaktivitet som B
-            {overordnetBehandling.number}.
+            {overordnetBehandling.behandlingsnummer}.
           </List.Item>
           <List.Item>
             det ønskes samlet mange behandlinger under samme, overordnet behandling, nemlig B
-            {overordnetBehandling.number}.
+            {overordnetBehandling.behandlingsnummer}.
           </List.Item>
         </List>
         Koblingen oppretter du ved å redigere den behandlingen som skal bli underordnet denne. Les
@@ -255,13 +258,13 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
       )}
 
       <div className='w-full flex justify-end my-5'>
-        <ProcessPageButtonGroup
+        <BehandlingPageButtonGroup
           isEditable={true}
           exportHref={exportHref}
-          setErrorProcessModal={setErrorProcessModal}
-          setCreateProcessModalKey={setCreateProcessModalKey}
-          setShowCreateProcessModal={setShowCreateProcessModal}
-          process={overordnetBehandling}
+          setErrorBehandlingModal={setErrorBehandlingModal}
+          setCreateBehandlingModalKey={setCreateBehandlingModalKey}
+          setShowCreateBehandlingModal={setShowCreateBehandlingModal}
+          behandling={overordnetBehandling}
           forUnderordnetBehandling={true}
           filter={underordnetfilter}
         />
@@ -277,30 +280,30 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
       )}
 
       {allUnderordnetBehandlinger.length > 0 && (
-        <AccordionProcess
+        <AccordionBehandling
           codelistUtils={codelistUtils}
           isLoading={isUnderordnetBehandlingLoading}
-          processList={underOrdnetBehandlinger}
-          setProcessList={onUnderordnetBehandlingerChange}
-          currentProcess={currentUnderordnetBehandling}
-          onChangeProcess={(id) => handleChangePanel({ id })}
-          submitDeleteProcess={(processTodelete) =>
-            handleDeleteProcess(
-              processTodelete,
+          behandlingList={underOrdnetBehandlinger}
+          setBehandlingList={onUnderordnetBehandlingerChange}
+          currentBehandling={currentUnderordnetBehandling}
+          onChangeBehandling={(id) => handleChangePanel({ id })}
+          submitDeleteBehandling={(behandlingTodelete) =>
+            handleDeleteBehandling(
+              behandlingTodelete,
               allUnderordnetBehandlinger,
               onUnderordnetBehandlingerChange,
-              setErrorProcessModal
+              setErrorBehandlingModal
             )
           }
-          submitEditProcess={(process: IProcessFormValues) =>
-            handleEditProcess(
-              process,
+          submitEditBehandling={(behandling: IBehandlingFormValues) =>
+            handleEditBehandling(
+              behandling,
               currentUnderordnetBehandling,
               setCurrentUnderordnetBehandling,
               allUnderordnetBehandlinger,
               onUnderordnetBehandlingerChange,
-              getProcessById,
-              setErrorProcessModal,
+              getBehandlingById,
+              setErrorBehandlingModal,
               code,
               setMovedBehandlingLink,
               setMovedBehandlingNavn,
@@ -308,11 +311,11 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
               setOverordnetOgVanligBehandlingList
             )
           }
-          submitCreatePolicy={(process: IPolicyFormValues) =>
+          submitCreatePolicy={(behandling: IPolicyFormValues) =>
             handleCreatePolicy(
-              process,
+              behandling,
               currentUnderordnetBehandling,
-              getProcessById,
+              getBehandlingById,
               setErrorPolicyModal
             )
           }
@@ -322,7 +325,7 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
               currentUnderordnetBehandling,
               setCurrentUnderordnetBehandling,
               setErrorPolicyModal,
-              getProcessById
+              getBehandlingById
             )
           }
           submitDeletePolicy={(values: IPolicy) =>
@@ -333,18 +336,18 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
               setErrorPolicyModal
             )
           }
-          submitDeleteAllPolicy={(processId: string) =>
+          submitDeleteAllPolicy={(behandlingId: string) =>
             handleDeleteAllPolicies(
-              processId,
+              behandlingId,
               currentUnderordnetBehandling,
               setCurrentUnderordnetBehandling,
               setErrorPolicyModal
             )
           }
-          submitAddDocument={(document: IAddDocumentToProcessFormValues) =>
-            handleAddDocument(document, getProcessById, setErrorDocumentModal)
+          submitAddDocument={(document: IAddDocumentToBehandlingFormValues) =>
+            handleAddDocument(document, getBehandlingById, setErrorDocumentModal)
           }
-          errorProcessModal={errorProcessModal}
+          errorBehandlingModal={errorBehandlingModal}
           errorPolicyModal={errorPolicyModal}
           errorDocumentModal={errorDocumentModal}
           forUnderordnetBehandlinger={true}
@@ -353,37 +356,37 @@ const UnderordnetBehandlingList: FunctionComponent<TProps> = ({
         />
       )}
 
-      {showCreateProcessModal && (
-        <ModalProcess
+      {showCreateBehandlingModal && (
+        <ModalBehandling
           forUnderordnetBehandling={true}
-          key={createProcessModalKey}
+          key={createBehandlingModalKey}
           codelistUtils={codelistUtils}
           title='Opprett ny underordnet behandling'
           onClose={() => {
-            setErrorProcessModal('')
-            setShowCreateProcessModal(false)
+            setErrorBehandlingModal('')
+            setShowCreateBehandlingModal(false)
           }}
-          isOpen={showCreateProcessModal}
-          submit={(values: IProcessFormValues) => handleCreateProcess(values)}
-          errorOnCreate={errorProcessModal}
+          isOpen={showCreateBehandlingModal}
+          submit={(values: IBehandlingFormValues) => handleCreateBehandling(values)}
+          errorOnCreate={errorBehandlingModal}
           isEdit={false}
-          initialValues={convertProcessToFormValues({
+          initialValues={convertBehandlingToFormValues({
             ...overordnetBehandling,
-            name: '',
-            number: undefined,
+            navn: '',
+            behandlingsnummer: undefined,
             id: undefined,
             behandlingsNivaa: EBehandlingsNivaa.UNDERORDNET,
             overordnetBehandling: {
               id: overordnetBehandling.id,
-              name: overordnetBehandling.name,
-              number: overordnetBehandling.number,
-              purposes: overordnetBehandling.purposes,
-              end: overordnetBehandling.end,
-              affiliation: overordnetBehandling.affiliation,
+              navn: overordnetBehandling.navn,
+              behandlingsnummer: overordnetBehandling.behandlingsnummer,
+              behandlingsaktivitet: overordnetBehandling.behandlingsaktivitet,
+              gyldigTil: overordnetBehandling.gyldigTil,
+              organisering: overordnetBehandling.organisering,
               behandlingsNivaa: EBehandlingsNivaa.OVERORDNET,
               changeStamp: overordnetBehandling.changeStamp,
             },
-            status: EProcessStatus.IN_PROGRESS,
+            status: EBehandlingsStatus.UNDER_ARBEID,
             policies: [],
           })}
         />

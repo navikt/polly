@@ -1,7 +1,7 @@
 import { DatePicker, useDatepicker } from '@navikt/ds-react'
 import { useField, useFormikContext } from 'formik'
 import { FunctionComponent, useEffect, useState } from 'react'
-import { IProcessFormValues } from '../../constants'
+import { IBehandlingFormValues } from '../../constants'
 import LabelWithToolTip from '../common/LabelWithTooltip'
 import { Error } from '../common/ModalSchema'
 
@@ -56,8 +56,8 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
     return `${yyyy}-${mm}-${dd}`
   }
 
-  const [field, meta, helpers] = useField<string | undefined>('end')
-  const formik = useFormikContext<IProcessFormValues>()
+  const [field, meta, helpers] = useField<string | undefined>('gyldigTil')
+  const formik = useFormikContext<IBehandlingFormValues>()
   const [textValue, setTextValue] = useState<string>(() => ymdToDmy(field.value))
 
   useEffect(() => {
@@ -65,11 +65,11 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
   }, [field.value])
 
   const validateRelative = (endStr?: string) => {
-    const startStr = formik.values['start']
+    const startStr = formik.values['gyldigFra']
     if (startStr && endStr && endStr <= startStr) {
-      formik.setFieldError('end', 'Tom-dato må være etter fom-dato')
+      formik.setFieldError('gyldigTil', 'Tom-dato må være etter fom-dato')
     } else {
-      formik.setFieldError('end', undefined)
+      formik.setFieldError('gyldigTil', undefined)
     }
   }
 
@@ -77,7 +77,7 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
     <div className='w-1/2 mr-4'>
       <div className='flex w-full mt-4'>
         {(() => {
-          const startVal = formik.values['start']
+          const startVal = formik.values['gyldigFra']
           const startDate = parseLocalYMD(startVal)
           const endMin = startDate ? new Date(startDate) : undefined
           if (endMin) endMin.setDate(endMin.getDate() + 1)
@@ -103,7 +103,7 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
                   validateRelative(endStr)
                 } else {
                   helpers.setValue(undefined)
-                  formik.setFieldError('end', undefined)
+                  formik.setFieldError('gyldigTil', undefined)
                 }
               }}
             >
@@ -117,7 +117,7 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
 
                   if (next === '') {
                     helpers.setValue(undefined)
-                    formik.setFieldError('end', undefined)
+                    formik.setFieldError('gyldigTil', undefined)
                     return
                   }
 
@@ -133,7 +133,7 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
 
                   const ymd = dmyToYmd(textValue)
                   if (!ymd) {
-                    formik.setFieldError('end', 'Ugyldig datoformat (dd-mm-åååå)')
+                    formik.setFieldError('gyldigTil', 'Ugyldig datoformat (dd-mm-åååå)')
                     return
                   }
 
@@ -155,7 +155,7 @@ export const EndDate: FunctionComponent<TProps> = ({ withoutLabel }) => {
           )
         })()}
       </div>
-      <Error fieldName='end' />
+      <Error fieldName='gyldigTil' />
     </div>
   )
 }

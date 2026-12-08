@@ -1,11 +1,11 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import no.nav.data.polly.process.dto.sub.DpiaRequest;
-import no.nav.data.polly.process.dto.sub.DpiaResponse;
+import no.nav.data.polly.behandling.dto.sub.PvkRequest;
+import no.nav.data.polly.behandling.dto.sub.PvkResponse;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -20,45 +20,45 @@ import static no.nav.data.common.utils.StreamUtils.copyOf;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Dpia implements Serializable {
+public class Pvk implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private Boolean needForDpia;
-    private String refToDpia;
-    private String grounds;
-    private List<NoDpiaReason> noDpiaReasons;
-    private boolean processImplemented;
-    private String riskOwner;
-    private String riskOwnerFunction;
+    private Boolean behovForPvk;
+    private String referanseTilPvk;
+    private String annenBegrunnelse;
+    private List<IngenPvkArsak> begrunnelseForIngenPvk;
+    private boolean innfortINav;
+    private String risikoeier;
+    private String risikoeierAnsvar;
 
     // TODO: Snu avhengigheten innover
-    public DpiaResponse convertToResponse() {
-        return DpiaResponse.builder()
-                .needForDpia(getNeedForDpia())
-                .refToDpia(getRefToDpia())
-                .grounds(getGrounds())
-                .noDpiaReasons(copyOf(getNoDpiaReasons()))
-                .processImplemented(isProcessImplemented())
-                .riskOwner(getRiskOwner())
-                .riskOwnerFunction(getRiskOwnerFunction())
+    public PvkResponse convertToResponse() {
+        return PvkResponse.builder()
+                .behovForPvk(getBehovForPvk())
+                .referanseTilPvk(getReferanseTilPvk())
+                .annenBegrunnelse(getAnnenBegrunnelse())
+                .begrunnelseForIngenPvk(copyOf(getBegrunnelseForIngenPvk()))
+                .innfortINav(isInnfortINav())
+                .risikoeier(getRisikoeier())
+                .risikoeierAnsvar(getRisikoeierAnsvar())
                 .build();
     }
 
     // TODO: Snu avhengigheten innover
-    public static Dpia convertDpia(DpiaRequest dpia) {
-        if (dpia == null) {
-            return new Dpia();
+    public static Pvk convertPvk(PvkRequest pvk) {
+        if (pvk == null) {
+            return new Pvk();
         }
-        return Dpia.builder()
-                .needForDpia(dpia.getNeedForDpia())
-                .refToDpia(dpia.getRefToDpia())
-                .grounds(dpia.getGrounds())
-                .noDpiaReasons(copyOf(dpia.getNoDpiaReasons()))
-                .processImplemented(dpia.isProcessImplemented())
-                .riskOwner(dpia.getRiskOwner())
-                .riskOwnerFunction(dpia.getRiskOwnerFunction())
+        return Pvk.builder()
+                .behovForPvk(pvk.getBehovForPvk())
+                .referanseTilPvk(pvk.getReferanseTilPvk())
+                .annenBegrunnelse(pvk.getAnnenBegrunnelse())
+                .begrunnelseForIngenPvk(copyOf(pvk.getBegrunnelseForIngenPvk()))
+                .innfortINav(pvk.isInnfortINav())
+                .risikoeier(pvk.getRisikoeier())
+                .risikoeierAnsvar(pvk.getRisikoeierAnsvar())
                 .build();
     }
 }

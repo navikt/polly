@@ -5,23 +5,23 @@ import { Heading, Tag } from '@navikt/ds-react'
 import { Ref, useEffect, useState } from 'react'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { checkForAvvik } from '@/util/processUtils'
+import { checkForAvvik } from '@/util/behandlingUtils'
 import { theme } from '@/util/theme'
-import { EBehandlingsNivaa, IProcess, IProcessShort } from '../../../constants'
+import { EBehandlingsNivaa, IBehandling, IBehandlingShort } from '../../../constants'
 
 type TAccordionTitleProps = {
   codelistUtils: ICodelistProps
-  process: IProcessShort
+  behandling: IBehandlingShort
   expanded: boolean
   forwardRef?: Ref<any>
   noChevron?: boolean
   forUnderordnetBehandlinger: boolean
-  overordnetBehandling?: IProcess
+  overordnetBehandling?: IBehandling
 }
 
 const AccordionTitle = (props: TAccordionTitleProps) => {
   const {
-    process,
+    behandling,
     expanded,
     forwardRef,
     codelistUtils,
@@ -32,12 +32,12 @@ const AccordionTitle = (props: TAccordionTitleProps) => {
   const [isAvvik, setIsAvvik] = useState<boolean>()
   const today: string = new Date().toISOString().split('T')[0]
 
-  const isActive: boolean = today < process.end
+  const isActive: boolean = today < behandling.gyldigTil
 
   useEffect(() => {
     ;(async () => {
       if (forUnderordnetBehandlinger && overordnetBehandling) {
-        await checkForAvvik(overordnetBehandling, process).then(setIsAvvik)
+        await checkForAvvik(overordnetBehandling, behandling).then(setIsAvvik)
       }
     })()
   }, [forUnderordnetBehandlinger, overordnetBehandling])
@@ -64,18 +64,18 @@ const AccordionTitle = (props: TAccordionTitleProps) => {
           )}
         </Tag>
         <span className='ml-2'>
-          {process.purposes
+          {behandling.behandlingsaktivitet
             .map((purpose: ICode) => codelistUtils.getShortname(EListName.PURPOSE, purpose.code))
             .join(', ')}
           :{' '}
         </span>
-        <span>{process.name}</span>
-        {process.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET && (
+        <span>{behandling.navn}</span>
+        {behandling.behandlingsNivaa === EBehandlingsNivaa.OVERORDNET && (
           <Tag className='ml-3' variant='outline' data-color='danger'>
             Overordnet behandling
           </Tag>
         )}
-        {process.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET && (
+        {behandling.behandlingsNivaa === EBehandlingsNivaa.UNDERORDNET && (
           <Tag className='ml-3' variant='outline' data-color='brand-beige'>
             Underordnet behandling
           </Tag>

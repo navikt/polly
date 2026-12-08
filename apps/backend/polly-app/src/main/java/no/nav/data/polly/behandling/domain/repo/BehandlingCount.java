@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.repo;
+package no.nav.data.polly.behandling.domain.repo;
 
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
@@ -10,21 +10,21 @@ import java.util.Optional;
 
 import static java.util.stream.Collectors.toMap;
 
-public interface ProcessCount {
+public interface BehandlingCount {
 
     String getCode();
 
     Long getCount();
 
-    static Map<String, Long> countToMap(List<ProcessCount> purposeCounts) {
+    static Map<String, Long> countToMap(List<BehandlingCount> purposeCounts) {
         return countToMap(purposeCounts, null);
     }
 
-    static Map<String, Long> countToMap(List<ProcessCount> counts, ListName listName) {
+    static Map<String, Long> countToMap(List<BehandlingCount> counts, ListName listName) {
         return countToMap(counts, listName, false);
     }
 
-    static Map<String, Long> countToMap(List<ProcessCount> counts, ListName listName, boolean keepEmpty) {
+    static Map<String, Long> countToMap(List<BehandlingCount> counts, ListName listName, boolean keepEmpty) {
         Map<String, Long> map = counts.stream()
                 .filter(c -> keepEmpty || c.getCode() != null)
                 .map(c -> Map.entry(Optional.ofNullable(c.getCode()).orElse(""), c.getCount()))

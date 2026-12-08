@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.dto;
+package no.nav.data.polly.process.dpprocess.dto; // TODO: no.nav.data.polly.behandling.dpprocess.dto
 
 import lombok.RequiredArgsConstructor;
 import no.nav.data.common.utils.StreamUtils;
@@ -39,7 +39,7 @@ public class DpProcessRequestValidator extends RequestValidator<DpProcessRequest
         if (request.isUpdate()) {
             var repoValue = Optional.ofNullable(request.getIdAsUUID()).flatMap(repository::findById);
             validations.addAll(validateRepositoryValues(request, repoValue.isPresent()));
-            repoValue.ifPresent(existing -> validateTeams(request, existing.getData().getAffiliation().getProductTeams(), validations));
+            repoValue.ifPresent(existing -> validateTeams(request, existing.getData().getAffiliation().getTeam(), validations));
         } else {
             validations.addAll(validateRepositoryValues(request, false));
             validateTeams(request, List.of(), validations);
@@ -54,8 +54,8 @@ public class DpProcessRequestValidator extends RequestValidator<DpProcessRequest
 
     private void validateTeams(DpProcessRequest dpRequest, List<String> existingTeams, ArrayList<ValidationError> validations) {
         var request = dpRequest.getAffiliation();
-        if (!request.getProductTeams().isEmpty() && !existingTeams.equals(request.getProductTeams())) {
-            request.getProductTeams().forEach(t -> {
+        if (!request.getTeam().isEmpty() && !existingTeams.equals(request.getTeam())) {
+            request.getTeam().forEach(t -> {
                 if (!teamService.teamExists(t)) {
                     validations.add(new ValidationError(request.getReference(), "invalidProductTeam", "Product team " + t + " does not exist"));
                 }

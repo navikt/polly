@@ -29,7 +29,7 @@ import {
   getConflictAwareErrorMessage,
   isConflictError,
 } from '../../util/optimisticLocking'
-import { RetentionView } from '../Process/Retention'
+import { LagringsbehovView } from '../Behandling/Lagringsbehov'
 import Button from '../common/Button/CustomButton'
 import DataText from '../common/DataText'
 import { ActiveIndicator } from '../common/Durations'
@@ -118,8 +118,8 @@ const DpProcessView = () => {
 
   useEffect(() => {
     ;(async () => {
-      if (dpProcess?.subDataProcessing.processors.length) {
-        const response = await getDatabehandlereByIds(dpProcess.subDataProcessing.processors)
+      if (dpProcess?.subDataProcessing.databehandlere.length) {
+        const response = await getDatabehandlereByIds(dpProcess.subDataProcessing.databehandlere)
         setProcessors([...response])
       }
 
@@ -221,9 +221,9 @@ const DpProcessView = () => {
           />
 
           <DataText label='System' text=''>
-            {dpProcess?.affiliation.products?.length ? (
+            {dpProcess?.affiliation.system?.length ? (
               <ul className='list-disc list-inside'>
-                {dpProcess.affiliation.products.map((system) => (
+                {dpProcess.affiliation.system.map((system) => (
                   <li key={system.code}>
                     <RouteLink href={urlForObject(EListName.SYSTEM, system.code)}>
                       {codelistUtils.getShortname(EListName.SYSTEM, system.code)}
@@ -237,13 +237,13 @@ const DpProcessView = () => {
           </DataText>
 
           <DataText label='Organisering' text=''>
-            {dpProcess?.affiliation.nomDepartmentId ? (
+            {dpProcess?.affiliation.nomAvdelingId ? (
               <div className='flex gap-1 items-center'>
                 <span className='whitespace-nowrap'>Avdeling: </span>
                 <RouteLink
-                  href={urlForObject(EListName.DEPARTMENT, dpProcess.affiliation.nomDepartmentId)}
+                  href={urlForObject(EListName.DEPARTMENT, dpProcess.affiliation.nomAvdelingId)}
                 >
-                  {dpProcess.affiliation.nomDepartmentName || dpProcess.affiliation.nomDepartmentId}
+                  {dpProcess.affiliation.nomAvdelingNavn || dpProcess.affiliation.nomAvdelingId}
                 </RouteLink>
               </div>
             ) : (
@@ -264,12 +264,12 @@ const DpProcessView = () => {
               </div>
             )}
 
-            {!!dpProcess?.affiliation.subDepartments.length && (
+            {!!dpProcess?.affiliation.linja.length && (
               <div className='mt-2'>
                 <div>
                   <span>Linja: </span>
                   <ul className='list-disc list-inside'>
-                    {dpProcess.affiliation.subDepartments.map((subDepartment) => (
+                    {dpProcess.affiliation.linja.map((subDepartment) => (
                       <li key={subDepartment.code}>
                         <RouteLink
                           href={urlForObject(EListName.SUB_DEPARTMENT, subDepartment.code)}
@@ -281,7 +281,7 @@ const DpProcessView = () => {
                   </ul>
                 </div>
 
-                {dpProcess.affiliation.subDepartments.filter((subdep) => subdep.code === 'NAVFYLKE')
+                {dpProcess.affiliation.linja.filter((subdep) => subdep.code === 'NAVFYLKE')
                   .length !== 0 &&
                   dpProcess.affiliation.fylker.length !== 0 && (
                     <div className='mt-2'>
@@ -294,9 +294,8 @@ const DpProcessView = () => {
                     </div>
                   )}
 
-                {dpProcess.affiliation.subDepartments.filter(
-                  (subdep) => subdep.code === 'NAVKONTORSTAT'
-                ).length !== 0 &&
+                {dpProcess.affiliation.linja.filter((subdep) => subdep.code === 'NAVKONTORSTAT')
+                  .length !== 0 &&
                   dpProcess.affiliation.navKontorer.length !== 0 && (
                     <div className='mt-2'>
                       <span>Nav-kontor: </span>
@@ -312,8 +311,8 @@ const DpProcessView = () => {
 
             <div className='mt-2'>
               <span className='whitespace-nowrap'>Team:</span>
-              {dpProcess?.affiliation.productTeams?.length ? (
-                <TeamList teamIds={dpProcess?.affiliation.productTeams} variant='list' />
+              {dpProcess?.affiliation.team?.length ? (
+                <TeamList teamIds={dpProcess?.affiliation.team} variant='list' />
               ) : (
                 <div>Ikke utfylt</div>
               )}
@@ -321,7 +320,12 @@ const DpProcessView = () => {
           </DataText>
           <DataText label='Lagringsbehov' text=''>
             <div>
-              <RetentionView retention={dpProcess?.retention} />
+              <LagringsbehovView
+                lagringsbehov={{
+                  lagringstidMnd: dpProcess?.retention?.retentionMonths,
+                  lagresFra: dpProcess?.retention?.retentionStart,
+                }}
+              />
             </div>
           </DataText>
           <DataText label='Databehandleravtale med behandlingsansvarlig' text=''>
@@ -345,13 +349,13 @@ const DpProcessView = () => {
 
           <DataText label='Underdatabehandler' text=''>
             <>
-              {dpProcess?.subDataProcessing?.dataProcessor === null &&
+              {dpProcess?.subDataProcessing?.benyttesDatabehandler === null &&
                 'Uavklart om databehandler brukes'}
-              {dpProcess?.subDataProcessing?.dataProcessor === false &&
+              {dpProcess?.subDataProcessing?.benyttesDatabehandler === false &&
                 'Databehandler benyttes ikke'}
             </>
             <>
-              {dpProcess?.subDataProcessing.dataProcessor && (
+              {dpProcess?.subDataProcessing.benyttesDatabehandler && (
                 <div>
                   <div>Databehandler benyttes</div>
                   <div>

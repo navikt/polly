@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,12 +14,12 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class DataProcessing implements Serializable { // TODO: databehandling
+public class Databehandling implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private Boolean dataProcessor; // TODO: databehandlerBenyttes
-    private List<UUID> processors; // TODO: databehandler
+    private Boolean benyttesDatabehandler;
+    private List<UUID> databehandlere;
 
 }

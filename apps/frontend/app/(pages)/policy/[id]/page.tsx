@@ -12,7 +12,7 @@ const Page = () => {
   useEffect(() => {
     if (!id) return
     getPolicy(id).then((policy) => {
-      router.replace(`/process/purpose/${policy.purposes[0].code}/${policy.process.id}`)
+      router.replace(`/behandling/purpose/${policy.purposes[0].code}/${policy.process.id}`)
     })
   }, [id, router])
 

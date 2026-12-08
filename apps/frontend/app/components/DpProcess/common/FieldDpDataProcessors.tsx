@@ -26,10 +26,12 @@ const FieldDpDataProcessors = (props: TFieldDpDataProcessorsProps) => {
   useEffect(() => {
     ;(async () => {
       // TODO: databehandler
-      if (formikBag.values.subDataProcessing.processors?.length) {
-        const response = await getDatabehandlereByIds(formikBag.values.subDataProcessing.processors)
+      if (formikBag.values.subDataProcessing.databehandlere?.length) {
+        const response = await getDatabehandlereByIds(
+          formikBag.values.subDataProcessing.databehandlere
+        )
         const resDataProcessors = new Map<string, string>()
-        response.forEach((process) => resDataProcessors.set(process.id, process.navn))
+        response.forEach((behandling) => resDataProcessors.set(behandling.id, behandling.navn))
         setSubDataProcessors(resDataProcessors)
       }
     })()
@@ -37,7 +39,7 @@ const FieldDpDataProcessors = (props: TFieldDpDataProcessorsProps) => {
 
   return (
     <FieldArray
-      name='subDataProcessing.processors'
+      name='subDataProcessing.databehandlere'
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <>
           <div className='w-full'>
@@ -49,8 +51,8 @@ const FieldDpDataProcessors = (props: TFieldDpDataProcessorsProps) => {
                   if (event.target.value) {
                     subDataProcessors.set(event.target.id.toString(), event.target.value.toString())
                   }
-                  arrayHelpers.form.setFieldValue('subDataProcessing.processors', [
-                    ...(formikBag.values.subDataProcessing.processors || []),
+                  arrayHelpers.form.setFieldValue('subDataProcessing.databehandlere', [
+                    ...(formikBag.values.subDataProcessing.databehandlere || []),
                     event.target.value,
                   ])
                 }}
@@ -58,7 +60,7 @@ const FieldDpDataProcessors = (props: TFieldDpDataProcessorsProps) => {
                 <option value=''>Velg system</option>
                 {options
                   .filter(
-                    (option) => !formikBag.values.affiliation.products.includes(option.id as string)
+                    (option) => !formikBag.values.affiliation.system.includes(option.id as string)
                   )
                   .map((code) => (
                     <option key={code.id} value={code.id}>
@@ -68,17 +70,19 @@ const FieldDpDataProcessors = (props: TFieldDpDataProcessorsProps) => {
               </Select>
             </div>
             <div className='mt-2 flex flex-wrap gap-2'>
-              {formikBag.values.subDataProcessing.processors &&
+              {formikBag.values.subDataProcessing.databehandlere &&
                 renderTagList(
-                  formikBag.values.subDataProcessing.processors.map((dataProcessing: string) => {
-                    let subDataProcessorName = ''
-                    if (dataProcessing) {
-                      if (subDataProcessors.has(dataProcessing)) {
-                        subDataProcessorName = subDataProcessors.get(dataProcessing) || ''
+                  formikBag.values.subDataProcessing.databehandlere.map(
+                    (dataProcessing: string) => {
+                      let subDataProcessorName = ''
+                      if (dataProcessing) {
+                        if (subDataProcessors.has(dataProcessing)) {
+                          subDataProcessorName = subDataProcessors.get(dataProcessing) || ''
+                        }
                       }
+                      return subDataProcessorName
                     }
-                    return subDataProcessorName
-                  }),
+                  ),
                   arrayHelpers
                 )}
             </div>

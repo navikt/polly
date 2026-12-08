@@ -8,13 +8,13 @@ import { EListName } from '@/constants/codelistConstant'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { createUtlevering, deleteUtlevering, updateUtlevering } from '../../api/GetAllApi'
 import { getUtlevering } from '../../api/UtleveringApi'
-import { EProcessStatus, IDpProcess, IUtlevering, IUtleveringFormValues } from '../../constants'
+import { EBehandlingsStatus, IDpProcess, IUtlevering, IUtleveringFormValues } from '../../constants'
 import { getConflictAwareErrorMessage, isConflictError } from '../../util/optimisticLocking'
+import BehandlingList from '../Behandling/BehandlingList'
 import DpProcessTable from '../DpProcess/DpProcessTable'
-import ProcessList from '../Process/ProcessList'
 import AccordionUtlevering from '../ThirdParty/AccordionUtlevering'
 import ModalThirdParty from '../ThirdParty/ModalThirdPartyForm'
-import { ESection } from '../mainPages/ProcessPage'
+import { ESection } from '../mainPages/BehandlingPage'
 
 interface IProps {
   utleveringData: IUtlevering[]
@@ -24,8 +24,8 @@ interface IProps {
   section: ESection
   isEditable: boolean
   listName?: EListName
-  processId?: string
-  filter?: EProcessStatus
+  behandlingId?: string
+  filter?: EBehandlingsStatus
   thirdTabTitle?: string
   thirdTabContent?: ReactNode
   fourthTabTitle?: string
@@ -34,13 +34,13 @@ interface IProps {
   seksjonFilter?: string
 }
 
-const ProcessUtleveringTabs = (props: IProps) => {
+const BehandlingUtleveringTabs = (props: IProps) => {
   const {
     utleveringData,
     setUtleveringData,
     code,
     listName,
-    processId,
+    behandlingId,
     filter,
     section,
     isEditable,
@@ -168,10 +168,10 @@ const ProcessUtleveringTabs = (props: IProps) => {
       </Tabs.List>
       <Tabs.Panel value='behandlinger'>
         <div className='my-2'>
-          <ProcessList
+          <BehandlingList
             code={code}
             listName={listName}
-            processId={processId}
+            behandlingId={behandlingId}
             filter={filter}
             seksjonFilter={seksjonFilter}
             section={section}
@@ -254,4 +254,4 @@ const ProcessUtleveringTabs = (props: IProps) => {
   )
 }
 
-export default ProcessUtleveringTabs
+export default BehandlingUtleveringTabs

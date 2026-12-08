@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.dto;
+package no.nav.data.polly.process.dpprocess.dto; // TODO: no.nav.data.polly.behandling.dpprocess.dto
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -10,8 +10,8 @@ import no.nav.data.common.rest.ChangeStampResponse;
 import no.nav.data.common.utils.DateUtil;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.process.dpprocess.dto.sub.DpRetentionResponse;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
-import no.nav.data.polly.process.dto.sub.DataProcessingResponse;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,14 +28,14 @@ public class DpProcessResponse {
 
     private UUID id;
     private String name;
-    private AffiliationResponse affiliation;
+    private OrganiseringResponse affiliation; // TODO: organisering
     private CodelistResponse externalProcessResponsible;
     private LocalDate start;
     private LocalDate end;
 
     @Singular
     private List<String> dataProcessingAgreements;
-    private DataProcessingResponse subDataProcessing;
+    private DatabehandlingResponse subDataProcessing; // TODO: databehandling
 
     private String purposeDescription;
     private String description;

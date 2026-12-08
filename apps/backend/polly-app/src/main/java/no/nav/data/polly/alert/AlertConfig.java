@@ -2,8 +2,8 @@ package no.nav.data.polly.alert;
 
 import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.storage.StorageService;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,7 +21,7 @@ public class AlertConfig {
     @Bean
     public ApplicationRunner initEvents(
             StorageService storage,
-            ProcessRepository processRepository,
+            BehandlingRepository processRepository,
             AlertService service
     ) {
         return (args) -> {
@@ -29,7 +29,7 @@ public class AlertConfig {
                 storage.usingAppState(appState -> {
                     if (!appState.isAlertEventsInitialized()) {
                         PageRequest pageable = PageRequest.of(0, 10, Sort.by("id"));
-                        Page<Process> page = null;
+                        Page<Behandling> page = null;
                         do {
                             page = processRepository.findAll(
                                     Optional.ofNullable(page)

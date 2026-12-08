@@ -7,7 +7,7 @@ import no.nav.data.common.utils.OptimisticLockingUtil;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
 import no.nav.data.polly.databehandler.dto.DatabehandlerRequest;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 public class DatabehandlerService {
 
     private final DatabehandlerRepository repository;
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
 
     @Transactional
     public Databehandler save(Databehandler databehandler) {
@@ -39,9 +39,9 @@ public class DatabehandlerService {
     @Transactional
     public Databehandler deleteById(UUID uuid, Integer expectedVersion) {
         var databehandler = repository.findById(uuid).orElseThrow(() -> new NotFoundException("No databehandler with id=" + uuid));
-        var processes = processRepository.findByProcessor(uuid); // TODO: databehandler
-        if (!processes.isEmpty()) {
-            throw new ValidationException("Databehandler in use by " + processes.size() + " processes");
+        var behandlinger = behandlingRepository.findByDatabehandler(uuid);
+        if (!behandlinger.isEmpty()) {
+            throw new ValidationException("Databehandler in use by " + behandlinger.size() + " behandlinger");
         }
         OptimisticLockingUtil.checkVersion(databehandler, expectedVersion);
         repository.deleteById(uuid);

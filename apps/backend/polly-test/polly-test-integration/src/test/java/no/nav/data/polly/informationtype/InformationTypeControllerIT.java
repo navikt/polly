@@ -267,7 +267,7 @@ class InformationTypeControllerIT extends IntegrationTestBase {
     void preventDeleteUsedInfoTypes() {
         InformationType informationType = createAndSaveInformationType();
 
-        var policy = createAndSavePolicy(PURPOSE_CODE1, informationType);
+        var policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, informationType);
 
         var resp = restTemplate.exchange("/informationtype/{id}", DELETE, EMPTY, String.class, informationType.getId());
 

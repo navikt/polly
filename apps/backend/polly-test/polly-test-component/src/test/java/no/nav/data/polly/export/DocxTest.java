@@ -13,15 +13,15 @@ import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyData;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
-import no.nav.data.polly.process.domain.sub.Dpia;
-import no.nav.data.polly.process.domain.sub.Retention;
-import no.nav.data.polly.process.dto.ProcessRequest;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
+import no.nav.data.polly.behandling.domain.sub.Pvk;
+import no.nav.data.polly.behandling.domain.sub.Lagringsbehov;
+import no.nav.data.polly.behandling.dto.BehandlingRequest;
 import no.nav.data.polly.databehandler.domain.Databehandler;
 import no.nav.data.polly.databehandler.domain.DatabehandlerData;
 import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
@@ -59,16 +59,16 @@ public class DocxTest {
     @Mock
     private TeamService teamService;
     @Mock
-    private ProcessRepository processRepository;
+    private BehandlingRepository behandlingRepository;
     @Mock
     private DatabehandlerRepository databehandlerRepository;
     @Mock
     private CommonCodeService commonCodeService;
     @InjectMocks
-    private ProcessToDocx processToDocx;
+    private BehandlingToDocx behandlingToDocx;
 
     UUID databehandlerId = UUID.fromString("f6749fdd-5e95-4507-bd83-b1720aca534e");
-    Process process = createProcess();
+    Behandling behandling = createBehandling();
 
     @BeforeEach
     void setUp() {
@@ -93,103 +93,103 @@ public class DocxTest {
     }
 
     @Test
-    void createDocForProcess() {
-        mockAlert(process);
-        var docx = processToDocx.generateDocForProcess(process, DocumentAccess.INTERNAL);
+    void createDocForBehandling() {
+        mockAlert(behandling);
+        var docx = behandlingToDocx.generateDocForBehandling(behandling, DocumentAccess.INTERNAL);
         assertThat(docx).isNotNull();
         write(docx);
     }
 
     @Test
     void createBatchDoc() {
-        List<Process> processes = List.of(createProcess(), createProcess(), createProcess());
-        processes.forEach(this::mockAlert);
-        when(processRepository.findByPurpose("AAP")).thenReturn(processes);
-        var docx = processToDocx.generateDocFor(ListName.PURPOSE, "AAP",DocumentAccess.INTERNAL);
+        List<Behandling> behandlinger = List.of(createBehandling(), createBehandling(), createBehandling());
+        behandlinger.forEach(this::mockAlert);
+        when(behandlingRepository.findByBehandlingsaktivitet("AAP")).thenReturn(behandlinger);
+        var docx = behandlingToDocx.generateDocFor(ListName.PURPOSE, "AAP",DocumentAccess.INTERNAL);
         assertThat(docx).isNotNull();
         write(docx);
     }
 
     @Test
-    void testEmptyProcess() {
+    void testEmptyBehandling() {
         CodelistStub.initializeCodelist();
-        ProcessRequest req = new ProcessRequest();
-        req.setPurposes(List.of("AAP"));
+        BehandlingRequest req = new BehandlingRequest();
+        req.setBehandlingsaktivitet(List.of("AAP"));
         req.setUpdate(false);
         req.format();
 
-        Process process = new Process().copyFieldsFrom(req);
-        var docx = processToDocx.generateDocForProcess(process,DocumentAccess.INTERNAL);
+        Behandling beh = new Behandling().copyFieldsFrom(req);
+        var docx = behandlingToDocx.generateDocForBehandling(beh,DocumentAccess.INTERNAL);
         assertThat(docx).isNotNull();
     }
 
     @Test
     void createDocForProductTeam() {
-        List<Process> processes = List.of(createProcess(), createProcess(), createProcess());
-        processes.forEach(this::mockAlert);
-        var docx = processToDocx.generateDocForProcessList(processes, "Product Team",DocumentAccess.INTERNAL);
+        List<Behandling> behandlinger = List.of(createBehandling(), createBehandling(), createBehandling());
+        behandlinger.forEach(this::mockAlert);
+        var docx = behandlingToDocx.generateDocForBehandlingList(behandlinger, "Product Team",DocumentAccess.INTERNAL);
         assertThat(docx).isNotNull();
         write(docx);
     }
 
     @SneakyThrows
     private void write(byte[] docx) {
-        Path tempFile = Files.createTempFile("process", ".docx");
-        //Path tempFile = Paths.get("/Users/s143147/process.docx");
+        Path tempFile = Files.createTempFile("behandling", ".docx");
+        //Path tempFile = Paths.get("/Users/s143147/behandling.docx");
         Files.write(tempFile, docx);
         log.info("Written to {}", tempFile.toAbsolutePath());
     }
 
-    private void mockAlert(Process mockProcess) {
-        Policy policy = mockProcess.getPolicies().iterator().next();
-        when(alertService.checkAlertsForProcess(mockProcess))
-                .thenReturn(new ProcessAlert(mockProcess.getId(), false,
+    private void mockAlert(Behandling mockBehandling) {
+        Policy policy = mockBehandling.getPolicies().iterator().next();
+        when(alertService.checkAlertsForProcess(mockBehandling))
+                .thenReturn(new ProcessAlert(mockBehandling.getId(), false,
                         List.of(new PolicyAlert(policy.getId(), null, false, false, false, true))));
     }
 
-    private Process createProcess() {
-        return Process.builder()
-                .data(ProcessData.builder()
-                        .name("Saksbehandling")
-                        .number(245)
-                        .purpose("AAP")
-                        .purpose("KONTROLL")
-                        .description(
+    private Behandling createBehandling() {
+        return Behandling.builder()
+                .data(BehandlingData.builder()
+                        .navn("Saksbehandling")
+                        .behandlingsnummer(245)
+                        .enBehandlingsaktivitet("AAP")
+                        .enBehandlingsaktivitet("KONTROLL")
+                        .formal(
                                 "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.")
-                        .legalBases(List.of(
+                        .behandlingsgrunnlag(List.of(
                                 LegalBasis.builder().gdpr("ART61C").nationalLaw("FTRL").description("§ 1-1").build(),
                                 LegalBasis.builder().gdpr("ART61A").nationalLaw("SAMTYKKE").description("Kapittel 4, siste ledd").build()
                         ))
-                        .affiliation(Affiliation.builder()
+                        .organisering(Organisering.builder()
                                 .department("AOT")
-                                .subDepartments(List.of("PEN"))
-                                .productTeams(List.of("teamdatajegerne"))
-                                .products(List.of("TPS", "PESYS"))
+                                .linja(List.of("PEN"))
+                                .team(List.of("teamdatajegerne"))
+                                .system(List.of("TPS", "PESYS"))
                                 .build())
-                        .usesAllInformationTypes(false)
-                        .automaticProcessing(true)
-                        .profiling(true)
-                        .dataProcessing(DataProcessing.builder() // TODO: databehandling
-                                .dataProcessor(true) // TODO: databehandlerBenyttes
-                                .processors(List.of(databehandlerId)) // TODO: databehandler
+                        .brukerAlleOpplysningstyper(false)
+                        .helautomatiskBehandling(true)
+                        .benyttesProfilering(true)
+                        .databehandling(Databehandling.builder()
+                                .benyttesDatabehandler(true)
+                                .databehandlere(List.of(databehandlerId))
                                 .build())
-                        .status(ProcessStatus.COMPLETED)
-                        .dpia(Dpia.builder()
-                                .riskOwner("S145231")
-                                .riskOwnerFunction("teamleder")
-                                .grounds("Standard grunnlag")
-                                .refToDpia("A-2019-04-23")
-                                .needForDpia(true)
-                                .processImplemented(true)
+                        .status(BehandlingsStatus.FERDIG)
+                        .pvk(Pvk.builder()
+                                .risikoeier("S145231")
+                                .risikoeierAnsvar("teamleder")
+                                .annenBegrunnelse("Standard grunnlag")
+                                .referanseTilPvk("A-2019-04-23")
+                                .behovForPvk(true)
+                                .innfortINav(true)
                                 .build())
-                        .retention(Retention.builder()
-                                .retentionPlan(true)
-                                .retentionMonths(37)
-                                .retentionStart("saksbehandling")
-                                .retentionDescription("Lovverket tilsier så")
+                        .lagringsbehov(Lagringsbehov.builder()
+                                .omfattesAvLagringsVedtak(true)
+                                .lagringstidMnd(37)
+                                .lagresFra("saksbehandling")
+                                .referanse("Lovverket tilsier så")
                                 .build())
-                        .start(LocalDate.now().minusDays(1))
-                        .end(LocalDate.now().plusMonths(1))
+                        .gyldigFra(LocalDate.now().minusDays(1))
+                        .gyldigTil(LocalDate.now().plusMonths(1))
                         .build())
 
                 .policies(Set.of(

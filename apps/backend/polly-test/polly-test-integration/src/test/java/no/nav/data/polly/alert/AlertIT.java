@@ -13,8 +13,8 @@ import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.informationtype.domain.InformationTypeData;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
 import no.nav.data.polly.test.TestRestTemplate;
 import no.nav.data.polly.utlevering.UtleveringService;
 import no.nav.data.polly.utlevering.dto.UtleveringRequest;
@@ -56,7 +56,7 @@ public class AlertIT extends IntegrationTestBase {
 
         @Test
         void processAlertsPolicyMissingArt6() {
-            var policy = createProcessWithOnePolicyNoLegalBasis();
+            var policy = createBehandlingWithOnePolicyNoLegalBasis();
 
             var alerts = alertService.checkAlertsForProcess(policy.getProcess().getId());
 
@@ -72,7 +72,7 @@ public class AlertIT extends IntegrationTestBase {
 
         @Test
         void processAlertsPolicyMissingArt9() {
-            var policy = createProcessWithOnePolicyArt9NoLegalBasis();
+            var policy = createBehandlingWithOnePolicyArt9NoLegalBasis();
 
             var alerts = alertService.checkAlertsForProcess(policy.getProcess().getId());
 
@@ -88,7 +88,7 @@ public class AlertIT extends IntegrationTestBase {
 
         @Test
         void processAlertsPolicyExcessInfo() {
-            var policy = createProcessWithOnePolicyNoLegalBasis();
+            var policy = createBehandlingWithOnePolicyNoLegalBasis();
             policy.getData().setLegalBasesUse(LegalBasesUse.EXCESS_INFO);
             policyRepository.save(policy);
 
@@ -113,15 +113,15 @@ public class AlertIT extends IntegrationTestBase {
             policy.getData().setLegalBases(List.of());
             policy.getData().setLegalBasesUse(LegalBasesUse.INHERITED_FROM_PROCESS);
             policyRepository.save(policy);
-            policy.getProcess().getData().setLegalBases(List.of(createLegalBasis()));
-            processRepository.save(policy.getProcess());
+            policy.getProcess().getData().setBehandlingsgrunnlag(List.of(createLegalBasis()));
+            behandlingRepository.save(policy.getProcess());
 
             alerts = alertService.checkAlertsForProcess(policy.getProcess().getId());
             assertThat(alerts.getPolicies()).hasSize(0);
         }
 
         @Nested
-        class Disclosure { // TODO: Utlevering
+        class Utlevering {
 
             @Test
             void noAlerts() {
@@ -161,7 +161,7 @@ public class AlertIT extends IntegrationTestBase {
 
         @Test
         void processAlertEvents() {
-            var policy = createProcessWithOnePolicyNoLegalBasis();
+            var policy = createBehandlingWithOnePolicyNoLegalBasis();
 
             alertService.calculateEventsForProcess(policy.getProcess().getId());
             var events = alertRepository.findByProcessId(policy.getProcess().getId());
@@ -197,13 +197,13 @@ public class AlertIT extends IntegrationTestBase {
         @Test
         void usesInfoAllInfoTypes() {
             Policy policy = createProcessWithOnePolicy();
-            Process process = policy.getProcess();
-            process.getData().setUsesAllInformationTypes(true);
-            processRepository.save(process);
+            Behandling behandling = policy.getProcess();
+            behandling.getData().setBrukerAlleOpplysningstyper(true);
+            behandlingRepository.save(behandling);
 
             // check no duplicates
-            alertService.calculateEventsForProcess(process.getId());
-            alertService.calculateEventsForProcess(process.getId());
+            alertService.calculateEventsForProcess(behandling.getId());
+            alertService.calculateEventsForProcess(behandling.getId());
             transactionTemplate.execute(status -> {
                 alertService.calculateEventsForPolicy(policyRepository.findById(policy.getId()).orElseThrow());
                 alertService.calculateEventsForPolicy(policyRepository.findById(policy.getId()).orElseThrow());
@@ -212,7 +212,7 @@ public class AlertIT extends IntegrationTestBase {
             alertService.calculateEventsForInforamtionType(policy.getInformationTypeId());
             alertService.calculateEventsForInforamtionType(policy.getInformationTypeId());
 
-            var events = alertRepository.findByProcessId(process.getId());
+            var events = alertRepository.findByProcessId(behandling.getId());
             assertThat(events).hasSize(1);
         }
 
@@ -256,7 +256,7 @@ public class AlertIT extends IntegrationTestBase {
                 GenericStorage alert = new GenericStorage(
                         new AlertEvent(alertEvent1.getProcessId(), alertEvent1.getInformationTypeId(), AlertEventType.MISSING_ARTICLE_6));
                 Thread.sleep(1000);
-                saveProcesses(alertEvent1.getProcessId(), alertEvent4.getProcessId(), alertEvent5.getProcessId());
+                saveBehandling(alertEvent1.getProcessId(), alertEvent4.getProcessId(), alertEvent5.getProcessId());
                 saveInfoTypes(alertEvent1.getInformationTypeId(), alertEvent4.getInformationTypeId(), alertEvent5.getInformationTypeId());
                 alertRepository.save(alert);
 
@@ -281,11 +281,11 @@ public class AlertIT extends IntegrationTestBase {
                 assertThat(eventsResponse.getBody().getTotalElements()).isEqualTo(4L);
             }
 
-            private void saveProcesses(UUID... ids) {
+            private void saveBehandling(UUID... ids) {
                 for (UUID id : ids) {
-                    processRepository
-                            .save(Process.builder().id(id)
-                                    .data(ProcessData.builder().purpose("AAP").name("a name").start(LocalDate.now()).end(LocalDate.now()).build())
+                    behandlingRepository
+                            .save(Behandling.builder().id(id)
+                                    .data(BehandlingData.builder().enBehandlingsaktivitet("AAP").navn("a name").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                                     .build());
                 }
             }
@@ -308,28 +308,28 @@ public class AlertIT extends IntegrationTestBase {
     }
 
     private Policy createProcessWithOnePolicy() {
-        var policy = createProcessWithOnePolicyNoLegalBasis();
+        var policy = createBehandlingWithOnePolicyNoLegalBasis();
         policy.getData().setLegalBases(List.of(createLegalBasis()));
         return policyRepository.save(policy);
     }
 
-    private Policy createProcessWithOnePolicyNoLegalBasis() {
-        var process = createAndSaveProcess("AAP");
-        process.getData().setUsesAllInformationTypes(false);
-        process.getData().setLegalBases(List.of());
-        processRepository.save(process);
+    private Policy createBehandlingWithOnePolicyNoLegalBasis() {
+        var behandling = createAndSaveBehandling("AAP");
+        behandling.getData().setBrukerAlleOpplysningstyper(false);
+        behandling.getData().setBehandlingsgrunnlag(List.of());
+        behandlingRepository.save(behandling);
         var policy = createPolicy("AAP", "BRUKER", List.of());
         policy.setInformationType(createAndSaveInformationType("name", "POL"));
-        return addPolicy(process, policy);
+        return addPolicy(behandling, policy);
     }
 
-    private Policy createProcessWithOnePolicyArt9NoLegalBasis() {
-        var process = createAndSaveProcess("AAP");
-        process.getData().setUsesAllInformationTypes(false);
-        processRepository.save(process);
+    private Policy createBehandlingWithOnePolicyArt9NoLegalBasis() {
+        var behandling = createAndSaveBehandling("AAP");
+        behandling.getData().setBrukerAlleOpplysningstyper(false);
+        behandlingRepository.save(behandling);
         var policy = createPolicy("AAP", "BRUKER", List.of());
         policy.setInformationType(createAndSaveInformationType("name", "SAERLIGE"));
-        return addPolicy(process, policy);
+        return addPolicy(behandling, policy);
     }
 
 }

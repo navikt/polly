@@ -9,7 +9,7 @@ import {
 } from 'formik'
 import { useEffect, useState } from 'react'
 import { getAvdelingOptions, getSeksjonOptions } from '../../../api/NomApi'
-import { INomSeksjon, IProcessFormValues, TOption } from '../../../constants'
+import { IBehandlingFormValues, INomSeksjon, TOption } from '../../../constants'
 import { ModalLabel } from '../../common/ModalSchema'
 import { renderTagList } from '../../common/TagList'
 
@@ -17,30 +17,30 @@ interface IFieldDepartmentProps {
   department?: string
 }
 
-const FieldDepartment = (props: IFieldDepartmentProps) => {
+const FieldAvdeling = (props: IFieldDepartmentProps) => {
   const { department } = props
   const { errors, touched, submitCount, values, setFieldValue } =
-    useFormikContext<IProcessFormValues>()
+    useFormikContext<IBehandlingFormValues>()
   const [alleAvdelingOptions, setAlleAvdelingOptions] = useState<TOption[]>([])
   const [value, setValue] = useState<string>(department ? department : '')
   const [seksjonForAvdeling, setSeksjonForAvdeling] = useState<TOption[]>([])
 
-  const departmentHasError = !!getIn(errors, 'affiliation.nomDepartmentId')
-  const departmentTouched = !!getIn(touched, 'affiliation.nomDepartmentId')
+  const departmentHasError = !!getIn(errors, 'organisering.nomAvdelingId')
+  const departmentTouched = !!getIn(touched, 'organisering.nomAvdelingId')
   const showDepartmentError = departmentHasError && (departmentTouched || submitCount > 0)
 
-  const seksjonerHasError = !!getIn(errors, 'affiliation.seksjoner')
-  const seksjonerTouched = !!getIn(touched, 'affiliation.seksjoner')
+  const seksjonerHasError = !!getIn(errors, 'organisering.seksjoner')
+  const seksjonerTouched = !!getIn(touched, 'organisering.seksjoner')
   const showSeksjonerError = seksjonerHasError && (seksjonerTouched || submitCount > 0)
 
   useEffect(() => {
-    const current = values.affiliation?.seksjoner ?? []
+    const current = values.organisering?.seksjoner ?? []
     const cleaned = current.filter((s) => !!s?.nomSeksjonId && !!s?.nomSeksjonName)
 
     if (cleaned.length !== current.length) {
-      setFieldValue('affiliation.seksjoner', cleaned, false)
+      setFieldValue('organisering.seksjoner', cleaned, false)
     }
-  }, [setFieldValue, values.affiliation?.seksjoner])
+  }, [setFieldValue, values.organisering?.seksjoner])
 
   useEffect(() => {
     ;(async () => {
@@ -58,11 +58,11 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
 
   return (
     <div>
-      <Field name='affiliation.nomDepartmentId'>
+      <Field name='organisering.nomAvdelingId'>
         {(fieldProps: FieldProps) => (
           <div className='w-full'>
             <Select
-              id='affiliation-nomDepartmentId'
+              id='organisering-nomAvdelingId'
               label='Velg avdeling'
               hideLabel
               error={showDepartmentError}
@@ -70,16 +70,16 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
               onChange={async (event) => {
                 setValue(event.target.value)
 
-                if (event.target.value !== fieldProps.form.values.affiliation.nomDepartmentId) {
-                  await fieldProps.form.setFieldValue('affiliation.seksjoner', [])
+                if (event.target.value !== fieldProps.form.values.organisering.nomAvdelingId) {
+                  await fieldProps.form.setFieldValue('organisering.seksjoner', [])
                 }
 
                 await fieldProps.form.setFieldValue(
-                  'affiliation.nomDepartmentId',
+                  'organisering.nomAvdelingId',
                   event.target.value
                 )
                 await fieldProps.form.setFieldValue(
-                  'affiliation.nomDepartmentName',
+                  'organisering.nomAvdelingNavn',
                   alleAvdelingOptions.filter((avdeling) => avdeling.value === event.target.value)[0]
                     .label
                 )
@@ -102,12 +102,12 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
             label='Seksjon'
             tooltip='Angi hvilken seksjon som har hovedansvar for behandlingen.'
           />
-          <FieldArray name='affiliation.seksjoner'>
+          <FieldArray name='organisering.seksjoner'>
             {(FieldArrayRenderProps: FieldArrayRenderProps) => (
               <div className='w-full'>
                 <div className='w-full'>
                   <Select
-                    id='affiliation-seksjoner-nomSeksjonId'
+                    id='organisering-seksjoner-nomSeksjonId'
                     label='Velg seksjon'
                     hideLabel
                     error={showSeksjonerError}
@@ -118,13 +118,13 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
                         )[0]
 
                         const ikkeFinnesAlleredeIListe =
-                          FieldArrayRenderProps.form.values.affiliation.seksjoner.filter(
+                          FieldArrayRenderProps.form.values.organisering.seksjoner.filter(
                             (seksjon: INomSeksjon) => seksjon.nomSeksjonId === event.target.value
                           ).length === 0
 
                         if (ikkeFinnesAlleredeIListe) {
-                          FieldArrayRenderProps.form.setFieldValue('affiliation.seksjoner', [
-                            ...FieldArrayRenderProps.form.values.affiliation.seksjoner,
+                          FieldArrayRenderProps.form.setFieldValue('organisering.seksjoner', [
+                            ...FieldArrayRenderProps.form.values.organisering.seksjoner,
                             { nomSeksjonId: seksjon.value, nomSeksjonName: seksjon.label },
                           ])
                         }
@@ -141,7 +141,7 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
                 </div>
                 <div className='mt-2 flex flex-wrap gap-2'>
                   {renderTagList(
-                    FieldArrayRenderProps.form.values.affiliation.seksjoner.map(
+                    FieldArrayRenderProps.form.values.organisering.seksjoner.map(
                       (seksjon: INomSeksjon) => seksjon.nomSeksjonName
                     ),
                     FieldArrayRenderProps
@@ -156,4 +156,4 @@ const FieldDepartment = (props: IFieldDepartmentProps) => {
   )
 }
 
-export default FieldDepartment
+export default FieldAvdeling

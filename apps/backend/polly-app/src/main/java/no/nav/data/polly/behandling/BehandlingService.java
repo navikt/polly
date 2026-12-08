@@ -1,4 +1,4 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,13 +16,13 @@ import no.nav.data.polly.codelist.dto.CodeUsageResponse;
 import no.nav.data.polly.utlevering.domain.Utlevering;
 import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.BehandlingsNivaa;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.dto.ProcessRequest;
-import no.nav.data.polly.process.dto.ProcessRevisionRequest;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.dto.BehandlingRequest;
+import no.nav.data.polly.behandling.dto.BehandlingRevisionRequest;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 import no.nav.data.polly.teams.ResourceService;
 import no.nav.data.polly.teams.TeamService;
 import no.nav.data.polly.teams.domain.Team;
@@ -51,9 +51,9 @@ import static no.nav.data.common.utils.StreamUtils.union;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class ProcessService {
+public class BehandlingService {
 
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final UtleveringRepository utleveringRepository;
     private final ResourceService resourceService;
     private final AlertService alertService;
@@ -65,86 +65,86 @@ public class ProcessService {
 
 
     @Transactional
-    public Process save(Process process) {
+    public Behandling save(Behandling behandling) {
         // saveAndFlush for oppdatert version (i tilfelle vi har en omsluttende transaksjon)
-        Process saved = processRepository.saveAndFlush(process);
-        alertService.calculateEventsForProcess(saved.getId());
+        Behandling saved = behandlingRepository.saveAndFlush(behandling);
+        alertService.calculateEventsForProcess(saved.getId()); // TODO: Process → Behandling
         return saved;
     }
 
     // Merk: Endrer ikke state i databasen.
-    public void setOverordnetBehandlingAndUpdateAktivitet(Process processToBeUpdated, ProcessRequest request, UUID oldOverordnetBehandlingId) {
+    public void setOverordnetBehandlingAndUpdateAktivitet(Behandling behandlingToBeUpdated, BehandlingRequest request, UUID oldOverordnetBehandlingId) {
         if (request.getOverordnetBehandling() == null) {
-            processToBeUpdated.setOverordnetBehandling(null);
+            behandlingToBeUpdated.setOverordnetBehandling(null);
             return;
         }
 
         UUID parentId = request.getOverordnetBehandling();
-        var overordnetBehandling = processRepository.findById(parentId)
+        var overordnetBehandling = behandlingRepository.findById(parentId)
                 .orElseThrow(() -> new ValidationException(String.format("overordnetBehandling %s not found", parentId)));
         if (overordnetBehandling.getBehandlingsNivaa() != BehandlingsNivaa.OVERORDNET) {
             throw new ValidationException(String.format("kan ikke sette behandlingen med id %s som overordnet", parentId));
         }
         if (!Objects.equals(oldOverordnetBehandlingId, request.getOverordnetBehandling())) {
-            processToBeUpdated.getData().setRelasjonsDato(LocalDateTime.now());
-            processToBeUpdated.getData().setSistGodkjentAvvikFraOverordnetBehandling(LocalDateTime.now());
+            behandlingToBeUpdated.getData().setRelasjonsDato(LocalDateTime.now());
+            behandlingToBeUpdated.getData().setSistGodkjentAvvikFraOverordnetBehandling(LocalDateTime.now());
         }
-        processToBeUpdated.getData().setPurposes(List.copyOf(overordnetBehandling.getData().getPurposes()));
-        processToBeUpdated.setOverordnetBehandling(overordnetBehandling);
+        behandlingToBeUpdated.getData().setBehandlingsaktivitet(List.copyOf(overordnetBehandling.getData().getBehandlingsaktivitet()));
+        behandlingToBeUpdated.setOverordnetBehandling(overordnetBehandling);
     }
 
     @Transactional
-    public Process update(ProcessRequest request) {
-        var process = processRepository.findById(request.getIdAsUUID()).orElseThrow(() -> new NotFoundException("Finner ikke behandling med id=" + request.getId()));
+    public Behandling update(BehandlingRequest request) {
+        var behandling = behandlingRepository.findById(request.getIdAsUUID()).orElseThrow(() -> new NotFoundException("Finner ikke behandling med id=" + request.getId()));
         // Optimistisk låsing: versjonen klienten sist leste må stemme med den i basen.
-        OptimisticLockingUtil.checkVersion(process, request.getVersion());
-        var oldPurposes = process.getData().getPurposes();
-        var oldOverordnetBehandlingId = process.getOverordnetBehandling() != null ? process.getOverordnetBehandling().getId() : null;
-        process.copyFieldsFrom(request);
-        setOverordnetBehandlingAndUpdateAktivitet(process, request, oldOverordnetBehandlingId);
+        OptimisticLockingUtil.checkVersion(behandling, request.getVersion());
+        var oldBehandlingsaktivitet = behandling.getData().getBehandlingsaktivitet();
+        var oldOverordnetBehandlingId = behandling.getOverordnetBehandling() != null ? behandling.getOverordnetBehandling().getId() : null;
+        behandling.copyFieldsFrom(request);
+        setOverordnetBehandlingAndUpdateAktivitet(behandling, request, oldOverordnetBehandlingId);
 
-        if (!oldPurposes.equals(request.getPurposes())) {
-            process.getPolicies().forEach(p -> p.getData().setPurposes(List.copyOf(request.getPurposes())));
-            updateUnderOrdnetBehandlingWithNewAktivitetFromOverordnet(process);
+        if (!oldBehandlingsaktivitet.equals(request.getBehandlingsaktivitet())) {
+            behandling.getPolicies().forEach(p -> p.getData().setPurposes(List.copyOf(request.getBehandlingsaktivitet()))); // TODO: purposes → behandlingsaktivitet
+            updateUnderOrdnetBehandlingWithNewAktivitetFromOverordnet(behandling);
         }
-        return save(process); // Denne kaller eksplisitt flush før retur
+        return save(behandling); // Denne kaller eksplisitt flush før retur
     }
 
     @Transactional
-    public void updateUnderOrdnetBehandlingWithNewAktivitetFromOverordnet(Process overordnetBehandling) {
+    public void updateUnderOrdnetBehandlingWithNewAktivitetFromOverordnet(Behandling overordnetBehandling) {
         var underordnetBehandling = overordnetBehandling.getUnderordnetBehandlinger();
         underordnetBehandling.forEach(p -> {
-            p.getData().setPurposes(List.copyOf(overordnetBehandling.getData().getPurposes()));
+            p.getData().setBehandlingsaktivitet(List.copyOf(overordnetBehandling.getData().getBehandlingsaktivitet()));
             save(p);
         });
     }
 
     @Transactional
-    public Process deleteById(UUID id, Integer expectedVersion) {
-        Process process = processRepository.findById(id).orElseThrow(() -> new NotFoundException("Cannot find Process with id=" + id));
+    public Behandling deleteById(UUID id, Integer expectedVersion) {
+        Behandling behandling = behandlingRepository.findById(id).orElseThrow(() -> new NotFoundException("Cannot find Behandling with id=" + id));
         
         List<Utlevering> utleveringer = utleveringRepository.findByBehandling(id);
         if (!utleveringer.isEmpty()) {
-            throw new ValidationException(String.format("Process %s is used by %d utlevering(er)", id, utleveringer.size()));
+            throw new ValidationException(String.format("Behandling %s is used by %d utlevering(er)", id, utleveringer.size()));
         }
 
-        OptimisticLockingUtil.checkVersion(process, expectedVersion); // ObjectOptimisticLockingFailureException if wrong version
+        OptimisticLockingUtil.checkVersion(behandling, expectedVersion); // ObjectOptimisticLockingFailureException if wrong version
         
-        processRepository.deleteById(id);
-        alertService.deleteEventsForProcess(id);
-        log.info("Process with id={} deleted", id);
-        return process;
+        behandlingRepository.deleteById(id);
+        alertService.deleteEventsForProcess(id); // TODO: Process → Behandling
+        log.info("Behandling with id={} deleted", id);
+        return behandling;
     }
 
-    public List<Process> getAllProcessesForGdprAndLaw(String gdprArticle, String nationalLaw) {
+    public List<Behandling> getAllBehandlingerForGdprAndLaw(String gdprArticle, String nationalLaw) {
         var gdpr = Optional.ofNullable(gdprArticle).map(a -> codeUsageService.findCodeUsage(ListName.GDPR_ARTICLE, a)).orElse(new CodeUsageResponse());
         var law = Optional.ofNullable(nationalLaw).map(a -> codeUsageService.findCodeUsage(ListName.NATIONAL_LAW, a)).orElse(new CodeUsageResponse());
-        return fetchAllProcessesAndFilter(gdpr, law);
+        return fetchAllBehandlingerAndFilter(gdpr, law);
     }
 
-    private List<Process> fetchAllProcessesAndFilter(CodeUsageResponse gdpr, CodeUsageResponse law) {
-        var gdprIds = getAllProcessIds(gdpr);
-        var lawIds = getAllProcessIds(law);
+    private List<Behandling> fetchAllBehandlingerAndFilter(CodeUsageResponse gdpr, CodeUsageResponse law) {
+        var gdprIds = getAllBehandlingIder(gdpr);
+        var lawIds = getAllBehandlingIder(law);
 
         var all = union(gdprIds, lawIds);
         if (gdpr.getCode() != null) {
@@ -153,67 +153,67 @@ public class ProcessService {
         if (law.getCode() != null) {
             all = filter(all, lawIds::contains);
         }
-        return processRepository.findAllById(all);
+        return behandlingRepository.findAllById(all);
     }
 
-    private List<UUID> getAllProcessIds(CodeUsageResponse usage) {
+    private List<UUID> getAllBehandlingIder(CodeUsageResponse usage) {
         return union(
-                convert(usage.getProcesses(), ProcessShortResponse::getId),
-                convert(usage.getPolicies(), p -> UUID.fromString(p.getProcessId()))
+                convert(usage.getProcesses(), BehandlingShortResponse::getId), // TODO: processes → behandlinger
+                convert(usage.getPolicies(), p -> UUID.fromString(p.getProcessId())) // TODO: processId → behandlingId
         ).stream().distinct().collect(toList());
     }
 
-    public List<Process> fetchAllProcessesByInformationTypeSensitivity(String sensitivity) {
+    public List<Behandling> fetchAllBehandlingerByInformationTypeSensitivity(String sensitivity) {
         CodeUsageResponse codeUsageResponse = codeUsageService.findCodeUsage(ListName.SENSITIVITY,sensitivity);
-        List<Process> processes = new ArrayList<>();
+        List<Behandling> behandlinger = new ArrayList<>();
         codeUsageResponse.getInformationTypes().forEach(it->{
             var policies = policyRepository.findByInformationTypeId(it.getIdAsUUID());
             policies.forEach(policy -> {
-                processes.add(policy.getProcess());
+                behandlinger.add(policy.getProcess()); // TODO: process → behandling
             });
         });
-        return processes.stream().distinct().collect(Collectors.toList());
+        return behandlinger.stream().distinct().collect(Collectors.toList());
     }
 
     @Transactional
-    public void requireRevision(ProcessRevisionRequest request) {
-        var ids = switch (request.getProcessSelection()) {
-        case ONE -> List.of(request.getProcessId());
+    public void requireRevision(BehandlingRevisionRequest request) {
+        var ids = switch (request.getBehandlingSelection()) {
+        case ONE -> List.of(request.getBehandlingId());
         case PRODUCT_AREA -> {
             var teams = teamService.getTeamsForProductArea(request.getProductAreaId());
-            yield convert(processRepository.findByProductTeams(convert(teams, Team::getId)), Process::getId);
+            yield convert(behandlingRepository.findByTeams(convert(teams, Team::getId)), Behandling::getId);
         }
-        case DEPARTMENT -> processRepository.findIdByDepartment(request.getDepartment());
-        case ALL -> processRepository.findAllIds();
+        case DEPARTMENT -> behandlingRepository.findIdByAvdeling(request.getDepartment());
+        case ALL -> behandlingRepository.findAllIds();
     };
 
-    var lastModifiedByList = processRepository.getLastModifiedBy(ids);
+    var lastModifiedByList = behandlingRepository.getLastModifiedBy(ids);
     var lastModifiedBy = lastModifiedByList.stream().collect(Collectors.groupingBy(LastModified::getLastModifiedBy));
 
     lastModifiedBy.values()
             .stream().map(it -> convert(it, LastModified::getId))
-            .forEach(processIds -> requireRevision(processIds, request.getRevisionText(), request.isCompletedOnly()));
+            .forEach(behandlingIder -> requireRevision(behandlingIder, request.getRevisjonsBegrunnelse(), request.isFerdigOnly()));
         
     }
 
     @Transactional
-    protected void requireRevision(List<UUID> processIds, String revisionText, boolean completedOnly) {
-        var processes = processRepository.findAllById(processIds)
+    protected void requireRevision(List<UUID> behandlingIder, String revisjonsBegrunnelse, boolean ferdigOnly) {
+        var behandlinger = behandlingRepository.findAllById(behandlingIder)
                 .stream()
-                .filter(p -> !completedOnly || p.getData().getStatus() == ProcessStatus.COMPLETED)
-                .filter(p -> p.getData().getStatus() != ProcessStatus.NEEDS_REVISION || !revisionText.equals(p.getData().getRevisionText()))
+                .filter(p -> !ferdigOnly || p.getData().getStatus() == BehandlingsStatus.FERDIG)
+                .filter(p -> p.getData().getStatus() != BehandlingsStatus.TRENGER_REVISJON || !revisjonsBegrunnelse.equals(p.getData().getRevisjonsBegrunnelse()))
                 .collect(toList());
 
-        if (processes.isEmpty()) {
+        if (behandlinger.isEmpty()) {
             return;
         }
 
-        processes.forEach(p -> {
-            p.getData().setStatus(ProcessStatus.NEEDS_REVISION);
-            p.getData().setRevisionText(revisionText);
+        behandlinger.forEach(p -> {
+            p.getData().setStatus(BehandlingsStatus.TRENGER_REVISJON);
+            p.getData().setRevisjonsBegrunnelse(revisjonsBegrunnelse);
         });
 
-        String lastModifiedBy = processes.get(0).getLastModifiedBy();
+        String lastModifiedBy = behandlinger.get(0).getLastModifiedBy();
         changeStampToIdent(lastModifiedBy)
                 .flatMap(resourceService::getResource)
                 .map(Resource::getEmail)
@@ -221,16 +221,16 @@ public class ProcessService {
                         MailTask.builder()
                                 .to(email)
                                 .subject("Behandling(er) med behov for revidering")
-                                .body(templateService.needsRevision(processes))
+                                .body(templateService.needsRevision(behandlinger))
                                 .build()
                 ));
     }
 
-    public void runPaged(Consumer<Process> consumer, int pageSize) {
+    public void runPaged(Consumer<Behandling> consumer, int pageSize) {
         PageRequest pageable = PageRequest.of(0, pageSize, Sort.by("id"));
-        Page<Process> page = null;
+        Page<Behandling> page = null;
         do {
-            page = processRepository.findAll(
+            page = behandlingRepository.findAll(
                     Optional.ofNullable(page)
                             .map(Page::nextPageable)
                             .orElse(pageable)

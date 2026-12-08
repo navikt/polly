@@ -11,7 +11,7 @@ import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
 import no.nav.data.common.auditing.domain.AuditVersionRepository;
 import no.nav.data.common.auditing.dto.AuditMetadata;
-import no.nav.data.polly.process.domain.ProcessAuditField;
+import no.nav.data.polly.behandling.domain.BehandlingAuditField;
 
 @Service
 @RequiredArgsConstructor
@@ -22,11 +22,11 @@ public class AuditService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public List<AuditMetadata> lastEditedProcessesByUser(String user) {
-        return auditVersionRepository.getLastChangedProcessesByUser(user, 20);
+    public List<AuditMetadata> lastEditedBehandlingerByUser(String user) {
+        return auditVersionRepository.getLastChangedBehandlingerByUser(user, 20);
     }
 
-    public long countProcessesWithFieldChanges(ProcessAuditField field, LocalDate from, LocalDate to) {
+    public long countBehandlingerWithFieldChanges(BehandlingAuditField field, LocalDate from, LocalDate to) {
         // field.jsonKey comes from a validated enum, not user input - safe to embed in SQL
         String sql = """
                 WITH ranked AS (
@@ -36,7 +36,7 @@ public class AuditService {
                         DATA #> '{data,%s}' AS field_value,
                         LAG(DATA #> '{data,%s}') OVER (PARTITION BY table_id ORDER BY time) AS prev_field_value
                     FROM audit_version
-                    WHERE table_name = 'PROCESS' AND action != 'DELETE'
+                    WHERE table_name = 'BEHANDLING' AND action != 'DELETE'
                 )
                 SELECT COUNT(DISTINCT table_id)
                 FROM ranked
@@ -54,15 +54,15 @@ public class AuditService {
                 .getSingleResult()).longValue();
     }
 
-    public long countProcessesAtEndOfPeriod(LocalDate to) {
+    public long countBehandlingerAtEndOfPeriod(LocalDate to) {
         String sql = """
                 SELECT COUNT(DISTINCT table_id)
                 FROM audit_version
-                WHERE table_name = 'PROCESS'
+                WHERE table_name = 'BEHANDLING'
                   AND time < :to
                   AND table_id NOT IN (
                       SELECT table_id FROM audit_version
-                      WHERE table_name = 'PROCESS' AND action = 'DELETE' AND time < :to
+                      WHERE table_name = 'BEHANDLING' AND action = 'DELETE' AND time < :to
                   )
                 """;
         LocalDateTime toDt = to.plusDays(1).atStartOfDay();

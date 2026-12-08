@@ -1,4 +1,4 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 
 import static no.nav.data.common.utils.StreamUtils.convert;
@@ -15,52 +15,52 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import no.nav.data.common.exceptions.ValidationException;
 import no.nav.data.common.rest.RestResponsePage;
 import no.nav.data.integration.nom.NomGraphClient;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
-import no.nav.data.polly.process.dto.ProcessStateRequest;
-import no.nav.data.polly.process.dto.ProcessStateRequest.ProcessState;
-import no.nav.data.polly.process.dto.StateDbRequest;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest;
+import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingState;
+import no.nav.data.polly.behandling.dto.StateDbRequest;
 import no.nav.data.polly.teams.TeamService;
 import no.nav.data.polly.teams.domain.Team;
 
 @RestController
-@Tag(name = "Process", description = "Process State")
-@RequestMapping("/process/state")
-public class ProcessStateController {
+@Tag(name = "Behandling", description = "Behandling State")
+@RequestMapping("/behandling/state")
+public class BehandlingStateController {
 
     // TODO: Implementerer ikke controller → service → DB. Flytt all forretningslogikk og *Repository-aksess til tjenestelaget.
     
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final TeamService teamService;
     private final NomGraphClient nomGraphClient;
 
-    public ProcessStateController(ProcessRepository processRepository, TeamService teamService, NomGraphClient nomGraphClient) {
-        this.processRepository = processRepository;
+    public BehandlingStateController(BehandlingRepository behandlingRepository, TeamService teamService, NomGraphClient nomGraphClient) {
+        this.behandlingRepository = behandlingRepository;
         this.teamService = teamService;
         this.nomGraphClient = nomGraphClient;
     }
 
-    @Operation(summary = "Get Process for state")
-    @ApiResponse(description = "Process fetched")
+    @Operation(summary = "Get Behandling for state")
+    @ApiResponse(description = "Behandling fetched")
     @GetMapping
-    public RestResponsePage<ProcessShortResponse> getProcesses(ProcessStateRequest request) {
+    public RestResponsePage<BehandlingShortResponse> getBehandlinger(BehandlingStateRequest request) {
         request.validateFieldsAndThrow();
-        if (request.getDepartment() != null && nomGraphClient.getAvdelingById(request.getDepartment()).isEmpty()) {
-            throw new ValidationException("Invalid department id: " + request.getDepartment());
+        if (request.getNomAvdelingId() != null && nomGraphClient.getAvdelingById(request.getNomAvdelingId()).isEmpty()) {
+            throw new ValidationException("Invalid nomAvdelingId: " + request.getNomAvdelingId());
         }
-        if (request.getProcessField().alertEvent && request.getProcessState() != ProcessState.YES) {
+        if (request.getBehandlingField().alertEvent && request.getBehandlingState() != BehandlingState.YES) {
             return new RestResponsePage<>(List.of());
         }
         List<String> teamIds = null;
         if (request.getProductAreaId() != null) {
             teamIds = convert(teamService.getTeamsForProductArea(request.getProductAreaId()), Team::getId);
         }
-        List<Process> processes = processRepository.findForState(
-                new StateDbRequest(request.getProcessField(), request.getProcessState(), request.getDepartment(), request.getSeksjonId(), teamIds, request.getProcessStatus().processStatus));
-        return new RestResponsePage<>(convert(processes, Process::convertToShortResponse));
+        List<Behandling> behandlinger = behandlingRepository.findForState(
+                new StateDbRequest(request.getBehandlingField(), request.getBehandlingState(), request.getNomAvdelingId(), request.getSeksjonId(), teamIds, request.getBehandlingsStatus().behandlingsStatus));
+        return new RestResponsePage<>(convert(behandlinger, Behandling::convertToShortResponse));
     }
 
-    static class ProcessShortPage extends RestResponsePage<ProcessShortResponse> {
+    static class BehandlingShortPage extends RestResponsePage<BehandlingShortResponse> {
     }
 }

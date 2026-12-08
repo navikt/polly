@@ -1,16 +1,17 @@
-import { EObjectType, IProcessShort } from '../../../constants'
+import { EObjectType, IBehandlingShort } from '../../../constants'
 import { ObjectLink } from '../../common/RouteLink'
 
-const LinkListProcess = (items: IProcessShort[]) => (
+const LinkListBehandling = (items: IBehandlingShort[]) => (
   <div className='flex flex-col gap-1'>
-    {items.map((item: IProcessShort, index: number) => (
+    {items.map((item: IBehandlingShort, index: number) => (
       <div key={item.id ?? index}>
-        <ObjectLink id={item.id} type={EObjectType.PROCESS}>
-          {item.purposes.length > 0 ? item.purposes[0].shortName : ''}: {item.name}
+        <ObjectLink id={item.id} type={EObjectType.BEHANDLING}>
+          {item.behandlingsaktivitet.length > 0 ? item.behandlingsaktivitet[0].shortName : ''}:{' '}
+          {item.navn}
         </ObjectLink>
       </div>
     ))}
   </div>
 )
 
-export default LinkListProcess
+export default LinkListBehandling

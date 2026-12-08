@@ -1,11 +1,11 @@
-import { ESection } from '@/components/mainPages/ProcessPage'
+import { ESection } from '@/components/mainPages/BehandlingPage'
 import { TNavigateFunction } from '@/util/router'
-import { EProcessField, EProcessState, EProcessStatusFilter } from '../constants'
+import { EBehandlingField, EBehandlingState, EBehandlingsStatusFilter } from '../constants'
 
 type TPieChartSliceOptions = {
-  processField: EProcessField
-  processState: EProcessState
-  processStatus: EProcessStatusFilter
+  behandlingField: EBehandlingField
+  behandlingState: EBehandlingState
+  behandlingStatus: EBehandlingsStatusFilter
   navigate: TNavigateFunction
   type?: ESection
   id?: string
@@ -15,9 +15,9 @@ type TPieChartSliceOptions = {
 
 export const clickOnPieChartSlice = (options: TPieChartSliceOptions) => () => {
   const {
-    processField,
-    processState,
-    processStatus,
+    behandlingField,
+    behandlingState,
+    behandlingStatus,
     navigate,
     type,
     id,
@@ -25,13 +25,20 @@ export const clickOnPieChartSlice = (options: TPieChartSliceOptions) => () => {
     noDepartment,
   } = options
   if (noDepartment)
-    navigate(`/dashboard/${processField}/${processState}/${processStatus}?noDepartment=true`)
-  else if (!type) navigate(`/dashboard/${processField}/${processState}/${processStatus}`)
+    navigate(
+      `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?noDepartment=true`
+    )
+  else if (!type) navigate(`/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}`)
   else if (type === ESection.department)
-    navigate(`/dashboard/${processField}/${processState}/${processStatus}?department=${id}`)
+    navigate(
+      `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?department=${id}`
+    )
   else if (type === ESection.seksjon)
     navigate(
-      `/dashboard/${processField}/${processState}/${processStatus}?seksjon=${id}${departmentCode ? `&department=${departmentCode}` : ''}`
+      `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?seksjon=${id}${departmentCode ? `&department=${departmentCode}` : ''}`
     )
-  else navigate(`/dashboard/${processField}/${processState}/${processStatus}?productarea=${id}`)
+  else
+    navigate(
+      `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?productarea=${id}`
+    )
 }

@@ -1,16 +1,16 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 import no.nav.data.common.mail.MailTask;
 import no.nav.data.common.storage.domain.GenericStorage;
 import no.nav.data.common.storage.domain.StorageType;
 import no.nav.data.common.utils.MdcUtils;
 import no.nav.data.polly.IntegrationTestBase;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.dto.ProcessRevisionRequest;
-import no.nav.data.polly.process.dto.ProcessRevisionRequest.ProcessSelection;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.dto.BehandlingRevisionRequest;
+import no.nav.data.polly.behandling.dto.BehandlingRevisionRequest.BehandlingSelection;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import no.nav.data.polly.test.TestRestTemplate;
@@ -23,89 +23,89 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class ProcessRevisionIT extends IntegrationTestBase {
+class BehandlingRevisionIT extends IntegrationTestBase {
 
     @Autowired
     TestRestTemplate template;
 
 
-    ProcessRevisionRequest req = ProcessRevisionRequest.builder()
-            .processSelection(ProcessSelection.ALL)
-            .revisionText("needs revision")
+    BehandlingRevisionRequest req = BehandlingRevisionRequest.builder()
+            .behandlingSelection(BehandlingSelection.ALL)
+            .revisjonsBegrunnelse("needs revision")
             .build();
 
     @Test
     void revisionAll() {
         MdcUtils.setUser("A123456 - Name");
-        Process processOne = createProcess();
-        createProcess();
+        Behandling behandlingOne = createBehandling();
+        createBehandling();
         MdcUtils.setUser("A123457 - Name");
-        createProcess();
+        createBehandling();
 
-        var resp = template.postForEntity("/process/revision", req, Void.class);
+        var resp = template.postForEntity("/behandling/revision", req, Void.class);
 
-        assertResponse(resp, processOne.getId(), req.getRevisionText());
+        assertResponse(resp, behandlingOne.getId(), req.getRevisjonsBegrunnelse());
         assertTasks(2);
     }
 
     @Test
     void revisionOne() {
         MdcUtils.setUser("A123456 - Name");
-        Process processOne = createProcess();
+        Behandling behandlingOne = createBehandling();
         MdcUtils.setUser("A123457 - Name");
-        Process processTwo = createProcess();
+        Behandling behandlingTwo = createBehandling();
 
-        req.setProcessId(processOne.getId());
-        req.setProcessSelection(ProcessSelection.ONE);
-        var resp = template.postForEntity("/process/revision", req, Void.class);
+        req.setBehandlingId(behandlingOne.getId());
+        req.setBehandlingSelection(BehandlingSelection.ONE);
+        var resp = template.postForEntity("/behandling/revision", req, Void.class);
 
-        assertResponse(resp, processOne.getId(), req.getRevisionText());
-        assertThat(processRepository.findById(processTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(ProcessStatus.COMPLETED);
+        assertResponse(resp, behandlingOne.getId(), req.getRevisjonsBegrunnelse());
+        assertThat(behandlingRepository.findById(behandlingTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(BehandlingsStatus.FERDIG);
         assertTasks(1);
     }
 
     @Test
     void revisionProductArea() {
         MdcUtils.setUser("A123456 - Name");
-        Process processOne = createProcess();
-        processOne.getData().setAffiliation(Affiliation.builder().productTeams(List.of("xteamR")).build());
-        processRepository.save(processOne);
+        Behandling behandlingOne = createBehandling();
+        behandlingOne.getData().setOrganisering(Organisering.builder().team(List.of("xteamR")).build());
+        behandlingRepository.save(behandlingOne);
         MdcUtils.setUser("A123457 - Name");
-        Process processTwo = createProcess();
+        Behandling behandlingTwo = createBehandling();
 
         req.setProductAreaId("productarea1");
-        req.setProcessSelection(ProcessSelection.PRODUCT_AREA);
-        var resp = template.postForEntity("/process/revision", req, Void.class);
+        req.setBehandlingSelection(BehandlingSelection.PRODUCT_AREA);
+        var resp = template.postForEntity("/behandling/revision", req, Void.class);
 
-        assertResponse(resp, processOne.getId(), req.getRevisionText());
-        assertThat(processRepository.findById(processTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(ProcessStatus.COMPLETED);
+        assertResponse(resp, behandlingOne.getId(), req.getRevisjonsBegrunnelse());
+        assertThat(behandlingRepository.findById(behandlingTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(BehandlingsStatus.FERDIG);
         assertTasks(1);
     }
 
     @Test
     void revisionDepartment() {
         MdcUtils.setUser("A123456 - Name");
-        Process processOne = createProcess();
-        processOne.getData().setAffiliation(Affiliation.builder().department("DEP").nomDepartmentId("DEP").nomDepartmentName("dep").build());
-        processRepository.save(processOne);
+        Behandling behandlingOne = createBehandling();
+        behandlingOne.getData().setOrganisering(Organisering.builder().department("DEP").nomAvdelingId("DEP").nomAvdelingNavn("dep").build());
+        behandlingRepository.save(behandlingOne);
         MdcUtils.setUser("A123457 - Name");
-        Process processTwo = createProcess();
+        Behandling behandlingTwo = createBehandling();
 
         req.setDepartment("DEP");
-        req.setProcessSelection(ProcessSelection.DEPARTMENT);
-        var resp = template.postForEntity("/process/revision", req, Void.class);
+        req.setBehandlingSelection(BehandlingSelection.DEPARTMENT);
+        var resp = template.postForEntity("/behandling/revision", req, Void.class);
 
-        assertResponse(resp, processOne.getId(), req.getRevisionText());
-        assertThat(processRepository.findById(processTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(ProcessStatus.COMPLETED);
+        assertResponse(resp, behandlingOne.getId(), req.getRevisjonsBegrunnelse());
+        assertThat(behandlingRepository.findById(behandlingTwo.getId()).orElseThrow().getData().getStatus()).isEqualTo(BehandlingsStatus.FERDIG);
         assertTasks(1);
     }
 
-    private void assertResponse(ResponseEntity<Void> resp, UUID id, String revisionText) {
+    private void assertResponse(ResponseEntity<Void> resp, UUID id, String revisjonsBegrunnelse) {
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
 
-        var process = processRepository.findById(id).orElseThrow();
-        assertThat(process.getData().getStatus()).isEqualTo(ProcessStatus.NEEDS_REVISION);
-        assertThat(process.getData().getRevisionText()).isEqualTo(revisionText);
+        var behandling = behandlingRepository.findById(id).orElseThrow();
+        assertThat(behandling.getData().getStatus()).isEqualTo(BehandlingsStatus.TRENGER_REVISJON);
+        assertThat(behandling.getData().getRevisjonsBegrunnelse()).isEqualTo(revisjonsBegrunnelse);
     }
 
     private void assertTasks(int expected) {
@@ -119,13 +119,13 @@ class ProcessRevisionIT extends IntegrationTestBase {
         });
     }
 
-    private Process createProcess() {
-        return processRepository.save(Process.builder()
-                .data(ProcessData.builder()
-                        .name("Name")
-                        .purpose(PURPOSE_CODE1)
-                        .start(LocalDate.now()).end(LocalDate.now())
-                        .status(ProcessStatus.COMPLETED)
+    private Behandling createBehandling() {
+        return behandlingRepository.save(Behandling.builder()
+                .data(BehandlingData.builder()
+                        .navn("Name")
+                        .enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1)
+                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now())
+                        .status(BehandlingsStatus.FERDIG)
                         .build())
                 .build());
     }

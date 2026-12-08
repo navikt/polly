@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Singular;
-import no.nav.data.polly.process.domain.sub.NoDpiaReason;
+import no.nav.data.polly.behandling.domain.sub.IngenPvkArsak;
 
 import java.util.List;
 
@@ -14,15 +14,15 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"needForDpia", "refToDpia", "grounds", "noDpiaReasons", "processImplemented", "riskOwner", "riskOwnerFunction"})
-public class DpiaResponse {
+@JsonPropertyOrder({"behovForPvk", "referanseTilPvk", "annenBegrunnelse", "begrunnelseForIngenPvk", "innfortINav", "risikoeier", "risikoeierAnsvar"})
+public class PvkResponse {
 
-    private Boolean needForDpia;
-    private String refToDpia;
-    private String grounds;
-    @Singular
-    private List<NoDpiaReason> noDpiaReasons;
-    private boolean processImplemented;
-    private String riskOwner;
-    private String riskOwnerFunction;
+    private Boolean behovForPvk;
+    private String referanseTilPvk;
+    private String annenBegrunnelse;
+    @Singular("enBegrunnelseForIngenPvk")
+    private List<IngenPvkArsak> begrunnelseForIngenPvk;
+    private boolean innfortINav;
+    private String risikoeier;
+    private String risikoeierAnsvar;
 }

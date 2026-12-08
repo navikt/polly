@@ -13,8 +13,8 @@ import no.nav.data.common.rest.RestResponsePage;
 import no.nav.data.polly.document.DocumentService;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.informationtype.domain.InformationType;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import no.nav.data.polly.utlevering.domain.Utlevering;
 import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import no.nav.data.polly.utlevering.dto.UtleveringRequest;
@@ -61,7 +61,7 @@ public class UtleveringController {
 
     private final DocumentService documentService;
     private final InformationTypeRepository informationTypeRepository;
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
 
     @Operation(summary = "Get All Utleveringer")
     @ApiResponse(description = "All Utleveringer fetched")
@@ -98,10 +98,10 @@ public class UtleveringController {
     public ResponseEntity<RestResponsePage<UtleveringSummaryResponse>> getSummary() {
         log.info("Received request for all Utlevering summaries");
         var utleveringer = repository.findAll();
-        var processIds = convertFlat(utleveringer, u -> u.getData().getBehandlingIder());
-        var processes = processRepository.findSummaryById(processIds);
+        var behandlingIder = convertFlat(utleveringer, u -> u.getData().getBehandlingIder());
+        var behandlinger = behandlingRepository.findSummaryById(behandlingIder);
         return ResponseEntity.ok(new RestResponsePage<>(convert(utleveringer, u -> {
-            var procsForUtlevering = filter(processes, p -> contains(u.getData().getBehandlingIder(), p.getId()));
+            var procsForUtlevering = filter(behandlinger, p -> contains(u.getData().getBehandlingIder(), p.getId()));
             return u.convertToSummary(procsForUtlevering);
         })));
     }
@@ -123,7 +123,7 @@ public class UtleveringController {
     @GetMapping("/avdeling/{avdeling}")
     public ResponseEntity<RestResponsePage<UtleveringResponse>> getByAvdeling(@PathVariable String avdeling) {
         log.info("Received request for Utlevering with avdeling={}", avdeling);
-        var utleveringer = new ArrayList<>(repository.getByNomAvdelingId(avdeling));
+        var utleveringer = new ArrayList<>(repository.findByNomAvdelingId(avdeling));
         return returnResults(new RestResponsePage<>(convert(utleveringer, Utlevering::convertToResponse)));
     }
 
@@ -195,8 +195,8 @@ public class UtleveringController {
             response.setOpplysningstyper(convert(its, InformationType::convertToShortResponse));
         }
         if (!response.getBehandlingIder().isEmpty()) {
-            var processes = processRepository.findAllById(response.getBehandlingIder());
-            response.setBehandlinger(convert(processes, Process::convertToShortResponse));
+            var behandlinger = behandlingRepository.findAllById(response.getBehandlingIder());
+            response.setBehandlinger(convert(behandlinger, Behandling::convertToShortResponse));
         }
         return response;
     }

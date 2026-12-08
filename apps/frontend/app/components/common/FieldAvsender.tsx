@@ -2,20 +2,30 @@ import { Select } from '@navikt/ds-react'
 import { FieldArray, FieldArrayRenderProps, FormikProps } from 'formik'
 import { EListName } from '@/constants/codelistConstant'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
-import { IDpProcessFormValues, IProcessFormValues } from '../../constants'
+import {
+  IBehandlingFormValues,
+  IDpProcessFormValues,
+  IOrganiseringFormValues,
+} from '../../constants'
 import { renderTagList } from './TagList'
 
 type TFieldDispatcherProps = {
-  formikBag: FormikProps<IProcessFormValues> | FormikProps<IDpProcessFormValues>
+  formikBag: FormikProps<IBehandlingFormValues> | FormikProps<IDpProcessFormValues>
+  /** 'organisering' for behandling, 'affiliation' for DpProcess */
+  fieldName?: 'organisering' | 'affiliation'
   codelistUtils: ICodelistProps
 }
 
-const FieldDispatcher = (props: TFieldDispatcherProps) => {
+const FieldAvsender = (props: TFieldDispatcherProps) => {
   const { formikBag, codelistUtils } = props
+  const fieldName = props.fieldName ?? 'organisering'
+  const organisering = (formikBag.values as unknown as Record<string, IOrganiseringFormValues>)[
+    fieldName
+  ]
 
   return (
     <FieldArray
-      name='affiliation.disclosureDispatchers'
+      name={`${fieldName}.avsender`}
       render={(arrayHelpers: FieldArrayRenderProps) => (
         <>
           <div className='w-full'>
@@ -25,8 +35,8 @@ const FieldDispatcher = (props: TFieldDispatcherProps) => {
                 hideLabel
                 onChange={(event) => {
                   if (event.target.value) {
-                    arrayHelpers.form.setFieldValue('affiliation.disclosureDispatchers', [
-                      ...formikBag.values.affiliation.disclosureDispatchers,
+                    arrayHelpers.form.setFieldValue(`${fieldName}.avsender`, [
+                      ...organisering.avsender,
                       event.target.value,
                     ])
                   }
@@ -35,10 +45,7 @@ const FieldDispatcher = (props: TFieldDispatcherProps) => {
                 <option value=''>Velg avsender</option>
                 {codelistUtils
                   .getParsedOptions(EListName.SYSTEM)
-                  .filter(
-                    (option) =>
-                      !formikBag.values.affiliation.disclosureDispatchers.includes(option.id)
-                  )
+                  .filter((option) => !organisering.avsender.includes(option.id))
                   .map((avsender) => (
                     <option key={avsender.id} value={avsender.id}>
                       {avsender.label}
@@ -48,7 +55,7 @@ const FieldDispatcher = (props: TFieldDispatcherProps) => {
             </div>
             <div className='mt-2 flex flex-wrap gap-2'>
               {renderTagList(
-                formikBag.values.affiliation.disclosureDispatchers.map((disclosureDispatcher) =>
+                organisering.avsender.map((disclosureDispatcher) =>
                   codelistUtils.getShortname(EListName.SYSTEM, disclosureDispatcher)
                 ),
                 arrayHelpers
@@ -61,4 +68,4 @@ const FieldDispatcher = (props: TFieldDispatcherProps) => {
   )
 }
 
-export default FieldDispatcher
+export default FieldAvsender

@@ -4,16 +4,16 @@ import { Heading, Loader } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
-import { EProcessStatusFilter, IDashboardData } from '@/constants'
+import { EBehandlingsStatusFilter, IDashboardData } from '@/constants'
 import Charts from '../Charts/Charts'
 import Departments from '../Dashboard/Departments'
 import { FilterDashboardStatus } from '../Dashboard/FilterDashboardStatus'
 
 export const DashboardPage = () => {
   const [dashboardData, setDashboardData] = useState<IDashboardData>()
-  const { filterName: processStatus } = useParams<{ filterName: EProcessStatusFilter }>()
-  const [dashboardStatus, setDashboardStatus] = useState<EProcessStatusFilter>(
-    processStatus ? (processStatus as EProcessStatusFilter) : EProcessStatusFilter.All
+  const { filterName: behandlingStatus } = useParams<{ filterName: EBehandlingsStatusFilter }>()
+  const [dashboardStatus, setDashboardStatus] = useState<EBehandlingsStatusFilter>(
+    behandlingStatus ? (behandlingStatus as EBehandlingsStatusFilter) : EBehandlingsStatusFilter.All
   )
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export const DashboardPage = () => {
           <Heading size='medium' className='mb-4'>
             Behandlingsstatistikk (ikke inkludert NAV som databehandler)
           </Heading>
-          <Charts chartData={dashboardData.all} processStatus={dashboardStatus} />
+          <Charts chartData={dashboardData.all} behandlingStatus={dashboardStatus} />
         </div>
       )}
       {!dashboardData && (

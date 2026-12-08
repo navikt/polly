@@ -3,19 +3,20 @@
 import { BodyShort, Button, Heading, Link, List, Modal } from '@navikt/ds-react'
 import { useContext } from 'react'
 import { IUserContext, UserContext } from '@/provider/userProvider'
-import { IProcess, IUtlevering } from '../../../constants'
+import { IBehandling, IUtlevering } from '../../../constants'
 
-interface IDeleteProcessProps {
+interface IDeleteBehandlingProps {
   onClose: () => void
   isOpen: boolean
-  process: IProcess
-  submitDeleteProcess: (process: IProcess) => Promise<boolean>
-  errorProcessModal: string
+  behandling: IBehandling
+  submitDeleteBehandling: (behandling: IBehandling) => Promise<boolean>
+  errorBehandlingModal: string
   disclosures: IUtlevering[] // TODO: utleveringer
 }
 
-export const DeleteProcessModal = (props: IDeleteProcessProps) => {
-  const { process, onClose, isOpen, submitDeleteProcess, errorProcessModal, disclosures } = props
+export const DeleteBehandlingModal = (props: IDeleteBehandlingProps) => {
+  const { behandling, onClose, isOpen, submitDeleteBehandling, errorBehandlingModal, disclosures } =
+    props
   const user: IUserContext = useContext(UserContext)
 
   return (
@@ -38,14 +39,14 @@ export const DeleteProcessModal = (props: IDeleteProcessProps) => {
 
         {user.isAdmin() && (
           <div>
-            {!process.policies.length && (
-              <BodyShort spacing>Bekreft sletting av behandlingen {process.name}</BodyShort>
+            {!behandling.policies.length && (
+              <BodyShort spacing>Bekreft sletting av behandlingen {behandling.navn}</BodyShort>
             )}
-            {(!!process.policies.length || !!disclosures.length) && (
+            {(!!behandling.policies.length || !!disclosures.length) && (
               <List as='ul'>
                 <Heading size='medium'>Disse koblingene må fjernes</Heading>
-                {!!process.policies.length && (
-                  <List.Item>{`Kan ikke slette behandlingen ${process.name}, den inneholder fortsatt ${process.policies.length} opplysningstype(r)`}</List.Item>
+                {!!behandling.policies.length && (
+                  <List.Item>{`Kan ikke slette behandlingen ${behandling.navn}, den inneholder fortsatt ${behandling.policies.length} opplysningstype(r)`}</List.Item>
                 )}
                 {!!disclosures.length && (
                   <List.Item>
@@ -61,13 +62,13 @@ export const DeleteProcessModal = (props: IDeleteProcessProps) => {
       {user.isAdmin() && (
         <Modal.Footer>
           <div className='self-end'>
-            {errorProcessModal && <BodyShort>{errorProcessModal}</BodyShort>}
+            {errorBehandlingModal && <BodyShort>{errorBehandlingModal}</BodyShort>}
           </div>
           <Button
             onClick={() => {
-              submitDeleteProcess(process).then(onClose)
+              submitDeleteBehandling(behandling).then(onClose)
             }}
-            disabled={!!process.policies.length || !!disclosures.length}
+            disabled={!!behandling.policies.length || !!disclosures.length}
           >
             Slett
           </Button>

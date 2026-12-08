@@ -2,21 +2,21 @@ import { DocPencilIcon, FileWordIcon, TrashIcon } from '@navikt/aksel-icons'
 import { BodyLong, Loader, Modal } from '@navikt/ds-react'
 import axios from 'axios'
 import { useState } from 'react'
-import { EProcessStatus, IProcessShort } from '../../../constants'
+import { EBehandlingsStatus, IBehandlingShort } from '../../../constants'
 import { env } from '../../../util/env'
 import { AuditButton } from '../../admin/audit/AuditButton'
 import Button from '../../common/Button/CustomButton'
 
-interface IProcessButtonGroupProps {
-  process: IProcessShort
+interface IBehandlingButtonGroupProps {
+  behandling: IBehandlingShort
   hasAccess: boolean
-  editProcess: () => void
-  deleteProcess: () => void
+  editBehandling: () => void
+  deleteBehandling: () => void
   editPolicies: () => void
 }
 
-export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
-  const { process, hasAccess, editProcess, deleteProcess, editPolicies } = props
+export const BehandlingButtonGroup = (props: IBehandlingButtonGroupProps) => {
+  const { behandling, hasAccess, editBehandling, deleteBehandling, editPolicies } = props
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false)
   const [isExportLoading, setIsExportLoading] = useState<boolean>(false)
   const [exportError, setExportError] = useState<string>('')
@@ -40,7 +40,7 @@ export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
 
   return (
     <div className='flex flex-wrap justify-end gap-2 mb-3'>
-      <AuditButton id={process.id} />
+      <AuditButton id={behandling.id} />
       <Button
         onClick={() => setIsExportModalOpen(true)}
         kind='outline'
@@ -78,7 +78,9 @@ export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
                     </span>
                   }
                   onClick={async () => {
-                    await handleExport(`${env.pollyBaseUrl}/export/process?processId=${process.id}`)
+                    await handleExport(
+                      `${env.pollyBaseUrl}/export/behandling?behandlingId=${behandling.id}`
+                    )
                   }}
                 >
                   Eksport for intern bruk
@@ -91,10 +93,10 @@ export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
                       <FileWordIcon aria-hidden className='block' />
                     </span>
                   }
-                  disabled={process.status !== EProcessStatus.COMPLETED}
+                  disabled={behandling.status !== EBehandlingsStatus.FERDIG}
                   onClick={async () => {
                     await handleExport(
-                      `${env.pollyBaseUrl}/export/process?processId=${process.id}&documentAccess=EXTERNAL`
+                      `${env.pollyBaseUrl}/export/behandling?behandlingId=${behandling.id}&documentAccess=EXTERNAL`
                     )
                   }}
                 >
@@ -116,7 +118,7 @@ export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
                 <DocPencilIcon aria-hidden className='block' />
               </span>
             }
-            onClick={editProcess}
+            onClick={editBehandling}
           >
             Redigér
           </Button>
@@ -142,7 +144,7 @@ export const ProcessButtonGroup = (props: IProcessButtonGroupProps) => {
                 <TrashIcon aria-hidden className='block' />
               </span>
             }
-            onClick={deleteProcess}
+            onClick={deleteBehandling}
           >
             Slett
           </Button>

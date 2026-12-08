@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain.sub;
+package no.nav.data.polly.behandling.domain.sub;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,21 +16,21 @@ import java.util.List;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class Affiliation implements Serializable {
+public class Organisering implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private String department;
-    private String nomDepartmentId;
-    private String nomDepartmentName;
+    private String department; // TODO: Skal slettes
+    private String nomAvdelingId;
+    private String nomAvdelingNavn;
     private List<nomSeksjon> seksjoner;
     private List<NomData> fylker;
     private List<NomData> navKontorer;
-    private List<String> subDepartments;
-    private List<String> productTeams;
-    private List<String> products;
-    private List<String> disclosureDispatchers; // TODO: avsendere (egentlig utleveringAvsendere)
+    private List<String> linja;
+    private List<String> team;
+    private List<String> system;
+    private List<String> avsender;
 
     // TODO: Avhengighet utover
     public CodelistResponse getDepartmentCodeResponse() {
@@ -38,18 +38,18 @@ public class Affiliation implements Serializable {
     }
 
     // TODO: Avhengighet utover
-    public List<CodelistResponse> getSubDepartmentCodeResponses() {
-        return CodelistStaticService.getCodelistResponseList(ListName.SUB_DEPARTMENT, getSubDepartments());
+    public List<CodelistResponse> getLinjaCodeResponses() {
+        return CodelistStaticService.getCodelistResponseList(ListName.SUB_DEPARTMENT, getLinja());
     }
 
     // TODO: Avhengighet utover
-    public List<CodelistResponse> getProductCodeResponses() {
-        return CodelistStaticService.getCodelistResponseList(ListName.SYSTEM, getProducts());
+    public List<CodelistResponse> getSystemCodeResponses() {
+        return CodelistStaticService.getCodelistResponseList(ListName.SYSTEM, getSystem());
     }
 
     // TODO: Avhengighet utover
-    public List<CodelistResponse> getDisclosureDispatcherCodeResponses() {
-        return CodelistStaticService.getCodelistResponseList(ListName.SYSTEM, getDisclosureDispatchers());
+    public List<CodelistResponse> getAvsenderCodeResponses() {
+        return CodelistStaticService.getCodelistResponseList(ListName.SYSTEM, getAvsender());
     }
 
 }

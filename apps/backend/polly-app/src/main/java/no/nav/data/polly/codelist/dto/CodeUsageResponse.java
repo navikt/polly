@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.process.dpprocess.dto.DpProcessShortResponse;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,7 @@ public class CodeUsageResponse {
     private String code;
     private List<UsedInInstance> informationTypes = new ArrayList<>();
     private List<UsedInInstancePurpose> policies = new ArrayList<>();
-    private List<ProcessShortResponse> processes = new ArrayList<>();
+    private List<BehandlingShortResponse> processes = new ArrayList<>(); // TODO: processes → behandlinger
     private List<DpProcessShortResponse> dpProcesses = new ArrayList<>();
     private List<UsedInInstance> disclosures = new ArrayList<>(); // TODO: utleveringer
     private List<UsedInInstance> documents = new ArrayList<>();

@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.domain;
+package no.nav.data.polly.behandling.domain;
 
 public enum BehandlingsNivaa {
     VANLIG,

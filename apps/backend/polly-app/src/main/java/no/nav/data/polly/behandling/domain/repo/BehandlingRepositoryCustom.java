@@ -1,36 +1,36 @@
-package no.nav.data.polly.process.domain.repo;
+package no.nav.data.polly.behandling.domain.repo;
 
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.dto.StateDbRequest;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.dto.StateDbRequest;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ProcessRepositoryCustom {
+public interface BehandlingRepositoryCustom {
 
-    Optional<Process> findByNameAndPurposes(String name, List<String> purposes);
+    Optional<Behandling> findByNavnAndBehandlingsaktivitet(String navn, List<String> behandlingsaktivitet);
 
-    List<Process> findByPurpose(String purpose);
+    List<Behandling> findByBehandlingsaktivitet(String behandlingsaktivitet);
 
-    List<Process> findByProcessor(UUID processor); // TODO: databehandler
+    List<Behandling> findByDatabehandler(UUID databehandler);
 
-    List<Process> findByGDPRArticle(String gdpr);
+    List<Behandling> findByGDPRArticle(String gdpr);
 
-    List<Process> findByNationalLaw(String nationalLaw);
+    List<Behandling> findByNationalLaw(String nationalLaw);
 
-    List<Process> findByProduct(String product);
+    List<Behandling> findBySystem(String system);
 
-    List<Process> findBySubDepartment(String subDepartment);
+    List<Behandling> findByLinja(String linja);
 
-    List<Process> findByProductTeam(String productTeam);
+    List<Behandling> findByTeam(String team);
 
-    List<Process> findByProductTeams(List<String> productTeams);
+    List<Behandling> findByTeams(List<String> team);
 
-    List<Process> findBySeksjoner(List<String> seksjoner);
+    List<Behandling> findBySeksjoner(List<String> seksjoner);
 
-    List<Process> findByDocumentId(UUID documentId);
+    List<Behandling> findByDocumentId(UUID documentId);
 
-    List<Process> findForState(StateDbRequest stateDbRequest);
+    List<Behandling> findForState(StateDbRequest stateDbRequest);
 
 }

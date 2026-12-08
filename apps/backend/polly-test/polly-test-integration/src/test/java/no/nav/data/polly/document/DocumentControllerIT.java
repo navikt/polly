@@ -165,7 +165,7 @@ class DocumentControllerIT extends IntegrationTestBase {
     @Test
     void delete() {
         InformationType informationType = createAndSaveInformationType();
-        var policy = createAndSavePolicy(PURPOSE_CODE1, informationType);
+        var policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, informationType);
         var utlevering = createUtlevering("BRUKER", "ART61E", null);
 
         var doc = documentRepository.save(createDocument("BRUKER", informationType.getId()));

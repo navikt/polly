@@ -3,26 +3,26 @@
 import { FileWordIcon, PlusCircleIcon } from '@navikt/aksel-icons'
 import { BodyShort, Button, Heading, LocalAlert, Modal } from '@navikt/ds-react'
 import { useContext, useState } from 'react'
-import { convertProcessToFormValues, createProcess } from '@/api/ProcessApi'
+import { convertBehandlingToFormValues, createBehandling } from '@/api/BehandlingApi'
 import { convertUtleveringToFormValues, updateUtlevering } from '@/api/UtleveringApi'
-import { IProcessFormValues } from '@/constants'
+import { IBehandlingFormValues } from '@/constants'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
+import { genBehandlingPath } from '@/util/behandlingUtils'
 import { env } from '@/util/env'
-import { genProcessPath } from '@/util/processUtils'
 import { useNavigate } from '@/util/router'
-import ModalProcess from '../Process/Accordion/ModalProcess'
+import ModalBehandling from '../Behandling/Accordion/ModalBehandling'
+import { ESection } from './BehandlingPage'
 import { PurposeList } from './ListSearchPage'
-import { ESection } from './ProcessPage'
 
 export const PurposeListPage = () => {
   const user: IUserContext = useContext(UserContext)
 
   const navigate = useNavigate()
   const hasAccess = () => user.canWrite()
-  const [showCreateProcessModal, setShowCreateProcessModal] = useState(false)
-  const [createProcessModalKey, setCreateProcessModalKey] = useState(0)
-  const [errorProcessModal, setErrorProcessModal] = useState(null)
+  const [showCreateBehandlingModal, setShowCreateBehandlingModal] = useState(false)
+  const [createBehandlingModalKey, setCreateBehandlingModalKey] = useState(0)
+  const [errorBehandlingModal, setErrorBehandlingModal] = useState(null)
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false)
   const [exportDownloading, setExportDownloading] = useState<'internal' | 'external' | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
@@ -57,8 +57,8 @@ export const PurposeListPage = () => {
   const handleExport = async (type: 'internal' | 'external') => {
     const url =
       type === 'internal'
-        ? `${env.pollyBaseUrl}/export/process/allpurpose`
-        : `${env.pollyBaseUrl}/export/process/allpurpose?documentAccess=EXTERNAL`
+        ? `${env.pollyBaseUrl}/export/behandling/allbehandlingsaktivitet`
+        : `${env.pollyBaseUrl}/export/behandling/allbehandlingsaktivitet?documentAccess=EXTERNAL`
 
     setExportError(null)
     setExportSuccess(null)
@@ -83,26 +83,32 @@ export const PurposeListPage = () => {
     }
   }
 
-  const handleCreateProcess = async (process: IProcessFormValues) => {
-    if (!process) return
+  const handleCreateBehandling = async (behandling: IBehandlingFormValues) => {
+    if (!behandling) return
     try {
-      const newProcess = await createProcess(process)
-      setErrorProcessModal(null)
-      setShowCreateProcessModal(false)
+      const newBehandling = await createBehandling(behandling)
+      setErrorBehandlingModal(null)
+      setShowCreateBehandlingModal(false)
       // todo multipurpose url
       navigate(
-        genProcessPath(ESection.purpose, newProcess.purposes[0].code, newProcess, undefined, true)
+        genBehandlingPath(
+          ESection.purpose,
+          newBehandling.behandlingsaktivitet[0].code,
+          newBehandling,
+          undefined,
+          true
+        )
       )
-      process.disclosures.forEach((utlevering) => {
+      behandling.disclosures.forEach((utlevering) => {
         updateUtlevering(
           convertUtleveringToFormValues({
             ...utlevering,
-            behandlingIder: [...utlevering.behandlingIder, newProcess.id],
+            behandlingIder: [...utlevering.behandlingIder, newBehandling.id],
           })
         )
       })
     } catch (error: any) {
-      setErrorProcessModal(error.message)
+      setErrorBehandlingModal(error.message)
     }
   }
 
@@ -144,9 +150,9 @@ export const PurposeListPage = () => {
                   </span>
                 }
                 onClick={() => {
-                  setErrorProcessModal(null)
-                  setCreateProcessModalKey((k) => k + 1)
-                  setShowCreateProcessModal(true)
+                  setErrorBehandlingModal(null)
+                  setCreateBehandlingModalKey((k) => k + 1)
+                  setShowCreateBehandlingModal(true)
                 }}
               >
                 Opprett ny behandling
@@ -157,19 +163,19 @@ export const PurposeListPage = () => {
 
         <div className='mb-6' />
 
-        <ModalProcess
-          key={createProcessModalKey}
+        <ModalBehandling
+          key={createBehandlingModalKey}
           codelistUtils={codelistUtils}
           title='Opprett ny behandling'
           onClose={() => {
-            setErrorProcessModal(null)
-            setShowCreateProcessModal(false)
+            setErrorBehandlingModal(null)
+            setShowCreateBehandlingModal(false)
           }}
-          isOpen={showCreateProcessModal}
-          submit={(values: IProcessFormValues) => handleCreateProcess(values)}
-          errorOnCreate={errorProcessModal}
+          isOpen={showCreateBehandlingModal}
+          submit={(values: IBehandlingFormValues) => handleCreateBehandling(values)}
+          errorOnCreate={errorBehandlingModal}
           isEdit={false}
-          initialValues={convertProcessToFormValues()}
+          initialValues={convertBehandlingToFormValues()}
         />
 
         <Modal

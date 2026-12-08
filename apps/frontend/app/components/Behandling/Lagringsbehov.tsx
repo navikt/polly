@@ -1,14 +1,14 @@
 import _ from 'lodash'
-import { IRetention } from '../../constants'
+import { ILagringsbehov } from '../../constants'
 
-interface IRetentionViewProps {
-  retention?: IRetention
+interface ILagringsbehovViewProps {
+  lagringsbehov?: Pick<ILagringsbehov, 'lagringstidMnd' | 'lagresFra'>
 }
 
-export const RetentionView = (props: IRetentionViewProps) => {
-  const { retention } = props
-  const retentionYears = Math.floor((retention?.retentionMonths || 0) / 12)
-  const retentionMonths = (retention?.retentionMonths || 0) - retentionYears * 12
+export const LagringsbehovView = (props: ILagringsbehovViewProps) => {
+  const { lagringsbehov } = props
+  const retentionYears = Math.floor((lagringsbehov?.lagringstidMnd || 0) / 12)
+  const retentionMonths = (lagringsbehov?.lagringstidMnd || 0) - retentionYears * 12
   const retainedYearsOrMonths = !!retentionYears || !!retentionMonths
   const retainedYearsAndMonths = !!retentionYears && !!retentionMonths
 
@@ -23,7 +23,7 @@ export const RetentionView = (props: IRetentionViewProps) => {
       <span>{retainedYearsAndMonths && '  og '} </span>
       <span>{!!retentionMonths && `${retentionMonths} måneder`} </span>
       <span> fra </span>
-      <span>{_.lowerFirst(retention?.retentionStart)}</span>
+      <span>{_.lowerFirst(lagringsbehov?.lagresFra)}</span>
     </span>
   )
 }

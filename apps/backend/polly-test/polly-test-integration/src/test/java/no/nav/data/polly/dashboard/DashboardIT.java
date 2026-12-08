@@ -19,10 +19,10 @@ class DashboardIT extends IntegrationTestBase {
 
     @BeforeEach
     void setUp() {
-        createAndSavePolicy(PURPOSE_CODE1, createAndSaveInformationType());
-        var p2 = createAndSaveProcess(PURPOSE_CODE2);
-        p2.getData().getDpia().setNeedForDpia(null);
-        processRepository.save(p2);
+        createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+        var p2 = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE2);
+        p2.getData().getPvk().setBehovForPvk(null);
+        behandlingRepository.save(p2);
     }
 
     @Test
@@ -32,19 +32,19 @@ class DashboardIT extends IntegrationTestBase {
 
         DashResponse response = resp.getBody();
         assertThat(response).isNotNull();
-        assertThat(get(response.getDepartments(), d -> d.getDepartment().equals("DEP")).getProcessesInProgress()).isEqualTo(2L);
-        assertThat(response.getAll().getProcessesInProgress()).isEqualTo(2L);
+        assertThat(get(response.getDepartments(), d -> d.getDepartment().equals("DEP")).getBehandlingerUnderArbeid()).isEqualTo(2L);
+        assertThat(response.getAll().getBehandlingerUnderArbeid()).isEqualTo(2L);
     }
 
     @Test
     void getDashForProcessInProgress() {
-        ResponseEntity<DashResponse> resp = restTemplate.getForEntity("/dash?filter=IN_PROGRESS", DashResponse.class);
+        ResponseEntity<DashResponse> resp = restTemplate.getForEntity("/dash?filter=UNDER_ARBEID", DashResponse.class);
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         DashResponse response = resp.getBody();
         assertThat(response).isNotNull();
-        assertThat(get(response.getDepartments(), d -> d.getDepartment().equals("DEP")).getProcessesInProgress()).isEqualTo(2L);
-        assertThat(response.getAll().getProcessesInProgress()).isEqualTo(2L);
+        assertThat(get(response.getDepartments(), d -> d.getDepartment().equals("DEP")).getBehandlingerUnderArbeid()).isEqualTo(2L);
+        assertThat(response.getAll().getBehandlingerUnderArbeid()).isEqualTo(2L);
     }
 
 }

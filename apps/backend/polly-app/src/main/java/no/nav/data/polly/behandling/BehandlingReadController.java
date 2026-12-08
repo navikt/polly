@@ -1,4 +1,4 @@
-package no.nav.data.polly.process;
+package no.nav.data.polly.behandling;
 
 
 import static java.util.Comparator.comparing;
@@ -49,56 +49,56 @@ import no.nav.data.common.utils.JsonUtils;
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.Codelist;
 import no.nav.data.polly.codelist.domain.ListName;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessAuditField;
-import no.nav.data.polly.process.domain.repo.ProcessCount;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
-import no.nav.data.polly.process.dto.LastEditedResponse;
-import no.nav.data.polly.process.dto.ProcessCountResponse;
-import no.nav.data.polly.process.dto.ProcessFieldChangeSummaryResponse;
-import no.nav.data.polly.process.dto.ProcessResponse;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingAuditField;
+import no.nav.data.polly.behandling.domain.repo.BehandlingCount;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
+import no.nav.data.polly.behandling.dto.LastEditedResponse;
+import no.nav.data.polly.behandling.dto.BehandlingCountResponse;
+import no.nav.data.polly.behandling.dto.BehandlingFieldChangeSummaryResponse;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 import no.nav.data.polly.teams.TeamService;
 import no.nav.data.polly.teams.domain.Team;
 
 @Slf4j
 @RestController
-@Tag(name = "Process", description = "Data Catalog Process")
-@RequestMapping("/process")
+@Tag(name = "Behandling", description = "Data Catalog Behandling")
+@RequestMapping("/behandling")
 @RequiredArgsConstructor
-public class ProcessReadController {
+public class BehandlingReadController {
 
     // TODO: Implementerer ikke controller → service → DB. Flytt all forretningslogikk, *Repository-aksess og @Transactional til tjenestelaget.
     
     private final TeamService teamService;
-    private final ProcessRepository repository;
-    private final ProcessService processService;
+    private final BehandlingRepository repository;
+    private final BehandlingService behandlingService;
     private final AuditService auditService;
 
-    @Operation(summary = "Get Process with InformationTypes for Id or process number")
-    @ApiResponse(description = "Process fetched")
+    @Operation(summary = "Get Behandling with InformationTypes for Id or behandling number")
+    @ApiResponse(description = "Behandling fetched")
     @GetMapping("/{id}")
     @Transactional // TODO: Flytt til tjenestelaget
-    public ResponseEntity<ProcessResponse> findForId(@PathVariable @Parameter(description = "Treated as process number if numeric") String id) {
-        log.info("Received request for Process with id/number={}", id);
-        Optional<Process> process;
+    public ResponseEntity<BehandlingResponse> findForId(@PathVariable @Parameter(description = "Treated as behandling number if numeric") String id) {
+        log.info("Received request for Behandling with id/number={}", id);
+        Optional<Behandling> behandling;
         if (StringUtils.isNumeric(id)) {
-            process = repository.findByProcessNumber(Integer.parseInt(id));
+            behandling = repository.findByBehandlingsnummer(Integer.parseInt(id));
         } else {
-            process = repository.findById(UUID.fromString(id));
+            behandling = repository.findById(UUID.fromString(id));
         }
-        if (process.isEmpty()) {
-            log.info("Cannot find the Process with id={}", id);
+        if (behandling.isEmpty()) {
+            log.info("Cannot find the Behandling with id={}", id);
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return ResponseEntity.ok(process.get().convertToResponseWithPoliciesAndUnderordnetBehandlinger());
+        return ResponseEntity.ok(behandling.get().convertToResponseWithPoliciesAndUnderordnetBehandlinger());
     }
 
-    @Operation(summary = "Get All Processes, parameters filters are not combined unless stated otherwise")
-    @ApiResponse(description = "All Processes fetched")
+    @Operation(summary = "Get All behandlinger, parameters filters are not combined unless stated otherwise")
+    @ApiResponse(description = "All behandlinger fetched")
     @GetMapping
-    public ResponseEntity<RestResponsePage<ProcessResponse>> getAllProcesses(PageParameters pageParameters,
-            @RequestParam(required = false) String productTeam,
+    public ResponseEntity<RestResponsePage<BehandlingResponse>> getAllBehandlinger(PageParameters pageParameters,
+            @RequestParam(required = false) String team,
             @RequestParam(required = false) String productArea,
             @RequestParam(required = false) String seksjonId,
             @RequestParam(required = false) UUID documentId,
@@ -106,179 +106,179 @@ public class ProcessReadController {
             @Parameter(description = "Can be combined with nationalLaw") @RequestParam(required = false) String gdprArticle,
             @Parameter(description = "Can be combined with gdprArticle") @RequestParam(required = false) String nationalLaw
     ) {
-        if (productTeam != null) {
-            log.info("Received request for Processeses for productTeam {}", productTeam);
-            var processes = repository.findByProductTeam(productTeam);
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+        if (team != null) {
+            log.info("Received request for behandlinger for team {}", team);
+            var behandlinger = repository.findByTeam(team);
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
         if (productArea != null) {
-            log.info("Received request for Processeses for productArea {}", productArea);
+            log.info("Received request for behandlinger for productArea {}", productArea);
             var teams = teamService.getTeamsForProductArea(productArea);
-            var processes = repository.findByProductTeams(convert(teams, Team::getId));
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            var behandlinger = repository.findByTeams(convert(teams, Team::getId));
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
         if (seksjonId != null) {
-            log.info("Received request for Processeses for seksjon {}", seksjonId);
-            var processes = repository.findBySeksjoner(List.of((seksjonId)));
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            log.info("Received request for behandlinger for seksjon {}", seksjonId);
+            var behandlinger = repository.findBySeksjoner(List.of((seksjonId)));
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
         if (documentId != null) {
-            log.info("Received request for Processeses for documentId {}", documentId);
-            var processes = repository.findByDocumentId(documentId);
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            log.info("Received request for behandlinger for documentId {}", documentId);
+            var behandlinger = repository.findByDocumentId(documentId);
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
         if (databehandlerId != null) {
-            log.info("Received request for Processeses for databehandlerId {}", databehandlerId);
-            var processes = repository.findByProcessor(databehandlerId); // TODO: databehandler
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            log.info("Received request for behandlinger for databehandlerId {}", databehandlerId);
+            var behandlinger = repository.findByDatabehandler(databehandlerId);
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
         if (gdprArticle != null || nationalLaw != null) {
-            log.info("Received request for Processeses for gdprArticle {} nationalLaw {}", gdprArticle, nationalLaw);
-            var processes = processService.getAllProcessesForGdprAndLaw(gdprArticle, nationalLaw);
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            log.info("Received request for behandlinger for gdprArticle {} nationalLaw {}", gdprArticle, nationalLaw);
+            var behandlinger = behandlingService.getAllBehandlingerForGdprAndLaw(gdprArticle, nationalLaw);
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
         }
-        log.info("Received request for all Processes");
-        Page<ProcessResponse> page = repository.findAllSortedByNumber(pageParameters.createPage()).map(Process::convertToResponse);
+        log.info("Received request for all behandlinger");
+        Page<BehandlingResponse> page = repository.findAllSortedByBehandlingsnummer(pageParameters.createPage()).map(Behandling::convertToResponse);
         return ResponseEntity.ok(new RestResponsePage<>(page));
     }
 
-    @Operation(summary = "Get All Processes by information type sensitivity")
-    @ApiResponse(description = "Get All Processes by information type sensitivity")
+    @Operation(summary = "Get All behandlinger by information type sensitivity")
+    @ApiResponse(description = "Get All behandlinger by information type sensitivity")
     @GetMapping("/sensitivity")
-    public ResponseEntity<RestResponsePage<ProcessResponse>> getProcessesByInformationTypeSensitivity(
+    public ResponseEntity<RestResponsePage<BehandlingResponse>> getBehandlingerByInformationTypeSensitivity(
             PageParameters pageParameters,
             @RequestParam String sensitivity
     ) {
-            var processes = processService.fetchAllProcessesByInformationTypeSensitivity(sensitivity);
-            return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+            var behandlinger = behandlingService.fetchAllBehandlingerByInformationTypeSensitivity(sensitivity);
+            return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
     }
 
-    @Operation(summary = "Get Processes with no department")
-    @ApiResponse(description = "Processes without department fetched")
-    @GetMapping("/nodepartment")
-    public ResponseEntity<RestResponsePage<ProcessShortResponse>> getProcessesWithNoDepartment() {
-        log.info("Received request for processes with no department");
-        var processes = repository.findByDepartment("").stream().map(Process::convertToShortResponse).collect(toList());
-        return ResponseEntity.ok(new RestResponsePage<>(processes));
+    @Operation(summary = "Get behandlinger with no avdeling")
+    @ApiResponse(description = "behandlinger without avdeling fetched")
+    @GetMapping("/utenavdeling")
+    public ResponseEntity<RestResponsePage<BehandlingShortResponse>> getBehandlingerWithNoAvdeling() {
+        log.info("Received request for behandlinger with no avdeling");
+        var behandlinger = repository.findByAvdeling("").stream().map(Behandling::convertToShortResponse).collect(toList());
+        return ResponseEntity.ok(new RestResponsePage<>(behandlinger));
     }
 
-    @Operation(summary = "Get Processes for Purpose")
-    @ApiResponse(description = "Processes fetched")
-    @GetMapping("/purpose/{purpose}")
+    @Operation(summary = "Get behandlinger for behandlingsaktivitet")
+    @ApiResponse(description = "behandlinger fetched")
+    @GetMapping("/behandlingsaktivitet/{behandlingsaktivitet}")
     @Transactional // TODO: Flytt til tjenestelaget
-    public ResponseEntity<RestResponsePage<ProcessResponse>> getPurpose(@PathVariable String purpose) {
-        log.info("Get processes for purpose={}", purpose);
-        Codelist codelist = CodelistStaticService.getCodelist(ListName.PURPOSE, purpose);
+    public ResponseEntity<RestResponsePage<BehandlingResponse>> getBehandlingsaktivitet(@PathVariable String behandlingsaktivitet) {
+        log.info("Get behandlinger for behandlingsaktivitet={}", behandlingsaktivitet);
+        Codelist codelist = CodelistStaticService.getCodelist(ListName.PURPOSE, behandlingsaktivitet);
         if (codelist == null) {
             return ResponseEntity.notFound().build();
         }
         String code = codelist.getCode();
-        var processes = repository.findByPurpose(code).stream().map(Process::convertToResponse).collect(toList());
-        log.info("Got {} processes", processes.size());
-        return ResponseEntity.ok(new RestResponsePage<>(processes));
+        var behandlinger = repository.findByBehandlingsaktivitet(code).stream().map(Behandling::convertToResponse).collect(toList());
+        log.info("Got {} behandlinger", behandlinger.size());
+        return ResponseEntity.ok(new RestResponsePage<>(behandlinger));
     }
 
-    @Operation(summary = "Get last edited processes by logged in user")
-    @ApiResponse(description = "All Processes fetched")
+    @Operation(summary = "Get last edited behandlinger by logged in user")
+    @ApiResponse(description = "All behandlinger fetched")
     @GetMapping("/myedits")
-    public ResponseEntity<RestResponsePage<LastEditedResponse>> getMyRecentlyEditedProcesses() {
+    public ResponseEntity<RestResponsePage<LastEditedResponse>> getMyRecentlyEditedBehandlinger() {
         Optional<UserInfo> user = SecurityUtils.getCurrentUser();
         if (user.isEmpty()) {
             return ResponseEntity.ok(new RestResponsePage<>());
         }
-        var audits = auditService.lastEditedProcessesByUser(user.get().getIdentName());
-        var processes = repository.findAllById(convert(audits, AuditMetadata::getTableId)).stream().collect(Collectors.toMap(Process::getId, Function.identity()));
+        var audits = auditService.lastEditedBehandlingerByUser(user.get().getIdentName());
+        var behandlinger = repository.findAllById(convert(audits, AuditMetadata::getTableId)).stream().collect(Collectors.toMap(Behandling::getId, Function.identity()));
 
-        return ResponseEntity.ok(new RestResponsePage<>(convert(audits, a -> new LastEditedResponse(a.getTime(), processes.get(a.getTableId()).convertToShortResponse()))));
+        return ResponseEntity.ok(new RestResponsePage<>(convert(audits, a -> new LastEditedResponse(a.getTime(), behandlinger.get(a.getTableId()).convertToShortResponse()))));
     }
 
-    @Operation(summary = "Get short info of processes")
-    @ApiResponse(description = "Processes fetched")
+    @Operation(summary = "Get short info of behandlinger")
+    @ApiResponse(description = "behandlinger fetched")
     @PostMapping("/shortbyid")
-    public ResponseEntity<RestResponsePage<ProcessShortResponse>> getProcessesShortById(@RequestBody List<UUID> ids) {
-        var processes = repository.findAllById(ids);
-        return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToShortResponse)));
+    public ResponseEntity<RestResponsePage<BehandlingShortResponse>> getBehandlingerShortById(@RequestBody List<UUID> ids) {
+        var behandlinger = repository.findAllById(ids);
+        return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToShortResponse)));
     }
 
-    @Operation(summary = "Search processes")
-    @ApiResponse(description = "Processes fetched")
+    @Operation(summary = "Search behandlinger")
+    @ApiResponse(description = "behandlinger fetched")
     @GetMapping("/search/{search}")
-    public ResponseEntity<RestResponsePage<ProcessResponse>> searchProcesses(@PathVariable String search,
-            @RequestParam(value = "includePurpose", defaultValue = "false") boolean includePurpose) {
-        log.info("Received request for Processes search={}", search);
+    public ResponseEntity<RestResponsePage<BehandlingResponse>> searchBehandlinger(@PathVariable String search,
+            @RequestParam(value = "includeBehandlingsaktivitet", defaultValue = "false") boolean includeBehandlingsaktivitet) {
+        log.info("Received request for behandlinger search={}", search);
         if (search.length() < 3) {
             throw new ValidationException("Search term must be at least 3 characters");
         }
-        List<Process> processes = new ArrayList<>(repository.findByNameContaining(search));
+        List<Behandling> behandlinger = new ArrayList<>(repository.findByNavnContaining(search));
         if(search.toLowerCase().matches("b[0-9]+")){
-            repository.searchByProcessNumber(search.substring(1)).ifPresent(processes::addAll);
+            repository.searchByBehandlingsnummer(search.substring(1)).ifPresent(behandlinger::addAll);
         }
         if (StringUtils.isNumeric(search)) {
-            repository.searchByProcessNumber(search).ifPresent(processes::addAll);
+            repository.searchByBehandlingsnummer(search).ifPresent(behandlinger::addAll);
         }
-        if (includePurpose) {
-            var purposes = filter(CodelistStaticService.getCodelist(ListName.PURPOSE), c -> StringUtils.containsIgnoreCase(c.getShortName(), search));
-            purposes.sort(comparing(Codelist::getShortName, startsWith(search)));
-            if (!purposes.isEmpty()) {
-                processes.addAll(repository.findByPurpose(purposes.get(0).getCode()));
+        if (includeBehandlingsaktivitet) {
+            var behandlingsaktiviteter = filter(CodelistStaticService.getCodelist(ListName.PURPOSE), c -> StringUtils.containsIgnoreCase(c.getShortName(), search));
+            behandlingsaktiviteter.sort(comparing(Codelist::getShortName, startsWith(search)));
+            if (!behandlingsaktiviteter.isEmpty()) {
+                behandlinger.addAll(repository.findByBehandlingsaktivitet(behandlingsaktiviteter.get(0).getCode()));
             }
         }
-        return ResponseEntity.ok(new RestResponsePage<>(convert(processes, Process::convertToResponse)));
+        return ResponseEntity.ok(new RestResponsePage<>(convert(behandlinger, Behandling::convertToResponse)));
     }
 
     @Operation(summary = "Get count by property")
     @ApiResponse(description = "Counts fetched")
     @GetMapping("/count")
-    public ResponseEntity<ProcessCountResponse> count(
-            @RequestParam(value = "purpose", required = false) Boolean purpose,
-            @RequestParam(value = "department", required = false) Boolean department,
-            @RequestParam(value = "subDepartment", required = false) Boolean subDepartment,
+    public ResponseEntity<BehandlingCountResponse> count(
+            @RequestParam(value = "behandlingsaktivitet", required = false) Boolean behandlingsaktivitet,
+            @RequestParam(value = "avdeling", required = false) Boolean avdeling,
+            @RequestParam(value = "linja", required = false) Boolean linja,
             @RequestParam(value = "team", required = false) Boolean team,
             HttpServletRequest request
     ) {
-        log.info("Get process count " + JsonUtils.toJson(request.getParameterMap()));
+        log.info("Get behandling count " + JsonUtils.toJson(request.getParameterMap()));
         ListName listName = null;
-        List<ProcessCount> purposeCounts = null;
-        if (isSet(request, "purpose")) {
-            purposeCounts = repository.countPurpose();
+        List<BehandlingCount> behandlingCounts = null;
+        if (isSet(request, "behandlingsaktivitet")) {
+            behandlingCounts = repository.countBehandlingsaktivitet();
             listName = ListName.PURPOSE;
-        } else if (isSet(request, "department")) {
-            purposeCounts = repository.countDepartment();
+        } else if (isSet(request, "avdeling")) {
+            behandlingCounts = repository.countAvdeling();
             listName = ListName.DEPARTMENT;
-        } else if (isSet(request, "subDepartment")) {
-            purposeCounts = repository.countSubDepartment();
+        } else if (isSet(request, "linja")) {
+            behandlingCounts = repository.countLinja();
             listName = ListName.SUB_DEPARTMENT;
         }
         Map<String, Long> counts;
-        if (purposeCounts != null) {
-            counts = ProcessCount.countToMap(purposeCounts, listName);
+        if (behandlingCounts != null) {
+            counts = BehandlingCount.countToMap(behandlingCounts, listName);
         } else if (isSet(request, "team")) {
             var teams = repository.countTeam();
-            counts = ProcessCount.countToMap(teams);
+            counts = BehandlingCount.countToMap(teams);
         } else {
             throw new ValidationException("No count property selected");
         }
-        return ResponseEntity.ok(new ProcessCountResponse(counts));
+        return ResponseEntity.ok(new BehandlingCountResponse(counts));
     }
 
-    @Operation(summary = "Get field change summary for processes",
-            description = "Returns total process count and how many changed a given field within the date range")
+    @Operation(summary = "Get field change summary for behandlinger",
+            description = "Returns total behandling count and how many changed a given field within the date range")
     @ApiResponse(description = "Field change summary fetched")
     @GetMapping("/fieldchanges")
-    public ResponseEntity<ProcessFieldChangeSummaryResponse> getFieldChangeSummary(
-            @RequestParam ProcessAuditField field,
+    public ResponseEntity<BehandlingFieldChangeSummaryResponse> getFieldChangeSummary(
+            @RequestParam BehandlingAuditField field,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
-        log.info("Received request for process field change summary field={} from={} to={}", field, from, to);
-        long total = auditService.countProcessesAtEndOfPeriod(to);
-        long changed = auditService.countProcessesWithFieldChanges(field, from, to);
-        return ResponseEntity.ok(ProcessFieldChangeSummaryResponse.builder()
+        log.info("Received request for behandling field change summary field={} from={} to={}", field, from, to);
+        long total = auditService.countBehandlingerAtEndOfPeriod(to);
+        long changed = auditService.countBehandlingerWithFieldChanges(field, from, to);
+        return ResponseEntity.ok(BehandlingFieldChangeSummaryResponse.builder()
                 .field(field)
                 .fieldDisplayName(field.displayName)
                 .from(from)
                 .to(to)
-                .totalProcesses(total)
+                .totalBehandlinger(total)
                 .changedCount(changed)
                 .build());
     }
@@ -291,7 +291,7 @@ public class ProcessReadController {
         return "".equals(value) || BooleanUtils.toBoolean(value);
     }
 
-    static class ProcessPage extends RestResponsePage<ProcessResponse> {
+    static class BehandlingPage extends RestResponsePage<BehandlingResponse> {
     }
 
     static class LastEditedPage extends RestResponsePage<LastEditedResponse> {

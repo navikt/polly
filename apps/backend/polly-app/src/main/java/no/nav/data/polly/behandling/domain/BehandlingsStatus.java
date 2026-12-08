@@ -1,7 +1,7 @@
-package no.nav.data.polly.process.domain;
+package no.nav.data.polly.behandling.domain;
 
-public enum ProcessStatus {
-    IN_PROGRESS,
-    NEEDS_REVISION,
-    COMPLETED
+public enum BehandlingsStatus {
+    UNDER_ARBEID,
+    TRENGER_REVISJON,
+    FERDIG
 }

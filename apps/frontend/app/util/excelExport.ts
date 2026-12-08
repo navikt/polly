@@ -1,23 +1,23 @@
 import { utils, writeFile } from 'xlsx'
-import { processStatusText } from '../components/Process/Accordion/ProcessData'
-import { IProcessShortWithEmail } from '../constants'
+import { behandlingStatusText } from '../components/Behandling/Accordion/BehandlingData'
+import { IBehandlingShortWithEmail } from '../constants'
 
-const handleExcelExport = (processes: IProcessShortWithEmail[], fileName: string) => {
+const handleExcelExport = (behandlinger: IBehandlingShortWithEmail[], fileName: string) => {
   const newWorkBook = utils.book_new()
 
   const workSheetData: any[] = []
 
-  processes.forEach((p) => {
-    const newProcessObject: any = {}
+  behandlinger.forEach((p) => {
+    const newBehandlingObject: any = {}
 
-    newProcessObject['Behandling'] = p.purposes[0].shortName + ': ' + p.name
-    newProcessObject['Avdeling'] = p.affiliation.nomDepartmentName
-    newProcessObject['Status'] = processStatusText(p.status)
-    newProcessObject['Felles behandlingsansvarlig'] = p.commonExternalProcessResponsible?.shortName
-    newProcessObject['Sist endret av'] = p.changeStamp.lastModifiedBy
-    newProcessObject['Email'] = p.lastModifiedEmail
+    newBehandlingObject['Behandling'] = p.behandlingsaktivitet[0].shortName + ': ' + p.navn
+    newBehandlingObject['Avdeling'] = p.organisering.nomAvdelingNavn
+    newBehandlingObject['Status'] = behandlingStatusText(p.status)
+    newBehandlingObject['Felles behandlingsansvarlig'] = p.fellesBehandlingsansvarlig?.shortName
+    newBehandlingObject['Sist endret av'] = p.changeStamp.lastModifiedBy
+    newBehandlingObject['Email'] = p.lastModifiedEmail
 
-    workSheetData.push(newProcessObject)
+    workSheetData.push(newBehandlingObject)
   })
 
   workSheetData.sort((a, b) => (a.name > b.name ? 1 : -1))

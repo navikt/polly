@@ -2,7 +2,7 @@
 
 import { Loader } from '@navikt/ds-react'
 import { useContext } from 'react'
-import { ProcessChangesPage } from '@/components/admin/processchanges/ProcessChangesPage'
+import { BehandlingChangesPage } from '@/components/admin/processchanges/BehandlingChangesPage'
 import ErrorNotAllowed from '@/components/common/ErrorNotAllowed'
 import { EGroup, IUserContext, UserContext } from '@/provider/userProvider'
 
@@ -16,7 +16,7 @@ const Page = () => {
       </div>
     )
   if (!(user.hasGroup(EGroup.ADMIN) || user.hasGroup(EGroup.SUPER))) return <ErrorNotAllowed />
-  return <ProcessChangesPage />
+  return <BehandlingChangesPage />
 }
 
 export default Page

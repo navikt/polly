@@ -34,14 +34,14 @@ const DpProcessTable = (props: TDpProcessTableProps) => {
           </>
         }
       >
-        {table.data.map((process: IDpProcess, index: number) => {
-          const isActive: boolean = today < process.end
+        {table.data.map((behandling: IDpProcess, index: number) => {
+          const isActive: boolean = today < behandling.end
 
           return (
             <Row key={index}>
               <Cell>
-                <RouteLink href={`/dpprocess/${process.id}`} style={{ textDecoration: 'none' }}>
-                  {process.name}
+                <RouteLink href={`/dpprocess/${behandling.id}`} style={{ textDecoration: 'none' }}>
+                  {behandling.name}
                 </RouteLink>
               </Cell>
               <Cell>
@@ -54,15 +54,15 @@ const DpProcessTable = (props: TDpProcessTableProps) => {
               </Cell>
               <Cell>
                 <RouteLink
-                  href={`/thirdparty/${process.externalProcessResponsible?.code}`}
+                  href={`/thirdparty/${behandling.externalProcessResponsible?.code}`}
                   style={{ textDecoration: 'none' }}
                 >
-                  {process.externalProcessResponsible?.shortName}
+                  {behandling.externalProcessResponsible?.shortName}
                 </RouteLink>
               </Cell>
               <Cell>
-                {process.affiliation.nomDepartmentName ||
-                  process.affiliation.nomDepartmentId ||
+                {behandling.affiliation.nomAvdelingNavn ||
+                  behandling.affiliation.nomAvdelingId ||
                   'Ikke utfylt'}
               </Cell>
             </Row>

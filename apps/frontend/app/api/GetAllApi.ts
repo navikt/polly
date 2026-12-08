@@ -7,7 +7,7 @@ export * from './UtleveringApi'
 export * from './DocumentApi'
 export * from './InfoTypeApi'
 export * from './PolicyApi'
-export * from './ProcessApi'
+export * from './BehandlingApi'
 
 export * from './DashboardApi'
 export * from './TeamApi'

@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.domain.repo;
+package no.nav.data.polly.process.dpprocess.domain.repo; // TODO: no.nav.data.polly.behandling.dpprocess.domain.repo
 
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,7 +18,7 @@ public interface DpProcessRepository extends JpaRepository<DpProcess, UUID>, DpP
     @Query(value = "select * from dp_process where data ->> 'name' = ?1", nativeQuery = true)
     Optional<DpProcess> findByName(String name);
 
-    @Query(value = "select * from dp_process where data #>> '{affiliation,nomDepartmentId}' = ?1", nativeQuery = true)
+    @Query(value = "select * from dp_process where data #>> '{affiliation,nomAvdelingId}' = ?1", nativeQuery = true)
     List<DpProcess> findByDepartment(String department);
 
     @Query(value = "select * from dp_process where data ->> 'externalProcessResponsible' = ?1", nativeQuery = true)

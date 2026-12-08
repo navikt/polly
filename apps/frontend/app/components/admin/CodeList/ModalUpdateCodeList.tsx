@@ -9,7 +9,7 @@ type TModalUpdateProps = {
   isOpen: boolean
   errorOnUpdate: any | undefined
   onClose: () => void
-  submit: (process: ICodeListFormValues) => Promise<void>
+  submit: (behandling: ICodeListFormValues) => Promise<void>
 }
 
 interface ISubmitValues {

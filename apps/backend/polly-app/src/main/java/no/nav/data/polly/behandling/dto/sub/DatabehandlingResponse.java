@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Singular;
-import no.nav.data.polly.process.domain.sub.DataProcessing;
+import no.nav.data.polly.behandling.domain.sub.Databehandling;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,17 +17,17 @@ import static no.nav.data.common.utils.StreamUtils.copyOf;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"dataProcessor", "processors"})
-public class DataProcessingResponse { // TODO: databehandling
+@JsonPropertyOrder({"benyttesDatabehandler", "databehandlere"})
+public class DatabehandlingResponse {
 
-    private Boolean dataProcessor; // TODO: databehandlerBenyttes
-    @Singular
-    private List<UUID> processors; // TODO: databehandler
+    private Boolean benyttesDatabehandler;
+    @Singular("enDatabehandler")
+    private List<UUID> databehandlere;
 
-    public static DataProcessingResponse buildFrom(DataProcessing dp) {
-        return DataProcessingResponse.builder()
-                .dataProcessor(dp.getDataProcessor())
-                .processors(copyOf(dp.getProcessors()))
+    public static DatabehandlingResponse buildFrom(Databehandling databehandling) {
+        return DatabehandlingResponse.builder()
+                .benyttesDatabehandler(databehandling.getBenyttesDatabehandler())
+                .databehandlere(copyOf(databehandling.getDatabehandlere()))
                 .build();
     }
 

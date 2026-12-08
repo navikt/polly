@@ -1,13 +1,13 @@
 import { useContext, useState } from 'react'
 import { ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
-import { IProcess } from '../../../constants'
+import { IBehandling } from '../../../constants'
 import { TColumnCompares, useTable } from '../../../util/hooks'
 import RouteLink from '../../common/RouteLink'
 import { Cell, HeadCell, Row, Table } from '../../common/Table'
 
-type TDocumentProcessesProps = {
-  documentUsages: IProcess[]
+type TDocumentBehandlingerProps = {
+  documentUsages: IBehandling[]
 }
 
 interface IDataFormat {
@@ -31,22 +31,22 @@ const sorting: TColumnCompares<IDataFormat> = {
     ),
 }
 
-const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
+const DocumentBehandlingerTable = (props: TDocumentBehandlingerProps) => {
   const { documentUsages } = props
   const { utils: codelistUtils } = useContext(CodelistContext)
 
-  const [processes] = useState(
-    documentUsages.map((documentUsage: IProcess) => ({
+  const [behandlinger] = useState(
+    documentUsages.map((documentUsage: IBehandling) => ({
       id: documentUsage.id,
-      name: documentUsage.name,
-      purposes: documentUsage.purposes,
-      nomDepartmentId: documentUsage.affiliation.nomDepartmentId,
-      nomDepartmentName: documentUsage.affiliation.nomDepartmentName,
-      products: documentUsage.affiliation.products,
+      name: documentUsage.navn,
+      purposes: documentUsage.behandlingsaktivitet,
+      nomDepartmentId: documentUsage.organisering.nomAvdelingId,
+      nomDepartmentName: documentUsage.organisering.nomAvdelingNavn,
+      products: documentUsage.organisering.system,
     }))
   )
-  const [table, sortColumn] = useTable<IDataFormat, keyof IDataFormat>(processes, {
-    sorting: sorting,
+  const [table, sortColumn] = useTable<IDataFormat, keyof IDataFormat>(behandlinger, {
+    sorting,
     initialSortColumn: 'name',
   })
 
@@ -71,13 +71,13 @@ const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
           </>
         }
       >
-        {table.data.map((process: IDataFormat, index: number) => (
+        {table.data.map((behandling: IDataFormat, index: number) => (
           <Row key={index}>
             <Cell>
               <div className='flex flex-col'>
-                {process.purposes.map((purpose: ICode, index: number) => (
+                {behandling.purposes.map((purpose: ICode, index: number) => (
                   <div key={index}>
-                    <RouteLink href={`/process/purpose/${purpose.code}`}>
+                    <RouteLink href={`/behandling/purpose/${purpose.code}`}>
                       {codelistUtils.getShortnameForCode(purpose)}
                     </RouteLink>
                   </div>
@@ -86,14 +86,16 @@ const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
             </Cell>
             <Cell>
               {/* todo multipurpose url */}
-              <RouteLink href={`/process/purpose/${process.purposes[0].code}/${process.id}`}>
-                {process.name}
+              <RouteLink
+                href={`/behandling/purpose/${behandling.purposes[0].code}/${behandling.id}`}
+              >
+                {behandling.name}
               </RouteLink>
             </Cell>
             <Cell>
-              {process.nomDepartmentName ? (
-                <RouteLink href={`/process/department/${process.nomDepartmentId}`}>
-                  {process.nomDepartmentName}
+              {behandling.nomDepartmentName ? (
+                <RouteLink href={`/behandling/department/${behandling.nomDepartmentId}`}>
+                  {behandling.nomDepartmentName}
                 </RouteLink>
               ) : (
                 ''
@@ -101,7 +103,7 @@ const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
             </Cell>
             <Cell>
               <div className='flex flex-col'>
-                {process.products.map((purpose: ICode, index: number) => (
+                {behandling.products.map((purpose: ICode, index: number) => (
                   <div key={index}>
                     <RouteLink href={`/system/${purpose.code}`}>
                       {codelistUtils.getShortnameForCode(purpose)}
@@ -117,4 +119,4 @@ const DocumentProcessesTable = (props: TDocumentProcessesProps) => {
   )
 }
 
-export default DocumentProcessesTable
+export default DocumentBehandlingerTable

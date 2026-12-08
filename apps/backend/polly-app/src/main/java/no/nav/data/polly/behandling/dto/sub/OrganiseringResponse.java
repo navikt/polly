@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dto.sub;
+package no.nav.data.polly.behandling.dto.sub;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.AllArgsConstructor;
@@ -7,9 +7,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.Singular;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.process.domain.sub.Affiliation;
-import no.nav.data.polly.process.domain.sub.NomData;
-import no.nav.data.polly.process.domain.sub.nomSeksjon;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
+import no.nav.data.polly.behandling.domain.sub.NomData;
+import no.nav.data.polly.behandling.domain.sub.nomSeksjon;
 
 import java.util.List;
 
@@ -19,36 +19,36 @@ import static no.nav.data.common.utils.StreamUtils.nullToEmptyList;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@JsonPropertyOrder({"department", "subDepartments", "productTeams", "products"})
-public class AffiliationResponse {
+@JsonPropertyOrder({"department", "linja", "team", "system"})
+public class OrganiseringResponse {
 
-    private CodelistResponse department;
-    private String nomDepartmentId;
-    private String nomDepartmentName;
+    private CodelistResponse department; // TODO: Skal slettes
+    private String nomAvdelingId;
+    private String nomAvdelingNavn;
     private List<nomSeksjon> seksjoner;
     private List<NomData> fylker;
     private List<NomData> navKontorer;
-    @Singular
-    private List<CodelistResponse> subDepartments;
-    @Singular
-    private List<String> productTeams;
-    @Singular
-    private List<CodelistResponse> products;
-    @Singular
-    private List<CodelistResponse> disclosureDispatchers; // TODO: avsendere
+    @Singular("enLinja")
+    private List<CodelistResponse> linja;
+    @Singular("etTeam")
+    private List<String> team;
+    @Singular("etSystem")
+    private List<CodelistResponse> system;
+    @Singular("enAvsender")
+    private List<CodelistResponse> avsender;
 
-    public static AffiliationResponse buildFrom(Affiliation aff) {
-        return AffiliationResponse.builder()
-                .department(aff.getDepartmentCodeResponse())
-                .nomDepartmentId(aff.getNomDepartmentId())
-                .nomDepartmentName(aff.getNomDepartmentName())
-                .seksjoner(nullToEmptyList(aff.getSeksjoner()))
-                .fylker(nullToEmptyList(aff.getFylker()))
-                .navKontorer(nullToEmptyList(aff.getNavKontorer()))
-                .subDepartments(aff.getSubDepartmentCodeResponses())
-                .productTeams(nullToEmptyList(aff.getProductTeams()))
-                .products(aff.getProductCodeResponses())
-                .disclosureDispatchers(aff.getDisclosureDispatcherCodeResponses())
+    public static OrganiseringResponse buildFrom(Organisering organisering) {
+        return OrganiseringResponse.builder()
+                .department(organisering.getDepartmentCodeResponse())
+                .nomAvdelingId(organisering.getNomAvdelingId())
+                .nomAvdelingNavn(organisering.getNomAvdelingNavn())
+                .seksjoner(nullToEmptyList(organisering.getSeksjoner()))
+                .fylker(nullToEmptyList(organisering.getFylker()))
+                .navKontorer(nullToEmptyList(organisering.getNavKontorer()))
+                .linja(organisering.getLinjaCodeResponses())
+                .team(nullToEmptyList(organisering.getTeam()))
+                .system(organisering.getSystemCodeResponses())
+                .avsender(organisering.getAvsenderCodeResponses())
                 .build();
     }
 

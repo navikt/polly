@@ -32,7 +32,7 @@ export enum EAuditAction {
 export enum EObjectType {
   INFORMATION_TYPE = 'INFORMATION_TYPE',
   POLICY = 'POLICY',
-  PROCESS = 'PROCESS',
+  BEHANDLING = 'BEHANDLING',
   DATABEHANDLER = 'DATABEHANDLER',
   DP_PROCESS = 'DP_PROCESS',
   UTLEVERING = 'UTLEVERING',
@@ -41,21 +41,21 @@ export enum EObjectType {
   GENERIC_STORAGE = 'GENERIC_STORAGE',
 }
 
-export enum EProcessField {
-  DPIA = 'DPIA',
-  DPIA_REFERENCE_MISSING = 'DPIA_REFERENCE_MISSING',
-  PROFILING = 'PROFILING',
-  AIUSAGE = 'AIUSAGE',
-  AUTOMATION = 'AUTOMATION',
-  RETENTION = 'RETENTION',
-  RETENTION_DATA = 'RETENTION_DATA',
-  DATA_PROCESSOR = 'DATA_PROCESSOR', // TODO: databehandlerBenyttes
+export enum EBehandlingField {
+  PVK = 'PVK',
+  PVK_REFERANSE_MISSING = 'PVK_REFERANSE_MISSING',
+  BENYTTES_PROFILERING = 'BENYTTES_PROFILERING',
+  BENYTTES_KI = 'BENYTTES_KI',
+  HELAUTOMATISK_BEHANDLING = 'HELAUTOMATISK_BEHANDLING',
+  LAGRINGSBEHOV = 'LAGRINGSBEHOV',
+  LAGRINGSBEHOV_LAGRINGSTID_MISSING = 'LAGRINGSBEHOV_LAGRINGSTID_MISSING',
+  BENYTTES_DATABEHANDLER = 'BENYTTES_DATABEHANDLER',
   EXCESS_INFO = 'EXCESS_INFO',
   USES_ALL_INFO_TYPE = 'USES_ALL_INFO_TYPE',
   MISSING_LEGAL_BASIS = 'MISSING_LEGAL_BASIS',
   MISSING_ARTICLE_6 = 'MISSING_ARTICLE_6',
   MISSING_ARTICLE_9 = 'MISSING_ARTICLE_9',
-  COMMON_EXTERNAL_PROCESSOR = 'COMMON_EXTERNAL_PROCESSOR',
+  FELLES_BEHANDLINGSANSVARLIG = 'FELLES_BEHANDLINGSANSVARLIG',
 }
 
 export type TSearchType =
@@ -74,7 +74,7 @@ export type TSearchType =
   | 'system'
   | 'document'
 
-export enum EProcessState {
+export enum EBehandlingState {
   YES = 'YES',
   NO = 'NO',
   UNKNOWN = 'UNKNOWN',
@@ -94,41 +94,41 @@ export type TNavigableItem =
   | 'productarea'
   | 'seksjon'
 
-export enum EProcessStatusFilter {
+export enum EBehandlingsStatusFilter {
   All = 'ALL',
-  COMPLETED = 'COMPLETED',
-  IN_PROGRESS = 'IN_PROGRESS',
-  NEEDS_REVISION = 'NEEDS_REVISION',
+  FERDIG = 'FERDIG',
+  UNDER_ARBEID = 'UNDER_ARBEID',
+  TRENGER_REVISJON = 'TRENGER_REVISJON',
 }
 
-export enum EProcessStatus {
-  COMPLETED = 'COMPLETED',
-  IN_PROGRESS = 'IN_PROGRESS',
-  NEEDS_REVISION = 'NEEDS_REVISION',
+export enum EBehandlingsStatus {
+  FERDIG = 'FERDIG',
+  UNDER_ARBEID = 'UNDER_ARBEID',
+  TRENGER_REVISJON = 'TRENGER_REVISJON',
 }
 
-export enum ENoDpiaReason {
-  NO_SPECIAL_CATEGORY_PI = 'NO_SPECIAL_CATEGORY_PI',
-  SMALL_SCALE = 'SMALL_SCALE',
-  NO_DATASET_CONSOLIDATION = 'NO_DATASET_CONSOLIDATION',
-  NO_NEW_TECH = 'NO_NEW_TECH',
-  NO_PROFILING_OR_AUTOMATION = 'NO_PROFILING_OR_AUTOMATION',
-  OTHER = 'OTHER',
+export enum EIngenPvkArsak {
+  INGEN_SAERLIGE_KATEGORI = 'INGEN_SAERLIGE_KATEGORI',
+  SMA_SKALA_BEHANDLING = 'SMA_SKALA_BEHANDLING',
+  INGEN_SAMMENSTILLING_AV_DATASET = 'INGEN_SAMMENSTILLING_AV_DATASET',
+  INGEN_NY_TEKNOLOGI = 'INGEN_NY_TEKNOLOGI',
+  IKKE_PROFILERING_AUTOMATISERING = 'IKKE_PROFILERING_AUTOMATISERING',
+  ANNET = 'ANNET',
 }
-export enum EProcessSelection {
+export enum EBehandlingSelection {
   ONE = 'ONE',
   ALL = 'ALL',
   DEPARTMENT = 'DEPARTMENT',
   PRODUCT_AREA = 'PRODUCT_AREA',
 }
 
-export interface IProcessRevisionRequest {
-  processSelection: EProcessSelection
-  processId?: string
+export interface IBehandlingRevisionRequest {
+  behandlingSelection: EBehandlingSelection
+  behandlingId?: string
   department?: string
   productAreaId?: string
-  revisionText: string
-  completedOnly: boolean
+  revisjonsBegrunnelse: string
+  ferdigOnly: boolean
 }
 
 export const TRANSFER_GROUNDS_OUTSIDE_EU_OTHER = 'OTHER'
@@ -152,7 +152,7 @@ export interface IPolicyFormValues {
   id?: string
   purposes: string[]
   informationType?: IInformationTypeShort
-  process: { id: string; name: string; legalBases: ILegalBasis[] }
+  process: { id: string; navn: string; behandlingsgrunnlag: ILegalBasis[] } // TODO: behandling
   subjectCategories: string[]
   legalBasesUse: ELegalBasesUse
   legalBases: Array<ILegalBasisFormValues>
@@ -163,47 +163,47 @@ export interface IPolicyFormValues {
   version?: number
 }
 
-export interface IProcessFormValues {
+export interface IBehandlingFormValues {
   id?: string
-  purposes: string[]
-  name?: string
-  description?: string
-  additionalDescription?: string
-  affiliation: IAffiliationFormValues
-  commonExternalProcessResponsible?: string
-  legalBases: Array<ILegalBasisFormValues>
-  legalBasesOpen: boolean
-  end?: string
-  start?: string
-  dpia: IDpia
-  status?: EProcessStatus
-  usesAllInformationTypes?: boolean
-  automaticProcessing?: boolean
-  aiUsageDescription: IAiUsageDescription
-  profiling?: boolean
-  dataProcessing: IDataProcessingFormValues
-  retention: IRetention
+  behandlingsaktivitet: string[]
+  navn?: string
+  formal?: string
+  ytterligereBeskrivelse?: string
+  organisering: IOrganiseringFormValues
+  fellesBehandlingsansvarlig?: string
+  behandlingsgrunnlag: Array<ILegalBasisFormValues>
+  behandlingsgrunnlagOpen: boolean
+  gyldigTil?: string
+  gyldigFra?: string
+  pvk: IPvk
+  status?: EBehandlingsStatus
+  brukerAlleOpplysningstyper?: boolean
+  helautomatiskBehandling?: boolean
+  kiBruk: IKiBruk
+  benyttesProfilering?: boolean
+  databehandling: IDatabehandlingFormValues
+  lagringsbehov: ILagringsbehov
   disclosures: IUtlevering[] // TODO: utleveringer
   behandlingsNivaa: EBehandlingsNivaa
-  overordnetBehandling?: IProcessShort
-  underordnetBehandlinger?: IProcessShort[]
+  overordnetBehandling?: IBehandlingShort
+  underordnetBehandlinger?: IBehandlingShort[]
   relasjonsDato?: string
   sistGodkjentAvvikFraOverordnetBehandling?: string
   avviksBegrunnelse?: string
   version?: number
 }
 
-export interface IAffiliationFormValues {
-  department?: string
-  nomDepartmentId?: string
-  nomDepartmentName?: string
+export interface IOrganiseringFormValues {
+  department?: string // TODO: Skal slettes
+  nomAvdelingId?: string
+  nomAvdelingNavn?: string
   seksjoner: INomSeksjon[]
   fylker: INomData[]
   navKontorer: INomData[]
-  subDepartments: string[]
-  productTeams: string[]
-  products: string[]
-  disclosureDispatchers: string[] // TODO: avsendere
+  linja: string[]
+  team: string[]
+  system: string[]
+  avsender: string[]
 }
 
 export interface INomData {
@@ -216,46 +216,44 @@ export interface INomSeksjon {
   nomSeksjonName: string
 }
 
-export interface IAffiliation {
-  department?: ICode
-  nomDepartmentId?: string
-  nomDepartmentName?: string
+export interface IOrganisering {
+  department?: ICode // TODO: Skal slettes
+  nomAvdelingId?: string
+  nomAvdelingNavn?: string
   seksjoner: INomSeksjon[]
   fylker: INomData[]
   navKontorer: INomData[]
-  subDepartments: ICode[]
-  productTeams: string[]
-  products: ICode[]
-  disclosureDispatchers: ICode[] // TODO: avsendere
+  linja: ICode[]
+  team: string[]
+  system: ICode[]
+  avsender: ICode[]
 }
 
-export interface IDpia {
-  grounds?: string
-  needForDpia?: boolean
-  processImplemented: boolean
-  refToDpia?: string
-  riskOwner?: string
-  riskOwnerFunction?: string
-  noDpiaReasons: string[]
+export interface IPvk {
+  annenBegrunnelse?: string
+  behovForPvk?: boolean
+  innfortINav: boolean
+  referanseTilPvk?: string
+  risikoeier?: string
+  risikoeierAnsvar?: string
+  begrunnelseForIngenPvk: string[]
 }
 
-export interface IDataProcessingFormValues {
-  // TODO: databehandling
-  dataProcessor?: boolean // TODO: databehandlerBenyttes
-  processors: string[] // TODO: databehandler
+export interface IDatabehandlingFormValues {
+  benyttesDatabehandler?: boolean
+  databehandlere: string[]
 }
 
-export interface IDataProcessing {
-  // TODO: databehandling
-  dataProcessor?: boolean // TODO: databehandlerBenyttes
-  processors: string[] // TODO: databehandler
+export interface IDatabehandling {
+  benyttesDatabehandler?: boolean
+  databehandlere: string[]
 }
 
-export interface IRetention {
-  retentionPlan?: boolean
-  retentionMonths?: number
-  retentionStart?: string
-  retentionDescription?: string
+export interface ILagringsbehov {
+  omfattesAvLagringsVedtak?: boolean
+  lagringstidMnd?: number
+  lagresFra?: string
+  referanse?: string
 }
 
 export interface IAaregAvtale {
@@ -317,7 +315,7 @@ export interface IInformationType {
 export interface IPolicy {
   id: string
   informationType: IInformationTypeShort
-  process: IProcess
+  process: IBehandling // TODO: behandling
   purposes: ICode[]
   subjectCategories: ICode[]
   legalBasesUse: ELegalBasesUse
@@ -335,7 +333,7 @@ export const getPolicySort = (codelistUtils: ICodelistProps): TColumnCompares<IP
         .getShortnameForCode(a.purposes[0])
         .localeCompare(codelistUtils.getShortnameForCode(b.purposes[0]), 'nb'),
     informationType: (a, b) => a.informationType.name.localeCompare(b.informationType.name),
-    process: (a, b) => (a.process?.name || '').localeCompare(b.process?.name || ''),
+    process: (a, b) => (a.process?.navn || '').localeCompare(b.process?.navn || ''),
     subjectCategories: (a, b) =>
       codelistUtils &&
       codelistUtils
@@ -367,16 +365,16 @@ export const documentSort: TColumnCompares<IDocumentInfoTypeUse> = {
   subjectCategories: (a, b) => a.subjectCategories.length - b.subjectCategories.length,
 }
 
-export const getProcessSort = (codelistUtils: ICodelistProps): TColumnCompares<IProcess> => {
+export const getBehandlingSort = (codelistUtils: ICodelistProps): TColumnCompares<IBehandling> => {
   return {
-    name: (a, b) => a.name.localeCompare(b.name),
-    purposes: (a, b) =>
+    navn: (a, b) => a.navn.localeCompare(b.navn),
+    behandlingsaktivitet: (a, b) =>
       codelistUtils
-        .getShortnameForCode(a.purposes[0])
-        .localeCompare(codelistUtils.getShortnameForCode(b.purposes[0]), 'nb'),
-    affiliation: (a) =>
-      (a.affiliation.department?.shortName || '').localeCompare(
-        a.affiliation.department?.shortName || ''
+        .getShortnameForCode(a.behandlingsaktivitet[0])
+        .localeCompare(codelistUtils.getShortnameForCode(b.behandlingsaktivitet[0]), 'nb'),
+    organisering: (a) =>
+      (a.organisering.department?.shortName || '').localeCompare(
+        a.organisering.department?.shortName || ''
       ),
   }
 }
@@ -402,29 +400,29 @@ export interface IInformationTypeShort {
   sensitivity: ICode
 }
 
-export interface IProcessShort {
+export interface IBehandlingShort {
   id: string
-  name: string
-  number: number
-  description?: string
-  purposes: ICode[]
-  affiliation: IAffiliation
-  status?: EProcessStatus
-  end: string
-  commonExternalProcessResponsible?: ICode
+  navn: string
+  behandlingsnummer: number
+  formal?: string
+  behandlingsaktivitet: ICode[]
+  organisering: IOrganisering
+  status?: EBehandlingsStatus
+  gyldigTil: string
+  fellesBehandlingsansvarlig?: ICode
   changeStamp: IChangeStamp
   behandlingsNivaa: EBehandlingsNivaa
 }
 
-export interface IProcessShortWithEmail {
+export interface IBehandlingShortWithEmail {
   id: string
-  name: string
-  number: number
-  description?: string
-  purposes: ICode[]
-  affiliation: IAffiliation
-  status?: EProcessStatus
-  commonExternalProcessResponsible?: ICode
+  navn: string
+  behandlingsnummer: number
+  formal?: string
+  behandlingsaktivitet: ICode[]
+  organisering: IOrganisering
+  status?: EBehandlingsStatus
+  fellesBehandlingsansvarlig?: ICode
   changeStamp: IChangeStamp
   lastModifiedEmail?: string
 }
@@ -432,33 +430,36 @@ export interface IProcessShortWithEmail {
 export interface IDpProcessShort {
   id: string
   name: string
-  affiliation: IAffiliation
+  affiliation: IOrganisering // TODO: organisering
 }
 
-export interface IProcess extends IDurationed {
+export interface IBehandling {
   id: string
-  name: string
-  number: number
-  description?: string
-  additionalDescription?: string
-  legalBases: ILegalBasis[]
-  affiliation: IAffiliation
-  commonExternalProcessResponsible: ICode
-  policies: IPolicy[]
-  purposes: ICode[]
+  active: boolean
+  gyldigFra: string
+  gyldigTil: string
+  navn: string
+  behandlingsnummer: number
+  formal?: string
+  ytterligereBeskrivelse?: string
+  behandlingsgrunnlag: ILegalBasis[]
+  organisering: IOrganisering
+  fellesBehandlingsansvarlig: ICode
+  policies: IPolicy[] // TODO: Opplysningstyper
+  behandlingsaktivitet: ICode[]
   changeStamp: IChangeStamp
-  dpia: IDpia
-  status?: EProcessStatus
-  usesAllInformationTypes: boolean
-  automaticProcessing?: boolean
-  profiling?: boolean
-  aiUsageDescription: IAiUsageDescription
-  dataProcessing: IDataProcessing
-  retention: IRetention
-  revisionText?: string
+  pvk: IPvk
+  status?: EBehandlingsStatus
+  brukerAlleOpplysningstyper: boolean
+  helautomatiskBehandling?: boolean
+  benyttesProfilering?: boolean
+  kiBruk: IKiBruk
+  databehandling: IDatabehandling
+  lagringsbehov: ILagringsbehov
+  revisjonsBegrunnelse?: string
   behandlingsNivaa: EBehandlingsNivaa
-  overordnetBehandling?: IProcessShort
-  underordnetBehandlinger?: IProcessShort[]
+  overordnetBehandling?: IBehandlingShort
+  underordnetBehandlinger?: IBehandlingShort[]
   relasjonsDato?: string
   sistGodkjentAvvikFraOverordnetBehandling?: string
   avviksBegrunnelse?: string
@@ -471,13 +472,13 @@ export enum EBehandlingsNivaa {
   OVERORDNET = 'OVERORDNET',
   UNDERORDNET = 'UNDERORDNET',
 }
-export interface IAiUsageDescription {
-  aiUsage?: boolean
-  description?: string
-  reusingPersonalInformation?: boolean
-  startDate?: string
-  endDate?: string
-  registryNumber?: string
+export interface IKiBruk {
+  benyttesKi?: boolean
+  rolleBeskrivelse?: string
+  gjenbrukesPersonopplysninger?: boolean
+  gyldigFra?: string
+  gyldigTil?: string
+  modellregId?: string
 }
 
 export interface IDpProcess extends IDurationed {
@@ -486,10 +487,10 @@ export interface IDpProcess extends IDurationed {
   dpProcessNumber: number
   description?: string
   purposeDescription?: string
-  affiliation: IAffiliation
+  affiliation: IOrganisering // TODO: organisering
   externalProcessResponsible?: ICode
   dataProcessingAgreements: string[]
-  subDataProcessing: IDataProcessing
+  subDataProcessing: IDatabehandling // TODO: databehandling
   changeStamp: IChangeStamp
   art9?: boolean
   art10?: boolean
@@ -504,10 +505,10 @@ export interface IDpProcessWithEmail extends IDurationed {
   dpProcessNumber: number
   description?: string
   purposeDescription?: string
-  affiliation: IAffiliation
+  affiliation: IOrganisering // TODO: organisering
   externalProcessResponsible?: ICode
   dataProcessingAgreements: string[]
-  subDataProcessing: IDataProcessing
+  subDataProcessing: IDatabehandling // TODO: databehandling
   changeStamp: IChangeStamp
   art9?: boolean
   art10?: boolean
@@ -520,10 +521,10 @@ export interface IDpProcessFormValues {
   name: string
   description?: string
   purposeDescription?: string
-  affiliation: IAffiliationFormValues
+  affiliation: IOrganiseringFormValues // TODO: organisering
   externalProcessResponsible?: string
   dataProcessingAgreements: string[]
-  subDataProcessing: IDataProcessingFormValues
+  subDataProcessing: IDatabehandlingFormValues // TODO: databehandling
   art9?: boolean
   art10?: boolean
   retention: IDpRetention
@@ -547,7 +548,7 @@ export interface ITeamResource {
   resourceType: string
 }
 
-export interface IProcessCount {
+export interface IBehandlingCount {
   counts: { [code: string]: number }
 }
 
@@ -646,7 +647,7 @@ export interface IUtleveringFormValues {
   legalBasesOpen: boolean // TODO: behandlingsgrunnlagApen?
   gyldigTil?: string // TODO: Skal fjernes
   gyldigFra?: string // TODO: Skal fjernes
-  processes: IProcessShort[] // TODO: behandlinger
+  processes: IBehandlingShort[] // TODO: behandlinger
   informationTypes?: IInformationTypeShort[] // TODO: opplysningstyper
   utenforEuEos: IUtleveringUtenforEuEos
   p360Saksnummer?: string
@@ -683,7 +684,7 @@ export interface IUtlevering {
   behandlingIder: string[]
   opplysningstypIder?: string[]
   dokument?: IDocument
-  behandlinger: IProcessShort[]
+  behandlinger: IBehandlingShort[]
   opplysningstyper?: IInformationTypeShort[]
   utenforEuEos: IUtleveringUtenforEuEos
   p360Saksnummer?: string
@@ -726,17 +727,17 @@ export interface IDocumentInfoTypeUse {
   subjectCategories: ICode[]
 }
 
-export interface IAddDocumentToProcessFormValues {
+export interface IAddDocumentToBehandlingFormValues {
   document?: IDocument
   informationTypes: IDocumentInfoTypeUse[]
   linkDocumentToPolicies: boolean
-  process: ICustomizedProcess
+  behandling: ICustomizedBehandling
 }
 
-export interface ICustomizedProcess {
+export interface ICustomizedBehandling {
   id: string
-  name: string
-  purposes: ICode[]
+  navn: string
+  behandlingsaktivitet: ICode[]
 }
 
 export interface ICreateDocumentFormValues {
@@ -808,14 +809,14 @@ export interface ICodeUsage {
   documents: [IUse]
   informationTypes: [IUse]
   policies: [IUseWithPurpose]
-  processes: [IProcessShort]
+  processes: [IBehandlingShort] // TODO: behandlinger
   processors: [IUse] // TODO: databehandler
   dpProcesses: [IDpProcessShort]
 }
 
 export interface IRecentEdits {
   time: string
-  process: IProcessShort
+  behandling: IBehandlingShort
 }
 
 export interface IUse {
@@ -842,10 +843,10 @@ export interface ISettings {
 
 export interface IInformationTypeAlert {
   informationTypeId: string
-  processes: IProcessAlert[]
+  processes: IBehandlingAlert[]
 }
 
-export interface IProcessAlert {
+export interface IBehandlingAlert {
   processId: string
   policies: IPolicyAlert[]
 }
@@ -865,7 +866,7 @@ export interface IUtleveringAlert {
 
 export interface IAlertEvent {
   id: string
-  process?: IProcessShort
+  process?: IBehandlingShort // TODO: behandling
   informationType?: IInformationTypeShort
   disclosure?: IUtlevering // TODO: utlevering
   type: EAlertEventType
