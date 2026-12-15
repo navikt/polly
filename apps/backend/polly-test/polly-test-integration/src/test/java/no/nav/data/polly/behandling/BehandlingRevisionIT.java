@@ -123,7 +123,7 @@ class BehandlingRevisionIT extends IntegrationTestBase {
         return behandlingRepository.save(Behandling.builder()
                 .data(BehandlingData.builder()
                         .navn("Name")
-                        .enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1)
+                        .behandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1)
                         .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now())
                         .status(BehandlingsStatus.FERDIG)
                         .build())

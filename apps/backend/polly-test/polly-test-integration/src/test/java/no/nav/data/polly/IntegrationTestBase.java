@@ -196,7 +196,7 @@ public abstract class IntegrationTestBase {
                         .legalBasesUse(LegalBasesUse.DEDICATED_LEGAL_BASES)
                         .subjectCategories(List.of(subjectCategory))
                         .legalBases(legalBases)
-                        .documentIds(List.of(UUID.fromString("fc32176b-dbee-42be-b16f-eaddd483bf77")))
+                        .documentId(UUID.fromString("fc32176b-dbee-42be-b16f-eaddd483bf77"))
                         .build())
                 .build();
     }
@@ -248,7 +248,7 @@ public abstract class IntegrationTestBase {
                 .behandlingsNivaa(BehandlingsNivaa.VANLIG)
                 .data(BehandlingData.builder()
                         .navn(navn)
-                        .enBehandlingsaktivitet(behandlingsaktivitet)
+                        .behandlingsaktivitet(behandlingsaktivitet)
                         .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now())
                         .organisering(Organisering.builder()
                                 .department(nomAvdelingId)
@@ -292,12 +292,12 @@ public abstract class IntegrationTestBase {
                         .save(Behandling.builder()
                                 .behandlingsNivaa(BehandlingsNivaa.VANLIG)
                                 .data(BehandlingData.builder()
-                                        .navn("Auto_" + behandlingsaktivitet).enBehandlingsaktivitet(behandlingsaktivitet)
+                                        .navn("Auto_" + behandlingsaktivitet).behandlingsaktivitet(behandlingsaktivitet)
                                         .formal("behandling description")
                                         .ytterligereBeskrivelse("additional description")
                                         .organisering(organiseringRequest().convertToOrganisering())
                                         .fellesBehandlingsansvarlig("SKATT")
-                                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).etBehandlingsgrunnlag(createLegalBasis())
+                                        .gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).behandlingsgrunnlag(createLegalBasis())
                                         .brukerAlleOpplysningstyper(true)
                                         .helautomatiskBehandling(true)
                                         .benyttesProfilering(true)
@@ -312,12 +312,12 @@ public abstract class IntegrationTestBase {
 
     protected OrganiseringRequest organiseringRequest() {
         return OrganiseringRequest.builder()
-                .team(List.of("teamid1"))
-                .system(List.of("PESYS"))
+                .team("teamid1")
+                .system("PESYS")
                 .department("DEP")
                 .nomAvdelingId("DEP")
                 .nomAvdelingNavn(CodelistResponse.buildFrom(getCodelist(ListName.DEPARTMENT, "DEP")).getShortName())
-                .enLinja("SUBDEP")
+                .linja("SUBDEP")
                 .build();
     }
 

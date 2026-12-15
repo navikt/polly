@@ -21,7 +21,7 @@ public class AlertConfig {
     @Bean
     public ApplicationRunner initEvents(
             StorageService storage,
-            BehandlingRepository processRepository,
+            BehandlingRepository behandlingRepository,
             AlertService service
     ) {
         return (args) -> {
@@ -31,7 +31,7 @@ public class AlertConfig {
                         PageRequest pageable = PageRequest.of(0, 10, Sort.by("id"));
                         Page<Behandling> page = null;
                         do {
-                            page = processRepository.findAll(
+                            page = behandlingRepository.findAll(
                                     Optional.ofNullable(page)
                                             .map(Page::nextPageable)
                                             .orElse(pageable)

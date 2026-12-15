@@ -5,6 +5,7 @@ import no.nav.data.common.utils.StreamUtils;
 import no.nav.data.common.validator.RequestElement;
 import no.nav.data.common.validator.RequestValidator;
 import no.nav.data.common.validator.ValidationError;
+import no.nav.data.polly.behandling.dto.BehandlingRequestValidator;
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
 import no.nav.data.polly.teams.TeamService;
@@ -46,7 +47,7 @@ public class DpProcessRequestValidator extends RequestValidator<DpProcessRequest
         }
         Optional<DpProcess> byName = repository.findByName(request.getName()).filter(p -> !p.getId().equals(request.getIdAsUUID()));
         if (byName.isPresent()) {
-            validations.add(new ValidationError(request.getReference(), "nameAndPurposeExists",
+            validations.add(new ValidationError(request.getReference(), BehandlingRequestValidator.ERROR_NAVN_AND_BEHANDLINGSAKTIVITET_EXISTS,
                     format("DpProcess with name %s already exists", request.getName())));
         }
         return validations;

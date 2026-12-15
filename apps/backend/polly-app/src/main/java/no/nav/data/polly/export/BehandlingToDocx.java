@@ -647,26 +647,26 @@ public class BehandlingToDocx {
             Function<String, String> navn = (ident) -> Optional.ofNullable(resourceInfo.get(ident)).map(Resource::getFullName).orElse(ident);
 
             databehandlerListe.forEach(databehandler -> {
-                var pd = databehandler.getData();
-                var transferGrounds = Boolean.TRUE.equals(pd.getBehandlingUtenforEuEos()) ?
+                var dbh = databehandler.getData();
+                var transferGrounds = Boolean.TRUE.equals(dbh.getBehandlingUtenforEuEos()) ?
                         text("Overføringsgrunnlag for behandling utenfor EU/EØS: ",
-                                shortName(ListName.TRANSFER_GROUNDS_OUTSIDE_EU, pd.getOverforingsgrunnlagUtenforEuEos()), // TODO: overforingsgrunnlagUtenforEuEos
-                                Optional.ofNullable(pd.getOverforingsgrunnlagUtenforEuEosAnnet()).map(s -> ": " + s).orElse(""))
+                                shortName(ListName.TRANSFER_GROUNDS_OUTSIDE_EU, dbh.getOverforingsgrunnlagUtenforEuEos()), // TODO: overforingsgrunnlagUtenforEuEos
+                                Optional.ofNullable(dbh.getOverforingsgrunnlagUtenforEuEosAnnet()).map(s -> ": " + s).orElse(""))
                         : text("");
 
                 if (documentAccess.equals(DocumentAccess.INTERNAL)) {
-                    addHeading4(" • " + pd.getNavn());
+                    addHeading4(" • " + dbh.getNavn());
                     addTexts(
-                            text("Ref. til databehandleravtale: ", nullToEmpty(pd.getAvtalereferanse())),
-                            text("Avtaleeier: ", navn.apply(pd.getAvtaleeier())),
-                            text("Fagansvarlig: ", String.join(", ", convert(pd.getFagansvarlig(), navn))),
-                            text("Merknad: ", nullToEmpty(pd.getMerknad())),
-                            text("Personopplysningene behandles utenfor EU/EØS: ", boolToText(pd.getBehandlingUtenforEuEos())),
+                            text("Ref. til databehandleravtale: ", nullToEmpty(dbh.getAvtalereferanse())),
+                            text("Avtaleeier: ", navn.apply(dbh.getAvtaleeier())),
+                            text("Fagansvarlig: ", String.join(", ", convert(dbh.getFagansvarlig(), navn))),
+                            text("Merknad: ", nullToEmpty(dbh.getMerknad())),
+                            text("Personopplysningene behandles utenfor EU/EØS: ", boolToText(dbh.getBehandlingUtenforEuEos())),
                             transferGrounds,
-                            text("Overføres til land: ", String.join(", ", convert(pd.getLandDataOverforesTil(), BehandlingToDocx.this::countryName)))
+                            text("Overføres til land: ", String.join(", ", convert(dbh.getLandDataOverforesTil(), BehandlingToDocx.this::countryName)))
                     );
                 } else {
-                    addText(" • " + pd.getNavn());
+                    addText(" • " + dbh.getNavn());
                 }
             });
         }

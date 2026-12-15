@@ -34,14 +34,14 @@ class TemplateServiceTest {
         var html = templateService.needsRevision(List.of(
                 Behandling.builder()
                         .data(BehandlingData.builder()
-                                .enBehandlingsaktivitet("KONTROLL")
+                                .behandlingsaktivitet("KONTROLL")
                                 .navn("name 1")
                                 .revisjonsBegrunnelse("revision is needed")
                                 .build())
                         .build(),
                 Behandling.builder()
                         .data(BehandlingData.builder()
-                                .enBehandlingsaktivitet("AAP")
+                                .behandlingsaktivitet("AAP")
                                 .navn("name 2")
                                 .revisjonsBegrunnelse("revision is needed")
                                 .build())

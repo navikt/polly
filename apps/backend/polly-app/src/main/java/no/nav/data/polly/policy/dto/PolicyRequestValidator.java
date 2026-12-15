@@ -36,7 +36,7 @@ public class PolicyRequestValidator extends RequestValidator<PolicyRequest> {
 
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
-    private final BehandlingRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
 
     @Transactional // TODO: Å sjekke (bl.a.) at ting eksisterer er forretningslogikk. Transactional må flyttes til service.
     public void validateRequests(List<PolicyRequest> requests, boolean isUpdate) {
@@ -121,12 +121,12 @@ public class PolicyRequestValidator extends RequestValidator<PolicyRequest> {
             }
         }
         if (request.getProcessIdAsUUID() != null) {
-            Behandling process = processRepository.findById(request.getProcessIdAsUUID()).orElse(null);
-            if (process == null) {
+            Behandling behandling = behandlingRepository.findById(request.getProcessIdAsUUID()).orElse(null);
+            if (behandling == null) {
                 validations.add(new ValidationError(request.getReference(), "processId",
                         String.format("A Process with id %s does not exist", request.getProcessId())));
             } else {
-                request.setProcess(process);
+                request.setProcess(behandling);
             }
         }
         return validations;

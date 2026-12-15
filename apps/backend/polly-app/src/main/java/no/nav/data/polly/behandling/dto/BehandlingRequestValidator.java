@@ -24,6 +24,8 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @RequiredArgsConstructor
 public class BehandlingRequestValidator extends RequestValidator<BehandlingRequest> {
     
+    public static final String ERROR_NAVN_AND_BEHANDLINGSAKTIVITET_EXISTS = "navnAndBehandlingsaktivitetExists";
+    
     // MERK: Ingen testdekning
 
     private final BehandlingRepository behandlingRepository;
@@ -63,7 +65,7 @@ public class BehandlingRequestValidator extends RequestValidator<BehandlingReque
         Optional<Behandling> byNavnAndBehandlingsaktivitet = behandlingRepository.findByNavnAndBehandlingsaktivitet(request.getNavn(), request.getBehandlingsaktivitet())
                 .filter(b -> !b.getId().equals(request.getIdAsUUID()));
         if (byNavnAndBehandlingsaktivitet.isPresent()) {
-            validations.add(new ValidationError(request.getReference(), "nameAndPurposeExists",
+            validations.add(new ValidationError(request.getReference(), ERROR_NAVN_AND_BEHANDLINGSAKTIVITET_EXISTS,
                     format("Behandling with navn %s and behandlingsaktivitet %s already exists", request.getNavn(), request.getBehandlingsaktivitet())));
         }
         return validations;
@@ -74,7 +76,7 @@ public class BehandlingRequestValidator extends RequestValidator<BehandlingReque
         if (!request.getTeam().isEmpty() && !existingTeams.equals(request.getTeam())) {
             request.getTeam().forEach(t -> {
                 if (!teamService.teamExists(t)) {
-                    validations.add(new ValidationError(request.getReference(), "invalidProductTeam", "Product team " + t + " does not exist"));
+                    validations.add(new ValidationError(request.getReference(), "invalidProductTeam", "Team " + t + " does not exist"));
                 }
             });
         }

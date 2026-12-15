@@ -20,9 +20,9 @@ class DashboardIT extends IntegrationTestBase {
     @BeforeEach
     void setUp() {
         createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
-        var p2 = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE2);
-        p2.getData().getPvk().setBehovForPvk(null);
-        behandlingRepository.save(p2);
+        var b = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE2);
+        b.getData().getPvk().setBehovForPvk(null);
+        behandlingRepository.save(b);
     }
 
     @Test

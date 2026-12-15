@@ -20,7 +20,7 @@ import java.util.UUID;
 public class AlertEventResponse {
 
     private UUID id;
-    private BehandlingShortResponse process;
+    private BehandlingShortResponse process; // TODO: process → behandling
     private InformationTypeShortResponse informationType;
     private UtleveringResponse disclosure; // TODO: utlevering
     private AlertEventType type;

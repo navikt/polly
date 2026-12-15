@@ -36,15 +36,15 @@ public class OrganiseringRequest implements Validated {
     private List<nomSeksjon> seksjoner;
     private List<NomData> fylker;
     private List<NomData> navKontorer;
-    @Singular("enLinja")
+    @Singular("linja")
     @Schema(description = "Codelist SUB_DEPARTMENT")
     private List<String> linja;
-    @Singular("etTeam")
+    @Singular("team")
     private List<String> team;
-    @Singular("etSystem")
+    @Singular("system")
     @Schema(description = "Codelist SYSTEM")
     private List<String> system;
-    @Singular("enAvsender")
+    @Singular("avsender")
     @Schema(description = "Codelist SYSTEM")
     private List<String> avsender;
 

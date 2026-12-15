@@ -31,6 +31,7 @@ public class BehandlingStateRequest implements Validated {
         FELLES_BEHANDLINGSANSVARLIG,
 
         // Alert events
+        // TODO: Fagtermer ikke unifisert.
         EXCESS_INFO(true),
         USES_ALL_INFO_TYPE(true),
         MISSING_LEGAL_BASIS(true),

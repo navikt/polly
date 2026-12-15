@@ -101,7 +101,7 @@ public class UtleveringController {
         var behandlingIder = convertFlat(utleveringer, u -> u.getData().getBehandlingIder());
         var behandlinger = behandlingRepository.findSummaryById(behandlingIder);
         return ResponseEntity.ok(new RestResponsePage<>(convert(utleveringer, u -> {
-            var procsForUtlevering = filter(behandlinger, p -> contains(u.getData().getBehandlingIder(), p.getId()));
+            var procsForUtlevering = filter(behandlinger, b -> contains(u.getData().getBehandlingIder(), b.getId()));
             return u.convertToSummary(procsForUtlevering);
         })));
     }

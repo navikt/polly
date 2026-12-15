@@ -103,8 +103,8 @@ public class DashResponse {
         private long behandlinger;
         private long dpProcesses;
 
-        private long utleveringer; // TODO: utleveringer
-        private long utleveringerIncomplete; // TODO: utleveringerIncomplete
+        private long utleveringer;
+        private long utleveringerIncomplete;
 
         private long behandlingerFerdig;
         private long behandlingerUnderArbeid;

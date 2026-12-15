@@ -60,8 +60,6 @@ public class BehandlingResponse {
     private BehandlingsStatus status;
     private String revisjonsBegrunnelse;
     private ChangeStampResponse changeStamp;
-    @Schema(description = "Versjon for optimistisk låsing. Må sendes tilbake ved oppdatering")
-    private Integer version; // For optimistisk låsing, kopieres fra entity (etter flush) og sendes til klienten
 
     private BehandlingsNivaa behandlingsNivaa;
 
@@ -80,6 +78,9 @@ public class BehandlingResponse {
     @Schema(description = "Only set when get/create/update one behandling")
     @Singular
     private List<PolicyResponse> policies; // TODO: Opplysningstyper
+
+    @Schema(description = "Versjon for optimistisk låsing. Må sendes tilbake ved oppdatering")
+    private Integer version; // For optimistisk låsing, kopieres fra entity (etter flush) og sendes til klienten
 
     public boolean isActive() {
         return DateUtil.isNow(gyldigFra, gyldigTil);

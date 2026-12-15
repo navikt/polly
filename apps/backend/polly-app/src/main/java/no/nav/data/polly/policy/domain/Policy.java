@@ -75,7 +75,7 @@ public class Policy extends Auditable {
     @NotNull
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "PROCESS_ID", nullable = false, updatable = false)
-    private Behandling process;
+    private Behandling process; // TODO process → behandling
 
     public void setInformationType(InformationType informationType) {
         this.informationType = informationType;

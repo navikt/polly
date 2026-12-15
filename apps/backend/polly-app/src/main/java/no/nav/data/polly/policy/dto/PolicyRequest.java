@@ -33,8 +33,8 @@ import static no.nav.data.common.utils.StringUtils.formatListToUppercase;
 @FieldNameConstants
 public class PolicyRequest implements RequestElement {
 
-    private String id;
-    private String processId;
+    private String id; // TODO: UUID
+    private String processId; // TODO: UUID
     @Singular
     @Schema(description = "Codelist PURPOSE")
     private List<String> purposes;
@@ -58,7 +58,7 @@ public class PolicyRequest implements RequestElement {
     
     // TODO: process og existingPolicy trengs sannsynligvis bare hvis arbeid gjøres i feil lag
     @JsonIgnore
-    private Behandling process;
+    private Behandling process; // TODO: process → behandling
 
     @Override
     public String getIdentifyingFields() {

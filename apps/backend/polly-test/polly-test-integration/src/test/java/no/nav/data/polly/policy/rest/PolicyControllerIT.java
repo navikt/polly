@@ -43,10 +43,10 @@ class PolicyControllerIT extends IntegrationTestBase {
     @BeforeEach
     void setUp() {
         behandlingRepository.save(Behandling.builder().id(BEHANDLING_ID_1)
-                .data(BehandlingData.builder().enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1).gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
+                .data(BehandlingData.builder().behandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1).gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                 .build());
         behandlingRepository.save(Behandling.builder().id(BEHANDLING_ID_2)
-                .data(BehandlingData.builder().enBehandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1 + " 2nd").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
+                .data(BehandlingData.builder().behandlingsaktivitet(BEHANDLINGSAKTIVITET_CODE1).navn(BEHANDLING_NAVN_1 + " 2nd").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                 .build());
     }
 

@@ -5,31 +5,32 @@ import no.nav.data.common.security.azure.AzureConstants;
 import no.nav.data.common.security.azure.AzureUserInfo;
 import no.nav.data.common.utils.MdcUtils;
 import no.nav.data.polly.IntegrationTestBase;
-import no.nav.data.polly.codelist.CodelistStaticService;
-import no.nav.data.polly.codelist.domain.ListName;
-import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
-import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
-import no.nav.data.polly.policy.domain.LegalBasesUse;
-import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.policy.dto.PolicyRequest;
-import no.nav.data.polly.policy.dto.PolicyResponse;
-import no.nav.data.polly.policy.PolicyController.PolicyPage;
-import no.nav.data.polly.behandling.BehandlingReadController.LastEditedPage;
 import no.nav.data.polly.behandling.BehandlingReadController.BehandlingPage;
+import no.nav.data.polly.behandling.BehandlingReadController.LastEditedPage;
 import no.nav.data.polly.behandling.BehandlingStateController.BehandlingShortPage;
 import no.nav.data.polly.behandling.dto.BehandlingCountResponse;
 import no.nav.data.polly.behandling.dto.BehandlingRequest;
+import no.nav.data.polly.behandling.dto.BehandlingRequestValidator;
 import no.nav.data.polly.behandling.dto.BehandlingResponse;
 import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingField;
 import no.nav.data.polly.behandling.dto.BehandlingStateRequest.BehandlingState;
 import no.nav.data.polly.behandling.dto.sub.OrganiseringRequest;
+import no.nav.data.polly.codelist.CodelistStaticService;
+import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
+import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
+import no.nav.data.polly.policy.PolicyController.PolicyPage;
+import no.nav.data.polly.policy.domain.LegalBasesUse;
+import no.nav.data.polly.policy.domain.Policy;
+import no.nav.data.polly.policy.dto.PolicyRequest;
+import no.nav.data.polly.policy.dto.PolicyResponse;
 import no.nav.data.polly.test.TestConfig.MockFilter;
+import no.nav.data.polly.test.TestRestTemplate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import no.nav.data.polly.test.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -336,7 +337,7 @@ class BehandlingControllerIT extends IntegrationTestBase {
 
         var response = restTemplate.postForEntity("/behandling", request, String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).contains("nameAndPurposeExists");
+        assertThat(response.getBody()).contains(BehandlingRequestValidator.ERROR_NAVN_AND_BEHANDLINGSAKTIVITET_EXISTS);
     }
 
     @Test
@@ -424,6 +425,28 @@ class BehandlingControllerIT extends IntegrationTestBase {
         BehandlingCountResponse purposeResponse = resp.getBody();
         assertThat(purposeResponse).isNotNull()
                 .isEqualTo(new BehandlingCountResponse(Map.of("teamid1", 1L)));
+    }
+    
+    @Test
+    void hentBehandlingsgrunnlag() {
+        Policy policy = createAndSavePolicy(BEHANDLINGSAKTIVITET_CODE1, createAndSaveInformationType());
+
+        ResponseEntity<BehandlingPage> resp = restTemplate.getForEntity("/behandling/behandlingsaktivitet/{behandlingsaktivitet}", BehandlingPage.class, BEHANDLINGSAKTIVITET_CODE1);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
+        BehandlingPage purposeResponse = resp.getBody();
+        assertThat(purposeResponse).isNotNull();
+
+        assertThat(purposeResponse.getNumberOfElements()).isOne();
+        // dont compare fluid values
+        purposeResponse.getContent().forEach(p -> {
+            p.setChangeStamp(null);
+            p.setVersion(null);
+        });
+        assertThat(purposeResponse.getContent().get(0)).isEqualTo(
+                behandlingResponseBuilder(policy.getProcess().getId())
+                        .build()
+        );
     }
 
 }

@@ -285,7 +285,7 @@ public class AlertIT extends IntegrationTestBase {
                 for (UUID id : ids) {
                     behandlingRepository
                             .save(Behandling.builder().id(id)
-                                    .data(BehandlingData.builder().enBehandlingsaktivitet("AAP").navn("a name").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
+                                    .data(BehandlingData.builder().behandlingsaktivitet("AAP").navn("a name").gyldigFra(LocalDate.now()).gyldigTil(LocalDate.now()).build())
                                     .build());
                 }
             }

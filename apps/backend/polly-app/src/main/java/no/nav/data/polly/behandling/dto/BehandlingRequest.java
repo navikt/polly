@@ -10,12 +10,15 @@ import lombok.Singular;
 import lombok.experimental.FieldNameConstants;
 import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.RequestElement;
-import no.nav.data.polly.codelist.domain.ListName;
-import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.behandling.domain.BehandlingsNivaa;
 import no.nav.data.polly.behandling.domain.BehandlingsStatus;
-import no.nav.data.polly.behandling.domain.sub.KiBruk;
-import no.nav.data.polly.behandling.dto.sub.*;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingRequest;
+import no.nav.data.polly.behandling.dto.sub.KiBrukRequest;
+import no.nav.data.polly.behandling.dto.sub.LagringsbehovRequest;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringRequest;
+import no.nav.data.polly.behandling.dto.sub.PvkRequest;
+import no.nav.data.polly.codelist.domain.ListName;
+import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 
 import java.util.List;
 import java.util.UUID;
@@ -67,13 +70,13 @@ public class BehandlingRequest implements RequestElement {
     private boolean update;
     private int requestIndex;
 
-    @Schema(description = "Versjonen klienten sist leste. Må sendes ved oppdatering (optimistisk låsing)")
-    private Integer version;  // For optimistisk låsing, må sendes ved oppdatering, og ikke kopieres til entity.
-
     @JsonIgnore
     private int nyttBehandlingsnummer;
 
     private String avviksBegrunnelse;
+
+    @Schema(description = "Versjonen klienten sist leste. Må sendes ved oppdatering (optimistisk låsing)")
+    private Integer version;  // For optimistisk låsing, må sendes ved oppdatering, og ikke kopieres til entity.
 
     @Override
     public String getIdentifyingFields() {

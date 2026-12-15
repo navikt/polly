@@ -119,8 +119,8 @@ public class CodeUsageService {
         if (usage.isInUse()) {
             switch (listName) {
                 case PURPOSE -> {
-                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getBehandlingsaktivitet(), oldCode, newCode));
-                    getPolicies(usage).forEach(p -> replaceAll(p.getData().getPurposes(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(b -> replaceAll(b.getData().getBehandlingsaktivitet(), oldCode, newCode));
+                    getPolicies(usage).forEach(b -> replaceAll(b.getData().getPurposes(), oldCode, newCode));
                 }
                 case CATEGORY -> getInformationTypes(usage).forEach(it -> replaceAll(it.getData().getCategories(), oldCode, newCode));
                 case THIRD_PARTY -> {
@@ -137,20 +137,20 @@ public class CodeUsageService {
                 }
                 case NATIONAL_LAW -> replaceNationalLaw(
                         oldCode, newCode,
-                        convert(getBehandlinger(usage), p -> p.getData().getBehandlingsgrunnlag()),
+                        convert(getBehandlinger(usage), b -> b.getData().getBehandlingsgrunnlag()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
                         convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case GDPR_ARTICLE -> replaceGdprArticle(
                         oldCode, newCode,
-                        convert(getBehandlinger(usage), p -> p.getData().getBehandlingsgrunnlag()),
+                        convert(getBehandlinger(usage), b -> b.getData().getBehandlingsgrunnlag()),
                         convert(getPolicies(usage), p -> p.getData().getLegalBases()),
                         convert(getUtleveringer(usage), u -> u.getData().getBehandlingsgrunnlag())
                 );
                 case DEPARTMENT -> {
-                    getBehandlinger(usage).forEach(p -> {
-                        p.getData().getOrganisering().setNomAvdelingId(newCode);
-                        p.getData().getOrganisering().setNomAvdelingNavn(newCodeName);
+                    getBehandlinger(usage).forEach(b -> {
+                        b.getData().getOrganisering().setNomAvdelingId(newCode);
+                        b.getData().getOrganisering().setNomAvdelingNavn(newCodeName);
                     });
                     getDpProcesses(usage).forEach(p -> {
                         p.getData().getAffiliation().setNomAvdelingId(newCode); // TODO: getOrganisering
@@ -162,12 +162,12 @@ public class CodeUsageService {
                     });
                 }
                 case SUB_DEPARTMENT -> {
-                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getOrganisering().getLinja(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(b -> replaceAll(b.getData().getOrganisering().getLinja(), oldCode, newCode));
                     getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getLinja(), oldCode, newCode)); // TODO: getOrganisering
                 }
                 case SYSTEM -> {
                     getInformationTypes(usage).forEach(it -> it.getData().setOrgMaster(newCode));
-                    getBehandlinger(usage).forEach(p -> replaceAll(p.getData().getOrganisering().getSystem(), oldCode, newCode));
+                    getBehandlinger(usage).forEach(b -> replaceAll(b.getData().getOrganisering().getSystem(), oldCode, newCode));
                     getDpProcesses(usage).forEach(p -> replaceAll(p.getData().getAffiliation().getSystem(), oldCode, newCode));
                 }
                 case TRANSFER_GROUNDS_OUTSIDE_EU -> { // TODO: overforingsgrunnlagUtenforEuEos

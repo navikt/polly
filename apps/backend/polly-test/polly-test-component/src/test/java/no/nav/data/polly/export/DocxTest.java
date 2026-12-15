@@ -135,7 +135,6 @@ public class DocxTest {
     @SneakyThrows
     private void write(byte[] docx) {
         Path tempFile = Files.createTempFile("behandling", ".docx");
-        //Path tempFile = Paths.get("/Users/s143147/behandling.docx");
         Files.write(tempFile, docx);
         log.info("Written to {}", tempFile.toAbsolutePath());
     }
@@ -152,8 +151,8 @@ public class DocxTest {
                 .data(BehandlingData.builder()
                         .navn("Saksbehandling")
                         .behandlingsnummer(245)
-                        .enBehandlingsaktivitet("AAP")
-                        .enBehandlingsaktivitet("KONTROLL")
+                        .behandlingsaktivitet("AAP")
+                        .behandlingsaktivitet("KONTROLL")
                         .formal(
                                 "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati cupiditate non provident, similique sunt in culpa qui officia deserunt mollitia animi, id est laborum et dolorum fuga.")
                         .behandlingsgrunnlag(List.of(
@@ -212,10 +211,10 @@ public class DocxTest {
                                                 LegalBasis.builder().gdpr("ART61C").nationalLaw("FTRL").description("§ 1-1").build(),
                                                 LegalBasis.builder().gdpr("ART61A").nationalLaw("SAMTYKKE").description("Kapittel 4, siste ledd").build()
                                         ))
-                                        .build())
+                                        .build()
+                                )
                                 .build()
                 ))
-
                 .build();
     }
 }

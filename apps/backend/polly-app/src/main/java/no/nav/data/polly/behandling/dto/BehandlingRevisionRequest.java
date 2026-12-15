@@ -21,6 +21,8 @@ import static org.apache.commons.lang3.StringUtils.trim;
 @NoArgsConstructor
 @FieldNameConstants
 public class BehandlingRevisionRequest implements Validated {
+    
+    // TODO: Fagtermene her er ikke oversatt. Gjøres når vi har oversatt fagtermene i kodeverk.
 
     public enum BehandlingSelection {
         ALL,

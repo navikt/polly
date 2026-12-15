@@ -31,7 +31,7 @@ public class BehandlingData implements Serializable {
     @NotNull
     private String navn;
     @NotNull
-    @Singular("enBehandlingsaktivitet")
+    @Singular("behandlingsaktivitet")
     private List<String> behandlingsaktivitet;
     private int behandlingsnummer;
     private String formal;
@@ -47,7 +47,7 @@ public class BehandlingData implements Serializable {
     private String fellesBehandlingsansvarlig;
 
     @Valid
-    @Singular("etBehandlingsgrunnlag")
+    @Singular("behandlingsgrunnlag")
     private List<LegalBasis> behandlingsgrunnlag = new ArrayList<>();
 
     private boolean brukerAlleOpplysningstyper;
