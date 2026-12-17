@@ -3,7 +3,7 @@
 import { Button, DatePicker, Heading, Loader, Select, Table, useDatepicker } from '@navikt/ds-react'
 import axios from 'axios'
 import { useState } from 'react'
-import { env } from '../../../util/env'
+import { env } from '@/util/env'
 
 interface IFieldDef {
   value: string
@@ -86,7 +86,7 @@ interface IFieldChangeSummary {
   fieldDisplayName: string
   from: string
   to: string
-  totalProcesses: number
+  totalBehandlinger: number
   changedCount: number
 }
 
@@ -246,7 +246,7 @@ export const BehandlingChangesPage = () => {
                         {row.summary.from} – {row.summary.to}
                       </Table.DataCell>
                       <Table.DataCell className='whitespace-nowrap text-center'>
-                        {row.summary.totalProcesses}
+                        {row.summary.totalBehandlinger}
                       </Table.DataCell>
                       <Table.DataCell className='whitespace-nowrap text-center'>
                         {row.summary.changedCount}

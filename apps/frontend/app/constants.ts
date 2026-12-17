@@ -890,15 +890,15 @@ export interface IDashboardData {
 }
 
 interface IDashCount {
-  processes: number
+  behandlinger: number
   dpProcesses: number
-  processesCompleted: number
-  processesInProgress: number
-  processesNeedsRevision: number
-  processesMissingLegalBases: number
-  processesUsingAllInfoTypes: number
-  processesMissingArt6: number
-  processesMissingArt9: number
+  behandlingerFerdig: number
+  behandlingerUnderArbeid: number
+  behandlingerTrengerRevisjon: number
+  behandlingerMissingLegalBases: number
+  behandlingerUsingAllInfoTypes: number
+  behandlingerMissingArt6: number
+  behandlingerMissingArt9: number
   dpia: ICounter
   aiUsage: ICounter
   profiling: ICounter
@@ -909,12 +909,12 @@ interface IDashCount {
   dataProcessorAgreementMissing: number // TODO: databehandler
   dataProcessorOutsideEU: ICounter // TODO: databehandler
   commonExternalProcessResponsible: number
-  dpiaReferenceMissing: number
+  pvkReferanseMissing: number
 }
 
 export interface IAllDashCount extends IDashCount {
-  disclosures: number // TODO: utleveringer
-  disclosuresIncomplete: number // TODO: utleveringerIncomplete
+  utleveringer: number
+  utleveringerIncomplete: number
 }
 
 export interface IDepartmentDashCount extends IDashCount {

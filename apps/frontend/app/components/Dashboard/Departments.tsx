@@ -2,8 +2,8 @@
 
 import { BodyShort, Button, Label, Loader, Tooltip } from '@navikt/ds-react'
 import { useEffect, useState } from 'react'
+import { getAllNomAvdelinger, getAvdelingByNomId } from '@/api/NomApi'
 import { genBehandlingPath } from '@/util/behandlingUtils'
-import { getAllNomAvdelinger, getAvdelingByNomId } from '../../api/NomApi'
 import {
   IDepartmentDashCount as DepartmentProcess,
   EBehandlingsStatus,
@@ -81,7 +81,7 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
               style={{ textDecoration: 'none', color: 'inherit' }}
               className='w-full'
             >
-              <TextWithNumber label='Ferdig dokumentert' number={department.processesCompleted} />
+              <TextWithNumber label='Ferdig dokumentert' number={department.behandlingerFerdig} />
             </RouteLink>
             <RouteLink
               href={genBehandlingPath(
@@ -93,7 +93,7 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
               style={{ textDecoration: 'none', color: 'inherit' }}
               className='w-full'
             >
-              <TextWithNumber label='Under arbeid' number={department.processesInProgress} />
+              <TextWithNumber label='Under arbeid' number={department.behandlingerUnderArbeid} />
             </RouteLink>
             <RouteLink
               href={genBehandlingPath(
@@ -107,7 +107,7 @@ const DepartmentCard = (props: TDepartmentCardProps) => {
             >
               <TextWithNumber
                 label='Trenger revidering'
-                number={department.processesNeedsRevision}
+                number={department.behandlingerTrengerRevisjon}
               />
             </RouteLink>
           </div>

@@ -1,6 +1,6 @@
 import { BodyShort, Button, Heading, Label, Tooltip } from '@navikt/ds-react'
 import { useState } from 'react'
-import { EBehandlingsStatusFilter, IDashboardData, ISeksjonDashCount } from '../../constants'
+import { EBehandlingsStatusFilter, IDashboardData, ISeksjonDashCount } from '@/constants'
 import Charts from '../Charts/Charts'
 
 interface ITextWithNumberProps {
@@ -43,9 +43,12 @@ const SeksjonCard = (props: TSeksjonCardProps) => {
             <Label style={{ color: 'var(--ax-text-accent)', textAlign: 'center' }}>
               {seksjon.seksjonName || seksjon.seksjonId}
             </Label>
-            <TextWithNumber label='Ferdig dokumentert' number={seksjon.processesCompleted} />
-            <TextWithNumber label='Under arbeid' number={seksjon.processesInProgress} />
-            <TextWithNumber label='Trenger revidering' number={seksjon.processesNeedsRevision} />
+            <TextWithNumber label='Ferdig dokumentert' number={seksjon.behandlingerFerdig} />
+            <TextWithNumber label='Under arbeid' number={seksjon.behandlingerUnderArbeid} />
+            <TextWithNumber
+              label='Trenger revidering'
+              number={seksjon.behandlingerTrengerRevisjon}
+            />
           </div>
         </div>
       </Button>

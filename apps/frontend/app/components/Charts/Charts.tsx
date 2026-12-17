@@ -1,6 +1,5 @@
 import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { BodyLong, InfoCard } from '@navikt/ds-react'
-import { TNavigateFunction, useNavigate } from '@/util/router'
 import {
   EBehandlingField,
   EBehandlingState,
@@ -9,10 +8,11 @@ import {
   IDepartmentDashCount,
   IProductAreaDashCount,
   ISeksjonDashCount,
-} from '../../constants'
-import { clickOnPieChartSlice } from '../../util/dashboard'
-import { chartColor } from '../../util/theme'
-import { useIsDark } from '../../util/themeMode'
+} from '@/constants'
+import { clickOnPieChartSlice } from '@/util/dashboard'
+import { TNavigateFunction, useNavigate } from '@/util/router'
+import { chartColor } from '@/util/theme'
+import { useIsDark } from '@/util/themeMode'
 import RouteLink from '../common/RouteLink'
 import { ESection } from '../mainPages/BehandlingPage'
 import { Chart } from './Chart'
@@ -115,7 +115,7 @@ const Charts = (props: TChartsProps) => {
         <BodyLong size='small'>
           Ref. til PVK ikke angitt:{' '}
           <RouteLink href={link(EBehandlingField.PVK_REFERANSE_MISSING, EBehandlingState.YES)}>
-            {chartData.dpiaReferenceMissing}
+            {chartData.pvkReferanseMissing}
           </RouteLink>
         </BodyLong>
       </div>
@@ -149,7 +149,7 @@ const Charts = (props: TChartsProps) => {
           data={[
             {
               label: 'Rettslig grunnlag uavklart',
-              size: chartData.processesMissingLegalBases,
+              size: chartData.behandlingerMissingLegalBases,
               color: chartColor.generalRed,
               onClick: handleClickPieChartSlice(
                 EBehandlingField.MISSING_LEGAL_BASIS,
@@ -159,7 +159,7 @@ const Charts = (props: TChartsProps) => {
             },
             {
               label: 'Artikkel 6 mangler',
-              size: chartData.processesMissingArt6,
+              size: chartData.behandlingerMissingArt6,
               color: chartColor.generalMustard,
               onClick: handleClickPieChartSlice(
                 EBehandlingField.MISSING_ARTICLE_6,
@@ -169,7 +169,7 @@ const Charts = (props: TChartsProps) => {
             },
             {
               label: 'Artikkel 9 mangler',
-              size: chartData.processesMissingArt9,
+              size: chartData.behandlingerMissingArt9,
               color: chartColor.generalBlue,
               onClick: handleClickPieChartSlice(
                 EBehandlingField.MISSING_ARTICLE_9,
@@ -217,20 +217,20 @@ const Charts = (props: TChartsProps) => {
         />
       </div>
 
-      {all.disclosures !== undefined && (
+      {all.utleveringer !== undefined && (
         <div className={chartCardStyle}>
           <Chart
             chartTitle='Utleveringer behandlingsgrunnlag'
             data={[
               {
                 label: 'Utfylt',
-                size: all.disclosures - all.disclosuresIncomplete, // TODO: utleveringer, utleveringerIncomplete
+                size: all.utleveringer - all.utleveringerIncomplete,
                 color: chartColor.generalBlue,
                 onClick: () => navigate('/utlevering?filter=legalbases'), // TODO: behandlingsgrunnlag
               },
               {
                 label: 'Ufullstendig',
-                size: all.disclosuresIncomplete, // TODO: utleveringerIncomplete
+                size: all.utleveringerIncomplete,
                 color: chartColor.generalRed,
                 onClick: () => navigate('/utlevering?filter=emptylegalbases'), // TODO: ingenBehandlingsgrunnlag
               },
@@ -238,7 +238,7 @@ const Charts = (props: TChartsProps) => {
             size={chartSize}
           />
           <BodyLong size='small'>
-            Utleveringer: <RouteLink href={'/utlevering'}>{all.disclosures}</RouteLink>
+            Utleveringer: <RouteLink href={'/utlevering'}>{all.utleveringer}</RouteLink>
           </BodyLong>
         </div>
       )}

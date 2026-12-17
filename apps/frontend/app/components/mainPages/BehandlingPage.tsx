@@ -273,7 +273,7 @@ const BehandlingPage = () => {
                     </Heading>
                     <Seksjoner
                       data={{
-                        all: { ...seksjonChartData!, disclosures: 0, disclosuresIncomplete: 0 }, // TODO: utleveringer, utleveringerIncomplete
+                        all: { ...seksjonChartData!, utleveringer: 0, utleveringerIncomplete: 0 },
                         departments: [],
                         productAreas: [],
                         seksjoner: siblingSeksjoner,
