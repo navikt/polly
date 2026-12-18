@@ -63,5 +63,5 @@ export const SystemListPage = () => (
   <CodelistPage listName={EListName.SYSTEM} baseUrl='/system/' title='Systemer' columns={1} />
 )
 export const PurposeList = () => (
-  <CodelistPage listName={EListName.PURPOSE} baseUrl='/process/purpose/' columns={1} />
+  <CodelistPage listName={EListName.PURPOSE} baseUrl='/behandling/purpose/' columns={1} />
 )

@@ -9,8 +9,8 @@ import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyData;
 import no.nav.data.polly.policy.dto.PolicyRequest;
 import no.nav.data.polly.policy.dto.PolicyResponse;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessData;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -40,14 +40,14 @@ class PolicyMapperTest {
     void shouldMapToPolicy() {
         InformationType informationType = createBasicTestdata();
         PolicyRequest request = PolicyRequest.builder()
-                .process(Process.builder().data(ProcessData.builder().name("process").build()).build())
+                .process(Behandling.builder().data(BehandlingData.builder().navn("behandling").build()).build())
                 .subjectCategories(List.of("Bruker"))
                 .legalBases(List.of(LegalBasisRequest.builder().gdpr("6e").nationalLaw("Ftrl").description(LEGAL_BASIS_DESCRIPTION1).build()))
                 .purpose(PURPOSE_CODE1)
                 .informationType(informationType)
                 .build();
         Policy policy = new Policy().copyFieldsFrom(request);
-        assertThat(policy.getProcess().getData().getName(), is("process"));
+        assertThat(policy.getProcess().getData().getNavn(), is("behandling"));
         assertThat(policy.getData().getSubjectCategories(), hasItem("Bruker"));
         assertThat(policy.getData().getPurposes(), is(List.of(PURPOSE_CODE1)));
         assertThat(policy.getInformationType(), is(informationType));
@@ -73,7 +73,7 @@ class PolicyMapperTest {
 
     private Policy createPolicy(InformationType informationType) {
         return Policy.builder().id(UUID.randomUUID())
-                .process(Process.builder().data(ProcessData.builder().name("process").build()).build())
+                .process(Behandling.builder().data(BehandlingData.builder().navn("behandling").build()).build())
                 .data(PolicyData.builder()
                         .purpose(PURPOSE_CODE1)
                         .subjectCategories(List.of("Bruker"))

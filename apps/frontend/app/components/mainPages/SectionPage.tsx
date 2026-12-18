@@ -4,11 +4,11 @@ import { Heading, Tabs } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { getDashboard } from '@/api/DashboardApi'
-import { EProcessStatusFilter, ISeksjonDashCount } from '@/constants'
+import { EBehandlingsStatusFilter, ISeksjonDashCount } from '@/constants'
+import BehandlingList from '../Behandling/BehandlingList'
 import Charts from '../Charts/Charts'
-import ProcessList from '../Process/ProcessList'
 import { PageHeader } from '../common/PageHeader'
-import { ESection } from './ProcessPage'
+import { ESection } from './BehandlingPage'
 
 export const SectionPage = () => {
   const [isLoading, setIsLoading] = useState(true)
@@ -18,7 +18,7 @@ export const SectionPage = () => {
   useEffect(() => {
     ;(async () => {
       setIsLoading(true)
-      const response = await getDashboard(EProcessStatusFilter.All)
+      const response = await getDashboard(EBehandlingsStatusFilter.All)
 
       if (response) setChartData(response.seksjoner.find((s) => s.seksjonId === seksjonId))
 
@@ -38,7 +38,7 @@ export const SectionPage = () => {
               {!isLoading && chartData && <Tabs.Tab value='dashboard' label='Dashboard' />}
             </Tabs.List>
             <Tabs.Panel value='behandlinger'>
-              <ProcessList
+              <BehandlingList
                 section={ESection.seksjon}
                 seksjonFilter={seksjonId}
                 code={seksjonId}
@@ -53,7 +53,7 @@ export const SectionPage = () => {
                   </Heading>
                   <Charts
                     chartData={chartData}
-                    processStatus={EProcessStatusFilter.All}
+                    behandlingStatus={EBehandlingsStatusFilter.All}
                     type={ESection.seksjon}
                     seksjonId={seksjonId}
                   />

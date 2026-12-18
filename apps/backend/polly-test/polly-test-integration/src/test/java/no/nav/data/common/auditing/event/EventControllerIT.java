@@ -6,7 +6,7 @@ import no.nav.data.common.auditing.domain.AuditVersionRepository;
 import no.nav.data.common.auditing.event.EventController.EventPage;
 import no.nav.data.polly.IntegrationTestBase;
 import no.nav.data.polly.informationtype.domain.InformationType;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,17 +39,17 @@ public class EventControllerIT extends IntegrationTestBase {
     }
 
     @Test
-    void getProcessObject() {
+    void getbBehandlingObject() {
         createAndSaveInformationType();
-        var process = createAndSaveProcess(PURPOSE_CODE1);
-        processRepository.delete(createAndSaveProcess(PURPOSE_CODE1 + 2));
+        var behandling = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1);
+        behandlingRepository.delete(createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1 + 2));
 
         var resp = template.getForEntity("/event?table={table}&action={action}",
-                EventPage.class, AuditVersion.tableName(Process.class), Action.CREATE);
+                EventPage.class, AuditVersion.tableName(Behandling.class), Action.CREATE);
 
         assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(resp.getBody()).isNotNull();
         assertThat(resp.getBody().getNumberOfElements()).isEqualTo(1);
-        assertThat(resp.getBody().getContent().get(0).getTableId()).isEqualTo(process.getId().toString());
+        assertThat(resp.getBody().getContent().get(0).getTableId()).isEqualTo(behandling.getId().toString());
     }
 }

@@ -95,14 +95,14 @@ class DatabehandlerControllerIT extends IntegrationTestBase {
     @Test
     void deleteDatabehandlerFail() {
         var d = new Databehandler().convertFromRequest(createDatabehandlerRequest());
-        d.setId(DATABEHANDLER_ID1);
+        d.setId(DATABEHANDLER_ID_1);
         databehandlerRepository.save(d);
         assertThat(databehandlerRepository.count()).isOne();
-        var process = createAndSaveProcess(PURPOSE_CODE1);
-        process.getData().getDataProcessing().setProcessors(List.of(d.getId())); // TODO: databehandler
-        processRepository.save(process);
+        var behandling = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1);
+        behandling.getData().getDatabehandling().setDatabehandlere(List.of(d.getId()));
+        behandlingRepository.save(behandling);
 
-        restTemplate.delete("/databehandler/{id}", DATABEHANDLER_ID1);
+        restTemplate.delete("/databehandler/{id}", DATABEHANDLER_ID_1);
 
         assertThat(databehandlerRepository.count()).isOne();
     }

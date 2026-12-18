@@ -12,7 +12,7 @@ const SideBar = () => (
     <div className='sticky top-0 h-screen flex flex-col'>
       <div className='flex-1 min-h-0 pl-3 pr-3 pt-6 overflow-y-auto'>
         <NavItem
-          to='/process'
+          to='/behandling'
           text='Behandlinger'
           tooltip='En aktivitet du gjør på personopplysninger for å oppnå et formål. Eks. på behandling: Saksbehandling av alderspensjon'
         />

@@ -8,7 +8,7 @@ import {
 } from '../../../api/DatabehandlerApi'
 import { getAll } from '../../../api/GetAllApi'
 import { IDatabehandler, IDpProcessFormValues } from '../../../constants'
-import BoolField from '../../Process/common/BoolField'
+import BoolField from '../../Behandling/common/BoolField'
 import { Error, ModalLabel } from '../../common/ModalSchema'
 import FieldDpDataProcessors from './FieldDpDataProcessors'
 
@@ -25,8 +25,10 @@ const FieldDpProcessSubDataProcessor = (props: TFieldDpProcessSubDataProcessorPr
 
   useEffect(() => {
     ;(async () => {
-      if (initialValues.subDataProcessing.processors.length > 0) {
-        const response = await getDatabehandlereByIds(initialValues.subDataProcessing.processors)
+      if (initialValues.subDataProcessing.databehandlere.length > 0) {
+        const response = await getDatabehandlereByIds(
+          initialValues.subDataProcessing.databehandlere
+        )
         const newProcs = new Map<string, string>()
         response.forEach((processor) => newProcs.set(processor.id, processor.navn))
         setSubDataProcessors(newProcs)
@@ -53,14 +55,14 @@ const FieldDpProcessSubDataProcessor = (props: TFieldDpProcessSubDataProcessorPr
         />
         <div className='mt-2'>
           <BoolField
-            fieldName='subDataProcessing.dataProcessor'
-            value={formikBag.values.subDataProcessing.dataProcessor}
+            fieldName='subDataProcessing.benyttesDatabehandler'
+            value={formikBag.values.subDataProcessing.benyttesDatabehandler}
             direction='horizontal'
           />
         </div>
       </div>
 
-      {formikBag.values.subDataProcessing.dataProcessor && (
+      {formikBag.values.subDataProcessing.benyttesDatabehandler && (
         <>
           <div className='w-full mt-4'>
             <ModalLabel label='Databehandler' fullwidth />

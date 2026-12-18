@@ -16,20 +16,20 @@ describe('Utlevering', () => {
     processes: [
       {
         id: 'process-1',
-        name: 'Process',
+        navn: 'Process',
         behandlingsNivaa: EBehandlingsNivaa.VANLIG,
-        number: 1,
-        purposes: [],
-        affiliation: {
+        behandlingsnummer: 1,
+        behandlingsaktivitet: [],
+        organisering: {
           seksjoner: [],
           fylker: [],
           navKontorer: [],
-          subDepartments: [],
-          productTeams: [],
-          products: [],
-          disclosureDispatchers: [],
+          linja: [],
+          team: [],
+          system: [],
+          avsender: [],
         },
-        end: '2099-01-01',
+        gyldigTil: '2099-01-01',
         changeStamp: {
           lastModifiedBy: 'test',
           lastModifiedDate: '2099-01-01',

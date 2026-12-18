@@ -18,12 +18,12 @@ import { EListName } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { getConflictAwareErrorMessage, isConflictError } from '@/util/optimisticLocking'
-import ProcessList from '../Process/ProcessList'
+import BehandlingList from '../Behandling/BehandlingList'
 import AccordionUtlevering from '../ThirdParty/AccordionUtlevering'
 import ModalThirdParty from '../ThirdParty/ModalThirdPartyForm'
 import ThirdPartiesDpProcessTable from '../common/ThirdPartiesDpProcessTable'
 import ThirdPartiesTable from '../common/ThirdPartiesTable'
-import { ESection } from './ProcessPage'
+import { ESection } from './BehandlingPage'
 
 type TPathParams = {
   thirdPartyCode: string
@@ -43,7 +43,7 @@ const ThirdPartyPage = () => {
   const [createModalKey, setCreateModalKey] = useState(0)
   const [dpProcesses, setDpProcesses] = useState<IDpProcess[]>([])
   const [error, setError] = useState<string>()
-  const [processListCount, setProcessListCount] = useState<number>(0)
+  const [behandlingListCount, setBehandlingListCount] = useState<number>(0)
   const [expandedAccordion, setExpandedAccordion] = useState<string>(params.section || '')
 
   useEffect(() => {
@@ -244,16 +244,16 @@ const ThirdPartyPage = () => {
               open={expandedAccordion === 'process'}
               onOpenChange={(open: boolean) => handleOnOpenChange(open, 'process')}
             >
-              <Accordion.Header>{`Felles behandlingsansvarlig med Nav (${processListCount})`}</Accordion.Header>
+              <Accordion.Header>{`Felles behandlingsansvarlig med Nav (${behandlingListCount})`}</Accordion.Header>
               <Accordion.Content>
                 {params.thirdPartyCode && (
-                  <ProcessList
+                  <BehandlingList
                     section={ESection.thirdparty}
                     code={params.thirdPartyCode}
                     listName={EListName.THIRD_PARTY}
                     isEditable={false}
                     hideTitle
-                    getCount={setProcessListCount}
+                    getCount={setBehandlingListCount}
                   />
                 )}
               </Accordion.Content>

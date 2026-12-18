@@ -60,8 +60,8 @@ export const urlForObject = (type: TNavigableItem, id: string, audit?: IAuditIte
       return `/informationtype?category=${id}`
     case EObjectType.POLICY:
       return `/policy/${id}`
-    case EObjectType.PROCESS:
-      return `/process/${id}`
+    case EObjectType.BEHANDLING:
+      return `/behandling/${id}`
     case EObjectType.DATABEHANDLER:
       return `/databehandler/${id}`
     case EObjectType.DP_PROCESS:
@@ -78,7 +78,7 @@ export const urlForObject = (type: TNavigableItem, id: string, audit?: IAuditIte
       }
       return '/'
     case EListName.PURPOSE:
-      return `/process/purpose/${id}`
+      return `/behandling/purpose/${id}`
     case 'team':
       return `/team/${id}`
     case 'productarea':
@@ -86,17 +86,17 @@ export const urlForObject = (type: TNavigableItem, id: string, audit?: IAuditIte
     case 'seksjon':
       return `/seksjon/${id}`
     case EListName.DEPARTMENT:
-      return `/process/department/${id}`
+      return `/behandling/department/${id}`
     case EListName.SUB_DEPARTMENT:
-      return `/process/subdepartment/${id}`
+      return `/behandling/subdepartment/${id}`
     case EListName.THIRD_PARTY:
       return `/thirdparty/${id}`
     case EListName.SYSTEM:
       return `/system/${id}`
     case EListName.GDPR_ARTICLE:
-      return `/process/legal?gdprArticle=${id}`
+      return `/behandling/legal?gdprArticle=${id}`
     case EListName.NATIONAL_LAW:
-      return `/process/legal?nationalLaw=${id}`
+      return `/behandling/legal?nationalLaw=${id}`
   }
 }
 

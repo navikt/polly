@@ -228,7 +228,7 @@ sequenceDiagram
     participant AlertService
 
     Bruker->>Frontend: Klikker "Last ned DOCX"
-    Frontend->>ExportController: GET /export/process?list=PURPOSE&code=XYZ
+    Frontend->>ExportController: GET /export/behandling?list=PURPOSE&code=XYZ
     ExportController->>ProcessRepository: findByPurpose("XYZ")
     ProcessRepository-->>ExportController: List<Process>
     ExportController->>ProcessToDocx: generateDocFor(PURPOSE, "XYZ", INTERNAL)

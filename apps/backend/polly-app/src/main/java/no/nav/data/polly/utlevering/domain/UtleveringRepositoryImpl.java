@@ -22,14 +22,14 @@ public class UtleveringRepositoryImpl implements UtleveringRepositoryCustom {
     }
 
     @Override
-    public List<Utlevering> findByGDPRArticle(String gdpr) { // FIXME: Oversettes
+    public List<Utlevering> findByGDPRArticle(String gdpr) {
         var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingsgrunnlag}' @> :gdpr::jsonb",
                 new MapSqlParameterSource().addValue("gdpr", String.format("[{\"gdpr\": \"%s\"}]", gdpr)));
         return getUtleveringer(resp);
     }
 
     @Override
-    public List<Utlevering> findByNationalLaw(String nationalLaw) { // FIXME: Oversettes
+    public List<Utlevering> findByNationalLaw(String nationalLaw) {
         var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingsgrunnlag}' @> :nationalLaw::jsonb",
                 new MapSqlParameterSource().addValue("nationalLaw", String.format("[{\"nationalLaw\": \"%s\"}]", nationalLaw)));
         return getUtleveringer(resp);
@@ -44,8 +44,8 @@ public class UtleveringRepositoryImpl implements UtleveringRepositoryCustom {
 
     @Override
     public List<Utlevering> findByBehandling(UUID id) {
-        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingIder}' ?? :processId ",
-                new MapSqlParameterSource().addValue("processId", id.toString()));
+        var resp = jdbcTemplate.queryForList("select id from utlevering where data #>'{behandlingIder}' ?? :behandlingId ",
+                new MapSqlParameterSource().addValue("behandlingId", id.toString()));
         return getUtleveringer(resp);
     }
 

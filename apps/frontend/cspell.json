@@ -159,7 +159,6 @@
     "tema",
     "Lyst",
     "Mørkt",
-    "AIUSAGE",
     "ARBEID",
     "ARBEIDSLIVSSENTER",
     "ARBEIDSOMRAADE",
@@ -413,7 +412,7 @@
     "aldri",
     "algoritmer",
     "allerede",
-    "allpurpose",
+    "allbehandlingsaktivitet",
     "aname",
     "angi",
     "angitt",
@@ -845,6 +844,19 @@
     "ønsker",
     "avtalereferanse",
     "overfores",
-    "overforingsgrunnlag"
+    "overforingsgrunnlag",
+    "gyldig",
+    "alle",
+    "revisjons",
+    "databehandling",
+    "lagrings",
+    "innfort",
+    "ansvar",
+    "arsak",
+    "sma",
+    "modellreg",
+    "mnd",
+    "kiBruk",
+    "behandlingsgrunnlagOpen"
   ]
 }

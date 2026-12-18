@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.domain;
+package no.nav.data.polly.process.dpprocess.domain; // TODO: no.nav.data.polly.behandling.dpprocess.domain
 
 import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
@@ -17,13 +17,13 @@ import no.nav.data.common.utils.DateUtil;
 import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodelistResponse;
-import no.nav.data.polly.process.domain.sub.Affiliation;
+import no.nav.data.polly.behandling.domain.sub.Organisering;
 import no.nav.data.polly.process.dpprocess.dto.DpProcessRequest;
 import no.nav.data.polly.process.dpprocess.dto.DpProcessResponse;
 import no.nav.data.polly.process.dpprocess.dto.DpProcessShortResponse;
-import no.nav.data.polly.process.dto.sub.AffiliationResponse;
-import no.nav.data.polly.process.dto.sub.DataProcessingRequest;
-import no.nav.data.polly.process.dto.sub.DataProcessingResponse;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringResponse;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingRequest;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingResponse;
 import org.hibernate.annotations.Type;
 
 import java.util.UUID;
@@ -63,12 +63,12 @@ public class DpProcess extends Auditable {
             data.setDpProcessNumber(request.getNewDpProcessNmber());
         }
         data.setName(request.getName());
-        data.setAffiliation(request.getAffiliation() == null ? new Affiliation() : request.getAffiliation().convertToAffiliation());
+        data.setAffiliation(request.getAffiliation() == null ? new Organisering() : request.getAffiliation().convertToOrganisering());
         data.setExternalProcessResponsible(request.getExternalProcessResponsible());
         data.setStart(DateUtil.parseStart(request.getStart()));
         data.setEnd(DateUtil.parseEnd(request.getEnd()));
         data.setDataProcessingAgreements(copyOf(request.getDataProcessingAgreements()));
-        data.setSubDataProcessing(DataProcessingRequest.convertToDataProcessingNullSafe(request.getSubDataProcessing()));
+        data.setSubDataProcessing(DatabehandlingRequest.convertToDatabehandlingNullSafe(request.getSubDataProcessing()));
         data.setPurposeDescription(request.getPurposeDescription());
         data.setDescription(request.getDescription());
         data.setArt9(request.getArt9());
@@ -84,12 +84,12 @@ public class DpProcess extends Auditable {
                 .id(id)
                 .name(data.getName())
                 .dpProcessNumber(data.getDpProcessNumber())
-                .affiliation(AffiliationResponse.buildFrom(data.getAffiliation()))
+                .affiliation(OrganiseringResponse.buildFrom(data.getAffiliation()))
                 .externalProcessResponsible(getExternalProcessResponsibleCodeResponse())
                 .start(data.getStart())
                 .end(data.getEnd())
                 .dataProcessingAgreements(copyOf(data.getDataProcessingAgreements()))
-                .subDataProcessing(DataProcessingResponse.buildFrom(data.getSubDataProcessing()))
+                .subDataProcessing(DatabehandlingResponse.buildFrom(data.getSubDataProcessing()))
                 .purposeDescription(data.getPurposeDescription())
                 .description(data.getDescription())
                 .art9(data.getArt9())
@@ -106,7 +106,7 @@ public class DpProcess extends Auditable {
 
     // TODO: Snu avhengigheten innover
     public DpProcessShortResponse convertToShortResponse() {
-        return new DpProcessShortResponse(id, data.getName(), AffiliationResponse.buildFrom(data.getAffiliation()));
+        return new DpProcessShortResponse(id, data.getName(), OrganiseringResponse.buildFrom(data.getAffiliation()));
     }
 
 }

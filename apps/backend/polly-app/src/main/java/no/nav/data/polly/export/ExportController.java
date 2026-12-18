@@ -18,9 +18,9 @@ import no.nav.data.polly.codelist.CodelistStaticService;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodelistRequestValidator;
 import no.nav.data.polly.export.domain.DocumentAccess;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.ProcessStatus;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.BehandlingsStatus;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import no.nav.data.polly.teams.TeamService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -49,70 +49,70 @@ public class ExportController {
     
     private static final String WORDPROCESSINGML_DOCUMENT = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final CodelistRequestValidator codelistRequestValidator;
-    private final ProcessToDocx processToDocx;
+    private final BehandlingToDocx behandlingToDocx;
     private final UtleveringToExcel utleveringToExcel;
     private final TeamService teamService;
     private final NomGraphClient nomGraphClient;
 
 
-    @Operation(summary = "Get export for process")
+    @Operation(summary = "Get export for behandling")
     @ApiResponse(description = "Doc fetched", content = @Content(schema = @Schema(implementation = byte[].class)))
     @Transactional(readOnly = true) // TODO: Flytt dette inn til tjenestelaget
     @SneakyThrows
-    @GetMapping(value = "/process", produces = WORDPROCESSINGML_DOCUMENT)
+    @GetMapping(value = "/behandling", produces = WORDPROCESSINGML_DOCUMENT)
     public void getExport(
             HttpServletResponse response,
-            @RequestParam(name = "processId", required = false) UUID processId,
-            @RequestParam(name = "department", required = false) String department,
-            @RequestParam(name = "subDepartment", required = false) String subDepartment,
+            @RequestParam(name = "behandlingId", required = false) UUID behandlingId,
+            @RequestParam(name = "avdeling", required = false) String avdeling,
+            @RequestParam(name = "linja", required = false) String linja,
             @RequestParam(name = "system", required = false) String system,
-            @RequestParam(name = "purpose", required = false) String purpose,
-            @RequestParam(name = "section", required = false) String section,
-            @RequestParam(name = "productTeam", required = false) String productTeam,
+            @RequestParam(name = "behandlingsaktivitet", required = false) String behandlingsaktivitet,
+            @RequestParam(name = "seksjonId", required = false) String seksjonId,
+            @RequestParam(name = "team", required = false) String team,
             @RequestParam(name = "documentAccess", required = false, defaultValue = "INTERNAL") DocumentAccess documentAccess
     ) {
         byte[] doc;
         String filename;
-        if (processId != null) {
-            Optional<Process> process = processRepository.findById(processId);
-            if (process.isEmpty()) {
-                throw new NotFoundException("Couldn't find process " + processId);
+        if (behandlingId != null) {
+            Optional<Behandling> behandling = behandlingRepository.findById(behandlingId);
+            if (behandling.isEmpty()) {
+                throw new NotFoundException("Couldn't find behandling " + behandlingId);
             }
-            Process p;
+            Behandling b;
             if (documentAccess == DocumentAccess.INTERNAL || (documentAccess == DocumentAccess.EXTERNAL
-                    && process.get().getData().getStatus() == ProcessStatus.COMPLETED)) {
-                p = process.get();
+                    && behandling.get().getData().getStatus() == BehandlingsStatus.FERDIG)) {
+                b = behandling.get();
             } else {
-                throw new NotFoundException("The process is not completed therefore it can not be exported");
+                throw new NotFoundException("The behandling is not completed therefore it can not be exported");
             }
-            doc = processToDocx.generateDocForProcess(p, documentAccess);
-            filename = "behandling_" + String.join(".", p.getData().getPurposes()) + "-" + p.getData().getName().replaceAll("[^a-zA-Z\\d]", "-") + "_" + p.getId() + ".docx";
-        } else if (section != null) {
-            OrgEnhet seksjonData = nomGraphClient.getById(section);
-            List<Process> processes = processRepository.findBySeksjoner(List.of(section));
-            doc = processToDocx.generateDocForProcessList(processes, "Seksjon: " + StringUtils.capitalize(seksjonData.getNavn()), documentAccess);
+            doc = behandlingToDocx.generateDocForBehandling(b, documentAccess);
+            filename = "behandling_" + String.join(".", b.getData().getBehandlingsaktivitet()) + "-" + b.getData().getNavn().replaceAll("[^a-zA-Z\\d]", "-") + "_" + b.getId() + ".docx";
+        } else if (seksjonId != null) {
+            OrgEnhet seksjonData = nomGraphClient.getById(seksjonId);
+            List<Behandling> behandlinger = behandlingRepository.findBySeksjoner(List.of(seksjonId));
+            doc = behandlingToDocx.generateDocForBehandlingList(behandlinger, "Seksjon: " + StringUtils.capitalize(seksjonData.getNavn()), documentAccess);
             filename = "behandling_seksjon_" + seksjonData.getNavn() + ".docx";
-        } else if (productTeam != null) {
-            List<Process> processes = processRepository.findByProductTeam(productTeam);
-            var productTeamData = teamService.getTeam(productTeam);
-            String productTeamName = productTeamData.isPresent() ? productTeamData.get().getName() : "";
+        } else if (team != null) {
+            List<Behandling> behandlinger = behandlingRepository.findByTeam(team);
+            var teamData = teamService.getTeam(team);
+            String teamName = teamData.isPresent() ? teamData.get().getName() : "";
 
-            doc = processToDocx.generateDocForProcessList(processes, "Team: " + StringUtils.capitalize(productTeamName), documentAccess);
-            filename = "behandling_team_" + productTeam + ".docx";
+            doc = behandlingToDocx.generateDocForBehandlingList(behandlinger, "Team: " + StringUtils.capitalize(teamName), documentAccess);
+            filename = "behandling_team_" + team + ".docx";
         } else {
             ListName list;
             String code;
-            if (department != null) {
+            if (avdeling != null) {
                 list = ListName.DEPARTMENT;
-                code = department;
-            } else if (subDepartment != null) {
+                code = avdeling;
+            } else if (linja != null) {
                 list = ListName.SUB_DEPARTMENT;
-                code = subDepartment;
-            } else if (purpose != null) {
+                code = linja;
+            } else if (behandlingsaktivitet != null) {
                 list = ListName.PURPOSE;
-                code = purpose;
+                code = behandlingsaktivitet;
             } else if (system != null) {
                 list = ListName.SYSTEM;
                 code = system;
@@ -133,7 +133,7 @@ public class ExportController {
                 }
             }
 
-            doc = processToDocx.generateDocFor(list, code, documentAccess);
+            doc = behandlingToDocx.generateDocFor(list, code, documentAccess);
             filename = "behandling_" + list.name().toLowerCase() + "_" + depNameClean + ".docx";
 
         }
@@ -144,17 +144,17 @@ public class ExportController {
     }
 
 
-    @Operation(summary = "Get export for all purposes")
+    @Operation(summary = "Get export for all behandlingsaktivitet")
     @ApiResponse(description = "Doc fetched", content = @Content(schema = @Schema(implementation = byte[].class)))
     @Transactional(readOnly = true) // TODO: Flytt dette inn til tjenestelaget
     @SneakyThrows
-    @GetMapping(value = "/process/allpurpose", produces = "application/zip")
-    public void getExportForAllProcess(
+    @GetMapping(value = "/behandling/allbehandlingsaktivitet", produces = "application/zip")
+    public void getExportForAllBehandlingsaktivitet(
             HttpServletResponse response,
             @RequestParam(name = "documentAccess", required = false, defaultValue = "INTERNAL") DocumentAccess documentAccess
     ) {
 
-        byte[] zipFile = processToDocx.generateZipForAllPurpose(documentAccess);
+        byte[] zipFile = behandlingToDocx.generateZipForAllBehandlingsaktivitet(documentAccess);
 
         response.setContentType("application/zip");
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=archive.zip");

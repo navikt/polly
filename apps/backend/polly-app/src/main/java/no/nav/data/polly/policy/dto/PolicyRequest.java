@@ -16,7 +16,7 @@ import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
-import no.nav.data.polly.process.domain.Process;
+import no.nav.data.polly.behandling.domain.Behandling;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -33,8 +33,8 @@ import static no.nav.data.common.utils.StringUtils.formatListToUppercase;
 @FieldNameConstants
 public class PolicyRequest implements RequestElement {
 
-    private String id;
-    private String processId;
+    private String id; // TODO: UUID
+    private String processId; // TODO: UUID
     @Singular
     @Schema(description = "Codelist PURPOSE")
     private List<String> purposes;
@@ -58,7 +58,7 @@ public class PolicyRequest implements RequestElement {
     
     // TODO: process og existingPolicy trengs sannsynligvis bare hvis arbeid gjøres i feil lag
     @JsonIgnore
-    private Process process;
+    private Behandling process; // TODO: process → behandling
 
     @Override
     public String getIdentifyingFields() {

@@ -2,7 +2,7 @@
 
 import axios from 'axios'
 import { ICode } from '@/constants/codelistConstant'
-import { IAffiliation, IPageResponse, IUtlevering, IUtleveringFormValues } from '../constants'
+import { IOrganisering, IPageResponse, IUtlevering, IUtleveringFormValues } from '../constants'
 import { env } from '../util/env'
 import { mapBool } from '../util/helper-functions'
 import { convertLegalBasesToFormValues } from './PolicyApi'
@@ -158,7 +158,12 @@ export interface IUtleveringSummary {
   id: string
   navn: string
   mottaker: ICode
-  behandlinger: { id: string; name: string; number: number; purposes: ICode[] }[]
+  behandlinger: {
+    id: string
+    navn: string
+    behandlingsnummer: number
+    behandlingsaktivitet: ICode[]
+  }[]
   behandlingsgrunnlagAntall: number
-  affiliation: IAffiliation
+  affiliation: IOrganisering
 }

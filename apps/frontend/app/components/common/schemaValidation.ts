@@ -10,24 +10,24 @@ import {
 } from '@/constants/codelistConstant'
 import {
   EBehandlingsNivaa,
+  EBehandlingsStatus,
   ELegalBasesUse,
-  EProcessStatus,
-  IAddDocumentToProcessFormValues,
-  IAffiliationFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandlingFormValues,
+  IBehandlingShort,
   ICreateDocumentFormValues,
-  ICustomizedProcess,
-  IDataProcessingFormValues,
+  ICustomizedBehandling,
   IDatabehandlerFormValues,
+  IDatabehandlingFormValues,
   IDocumentInfoTypeUse,
   IDpProcessFormValues,
   IInformationTypeShort,
   IInformationtypeFormValues,
   ILegalBasis,
   ILegalBasisFormValues,
+  IOrganiseringFormValues,
   IPolicy,
   IPolicyFormValues,
-  IProcessFormValues,
-  IProcessShort,
   IUtlevering,
   IUtleveringFormValues,
   IUtleveringUtenforEuEos,
@@ -79,10 +79,10 @@ export const infoTypeSchema: () => yup.ObjectSchema<IInformationtypeFormValues> 
     version: yup.number(),
   })
 
-const dpDataProcessingSchema: () => yup.ObjectSchema<IDataProcessingFormValues> = () =>
+const dpDataProcessingSchema: () => yup.ObjectSchema<IDatabehandlingFormValues> = () =>
   yup.object({
-    dataProcessor: yup.boolean(), // TODO: databehandlerBenyttes
-    processors: yup.array().of(yup.string().required()).required(), // TODO: databehandler
+    benyttesDatabehandler: yup.boolean(),
+    databehandlere: yup.array().of(yup.string().required()).required(),
   })
 
 export const databehandlerSchema: () => yup.ObjectSchema<IDatabehandlerFormValues> = () =>
@@ -129,10 +129,10 @@ export const databehandlerSchema: () => yup.ObjectSchema<IDatabehandlerFormValue
       }),
   })
 
-const dataProcessingSchema: () => yup.ObjectSchema<IDataProcessingFormValues> = () =>
+const databehandlingSchema: () => yup.ObjectSchema<IDatabehandlingFormValues> = () =>
   yup.object({
-    dataProcessor: yup.boolean(), // TODO: databehandlerBenyttes
-    processors: yup.array().of(yup.string().required()).required(), // TODO: databehandler
+    benyttesDatabehandler: yup.boolean(),
+    databehandlere: yup.array().of(yup.string().required()).required(),
   })
 
 const missingArt9LegalBasisForSensitiveInfoType = (
@@ -147,10 +147,11 @@ const missingArt9LegalBasisForSensitiveInfoType = (
   const missingArt9 = !policy.legalBases.filter((legalBase: ILegalBasisFormValues) =>
     legalBase && legalBase.gdpr ? legalBase.gdpr.startsWith(ARTICLE_9_PREFIX) : undefined
   ).length
-  const processMissingArt9 = !policy.process.legalBases?.filter((legalBase: ILegalBasis) =>
-    legalBase.gdpr.code ? legalBase.gdpr.code.startsWith(ARTICLE_9_PREFIX) : undefined
+  const behandlingMissingArt9 = !policy.process.behandlingsgrunnlag?.filter(
+    (legalBase: ILegalBasis) =>
+      legalBase.gdpr.code ? legalBase.gdpr.code.startsWith(ARTICLE_9_PREFIX) : undefined
   ).length
-  return ownLegalBasis && reqArt9 && missingArt9 && processMissingArt9
+  return ownLegalBasis && reqArt9 && missingArt9 && behandlingMissingArt9
 }
 
 const missingLegalBasisForDedicated = (policy: IPolicyFormValues) => {
@@ -164,10 +165,11 @@ const missingArt6LegalBasisForInfoType = (policy: IPolicyFormValues) => {
   const missingArt6 = !policy.legalBases.filter((legalBase: ILegalBasisFormValues) =>
     legalBase && legalBase.gdpr ? legalBase.gdpr.startsWith(ARTICLE_6_PREFIX) : undefined
   ).length
-  const processMissingArt6 = !policy.process.legalBases?.filter((legalBase: ILegalBasis) =>
-    legalBase.gdpr.code ? legalBase.gdpr.code.startsWith(ARTICLE_6_PREFIX) : undefined
+  const behandlingMissingArt6 = !policy.process.behandlingsgrunnlag?.filter(
+    (legalBase: ILegalBasis) =>
+      legalBase.gdpr.code ? legalBase.gdpr.code.startsWith(ARTICLE_6_PREFIX) : undefined
   ).length
-  return ownLegalBasis && missingArt6 && processMissingArt6
+  return ownLegalBasis && missingArt6 && behandlingMissingArt6
 }
 
 const subjectCategoryExists = (
@@ -203,11 +205,11 @@ const subjectCategoryExistsBatch = (
   )
 }
 
-const affiliationSchema: () => yup.ObjectSchema<IAffiliationFormValues> = () =>
+const organiseringSchema: () => yup.ObjectSchema<IOrganiseringFormValues> = () =>
   yup.object({
-    department: yup.string(),
-    nomDepartmentId: yup.string(),
-    nomDepartmentName: yup.string(),
+    department: yup.string(), // TODO: Skal slettes
+    nomAvdelingId: yup.string(),
+    nomAvdelingNavn: yup.string(),
     seksjoner: yup
       .array()
       .of(
@@ -235,15 +237,15 @@ const affiliationSchema: () => yup.ObjectSchema<IAffiliationFormValues> = () =>
         })
       )
       .required(),
-    subDepartments: yup.array().of(yup.string().required()).required(),
-    productTeams: yup.array().of(yup.string().required()).required(),
-    products: yup.array().of(yup.string().required()).required(),
-    disclosureDispatchers: yup.array().of(yup.string().required()).required(), // TODO: avsendere
+    linja: yup.array().of(yup.string().required()).required(),
+    team: yup.array().of(yup.string().required()).required(),
+    system: yup.array().of(yup.string().required()).required(),
+    avsender: yup.array().of(yup.string().required()).required(),
   })
 
 export const dpProcessSchema: () => yup.ObjectSchema<IDpProcessFormValues> = () =>
   yup.object({
-    affiliation: affiliationSchema().required(),
+    affiliation: organiseringSchema().required(),
     art10: yup.boolean(),
     art9: yup.boolean(),
     dataProcessingAgreements: yup.array().of(yup.string().required()).required(),
@@ -353,12 +355,12 @@ export const utleveringSchema: () => yup.ObjectSchema<IUtleveringFormValues> = (
     version: yup.number(),
   })
 
-export const addDocumentToProcessSchema: () => yup.ObjectSchema<IAddDocumentToProcessFormValues> =
+export const addDocumentToBehandlingSchema: () => yup.ObjectSchema<IAddDocumentToBehandlingFormValues> =
   () =>
     yup.object({
       document: yup.mixed<any>().required(requiredMessage),
       informationTypes: yup.array<any>().required().min(1, requiredMessage),
-      process: yup.mixed<ICustomizedProcess>().required(requiredMessage),
+      behandling: yup.mixed<ICustomizedBehandling>().required(requiredMessage),
       linkDocumentToPolicies: yup.boolean().required(),
     })
 
@@ -369,13 +371,13 @@ const addBatchInfoTypeUseSchema: () => yup.ObjectSchema<IDocumentInfoTypeUse> = 
     subjectCategories: yup.array<any>().required(requiredMessage).min(1, requiredMessage),
   })
 
-export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessFormValues> = (
+export const behandlingSchema: (purposeList: ICode[]) => yup.ObjectSchema<IBehandlingFormValues> = (
   purposeList: ICode[]
 ) =>
   yup.object({
     id: yup.string(),
-    name: yup.string().max(max, maxError()).required(requiredMessage),
-    purposes: yup
+    navn: yup.string().max(max, maxError()).required(requiredMessage),
+    behandlingsaktivitet: yup
       .array()
       .of(
         yup
@@ -388,27 +390,27 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
       )
       .min(1, requiredMessage)
       .required(requiredMessage),
-    description: yup.string(),
+    formal: yup.string(),
     version: yup.number(),
-    additionalDescription: yup.string(),
+    ytterligereBeskrivelse: yup.string(),
     behandlingsNivaa: yup
       .mixed<EBehandlingsNivaa>()
       .oneOf(Object.values(EBehandlingsNivaa))
       .required(requiredMessage),
-    overordnetBehandling: yup.mixed<IProcessShort>().when('behandlingsNivaa', {
+    overordnetBehandling: yup.mixed<IBehandlingShort>().when('behandlingsNivaa', {
       is: EBehandlingsNivaa.UNDERORDNET,
       then: (schema) =>
         schema.required('Du må velge hvilken behandling som skal være den overordnede'),
       otherwise: (schema) => schema,
     }),
-    underordnetBehandlinger: yup.array().of(yup.mixed<IProcessShort>().nonNullable().required()),
+    underordnetBehandlinger: yup.array().of(yup.mixed<IBehandlingShort>().nonNullable().required()),
     relasjonsDato: yup.string(),
     sistGodkjentAvvikFraOverordnetBehandling: yup.string(),
     avviksBegrunnelse: yup.string(),
-    affiliation: yup.object({
-      department: yup.string(),
-      nomDepartmentId: yup.string(),
-      nomDepartmentName: yup.string(),
+    organisering: yup.object({
+      department: yup.string(), // TODO: Skal slettes
+      nomAvdelingId: yup.string(),
+      nomAvdelingNavn: yup.string(),
       seksjoner: yup
         .array()
         .of(
@@ -436,40 +438,40 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
           })
         )
         .required(),
-      subDepartments: yup.array().of(yup.string().required()).required(),
-      productTeams: yup.array().of(yup.string().required()).required(),
-      products: yup.array().of(yup.string().required()).required(),
-      disclosureDispatchers: yup.array().of(yup.string().required()).required(), // TODO: avsendere
+      linja: yup.array().of(yup.string().required()).required(),
+      team: yup.array().of(yup.string().required()).required(),
+      system: yup.array().of(yup.string().required()).required(),
+      avsender: yup.array().of(yup.string().required()).required(),
     }),
-    commonExternalProcessResponsible: yup.string(),
-    legalBases: yup.array().of(legalBasisSchema().required()).required(),
-    legalBasesOpen: yup.boolean().oneOf([false], legalBasesOpenMessage).required(),
-    start: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
-    end: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
-    automaticProcessing: yup.boolean(),
-    usesAllInformationTypes: yup.boolean(),
-    profiling: yup.boolean(),
-    aiUsageDescription: yup.object({
-      aiUsage: yup.boolean(),
-      description: yup.string().test({
-        name: 'descriptionTest',
+    fellesBehandlingsansvarlig: yup.string(),
+    behandlingsgrunnlag: yup.array().of(legalBasisSchema().required()).required(),
+    behandlingsgrunnlagOpen: yup.boolean().oneOf([false], legalBasesOpenMessage).required(),
+    gyldigFra: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
+    gyldigTil: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
+    helautomatiskBehandling: yup.boolean(),
+    brukerAlleOpplysningstyper: yup.boolean(),
+    benyttesProfilering: yup.boolean(),
+    kiBruk: yup.object({
+      benyttesKi: yup.boolean(),
+      rolleBeskrivelse: yup.string().test({
+        name: 'rolleBeskrivelseTest',
         message: 'Feltet er påkrevd',
-        test: function (description) {
+        test: function (rolleBeskrivelse) {
           const { parent } = this
-          if (parent.aiUsage && (description === '' || description === undefined)) {
+          if (parent.benyttesKi && (rolleBeskrivelse === '' || rolleBeskrivelse === undefined)) {
             return false
           }
           return true
         },
       }),
-      reusingPersonalInformation: yup.boolean(),
-      startDate: yup.string().test({
-        name: 'startDateTest',
+      gjenbrukesPersonopplysninger: yup.boolean(),
+      gyldigFra: yup.string().test({
+        name: 'gyldigFraTest',
         message: incorrectDateMessage,
-        test: function (startDate) {
+        test: function (gyldigFra) {
           const { parent } = this
-          if (parent.aiUsage || parent.reusingPersonalInformation) {
-            if (startDate && startDate.match(DATE_REGEX)) {
+          if (parent.benyttesKi || parent.gjenbrukesPersonopplysninger) {
+            if (gyldigFra && gyldigFra.match(DATE_REGEX)) {
               return true
             } else {
               return false
@@ -479,15 +481,15 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
           }
         },
       }),
-      endDate: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
-      registryNumber: yup.string().test({
-        name: 'registryNumberTest',
+      gyldigTil: yup.string().matches(DATE_REGEX, { message: incorrectDateMessage }),
+      modellregId: yup.string().test({
+        name: 'modellregIdTest',
         message: 'Feltet er påkrevd',
-        test: function (registryNumber) {
+        test: function (modellregId) {
           const { parent } = this
           if (
-            parent.reusingPersonalInformation &&
-            (registryNumber === '' || registryNumber === undefined)
+            parent.gjenbrukesPersonopplysninger &&
+            (modellregId === '' || modellregId === undefined)
           ) {
             return false
           }
@@ -495,22 +497,22 @@ export const processSchema: (purposeList: ICode[]) => yup.ObjectSchema<IProcessF
         },
       }),
     }),
-    dataProcessing: dataProcessingSchema(),
-    retention: yup.object({
-      retentionPlan: yup.boolean(),
-      retentionMonths: yup.number(),
-      retentionStart: yup.string(),
-      retentionDescription: yup.string(),
+    databehandling: databehandlingSchema(),
+    lagringsbehov: yup.object({
+      omfattesAvLagringsVedtak: yup.boolean(),
+      lagringstidMnd: yup.number(),
+      lagresFra: yup.string(),
+      referanse: yup.string(),
     }),
-    status: yup.mixed<EProcessStatus>().oneOf(Object.values(EProcessStatus)),
-    dpia: yup.object({
-      grounds: yup.string(),
-      needForDpia: yup.boolean(),
-      processImplemented: yup.boolean().required(),
-      refToDpia: yup.string(),
-      riskOwner: yup.string(),
-      riskOwnerFunction: yup.string(),
-      noDpiaReasons: yup.array().of(yup.string().required()).required(),
+    status: yup.mixed<EBehandlingsStatus>().oneOf(Object.values(EBehandlingsStatus)),
+    pvk: yup.object({
+      annenBegrunnelse: yup.string(),
+      behovForPvk: yup.boolean(),
+      innfortINav: yup.boolean().required(),
+      referanseTilPvk: yup.string(),
+      risikoeier: yup.string(),
+      risikoeierAnsvar: yup.string(),
+      begrunnelseForIngenPvk: yup.array().of(yup.string().required()).required(),
     }),
     disclosures: yup.array<IUtlevering>().required(), // TODO: utleveringer
   })
@@ -566,9 +568,10 @@ export const policySchema: (subjectCategoryList: ICode[]) => yup.ObjectSchema<IP
     legalBases: yup.array().of(legalBasisSchema().required()).required(),
     legalBasesOpen: yup.boolean().oneOf([false], legalBasesOpenMessage).required(),
     process: yup.object({
+      // TODO: behandling
       id: yup.string().required(),
-      name: yup.string().required(),
-      legalBases: yup.array<ILegalBasis>().required(),
+      navn: yup.string().required(),
+      behandlingsgrunnlag: yup.array<ILegalBasis>().required(),
     }),
     purposes: yup.array().of(yup.string().required()).required(),
     id: yup.string(),
@@ -577,10 +580,10 @@ export const policySchema: (subjectCategoryList: ICode[]) => yup.ObjectSchema<IP
     version: yup.number(),
   })
 
-export const addBatchInfoTypesToProcessSchema: (
+export const addBatchInfoTypesToBehandlingSchema: (
   otherPolicies: IPolicy[],
   subjectCategoryList: ICode[]
-) => yup.ObjectSchema<IAddDocumentToProcessFormValues> = (otherPolicies, subjectCategoryList) =>
+) => yup.ObjectSchema<IAddDocumentToBehandlingFormValues> = (otherPolicies, subjectCategoryList) =>
   yup.object({
     informationTypes: yup
       .array()
@@ -608,6 +611,6 @@ export const addBatchInfoTypesToProcessSchema: (
       .min(1, requiredMessage)
       .required(requiredMessage),
     linkDocumentToPolicies: yup.boolean().default(false).oneOf([false]),
-    process: yup.mixed<ICustomizedProcess>().required(requiredMessage),
+    behandling: yup.mixed<ICustomizedBehandling>().required(requiredMessage),
     document: ignore().nullable(),
   })

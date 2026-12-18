@@ -10,7 +10,7 @@ import no.nav.data.polly.codelist.dto.CodelistResponse;
 import no.nav.data.polly.informationtype.dto.InformationTypeShortResponse;
 import no.nav.data.polly.legalbasis.dto.LegalBasisResponse;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
-import no.nav.data.polly.process.dto.ProcessResponse;
+import no.nav.data.polly.behandling.dto.BehandlingResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,7 +25,7 @@ public class PolicyResponse {
 
     private UUID id;
     private UUID processId;
-    private ProcessResponse process;
+    private BehandlingResponse process;
     @Singular
     private List<CodelistResponse> purposes;
     @Singular

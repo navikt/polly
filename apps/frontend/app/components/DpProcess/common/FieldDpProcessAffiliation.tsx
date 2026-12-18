@@ -1,7 +1,7 @@
 import { FormikProps } from 'formik'
 import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { IDpProcessFormValues } from '../../../constants'
-import FieldSubDepartments from '../../common/FieldSubDepartments'
+import FieldLinja from '../../common/FieldLinja'
 import { ModalLabel } from '../../common/ModalSchema'
 import FieldProductTeam from '../../common/form/FieldProductTeam'
 import FieldDpProcessDepartment from './FieldDpProcessDepartment'
@@ -21,14 +21,14 @@ const FieldDpProcessAffiliation = (props: TFieldDpProcessAffiliationProps) => {
           label='Avdeling'
           tooltip='Angi hvilken avdeling som har hovedansvar for behandlingen.'
         />
-        <FieldDpProcessDepartment department={formikBag.values.affiliation.nomDepartmentId} />
+        <FieldDpProcessDepartment department={formikBag.values.affiliation.nomAvdelingId} />
 
         <div className='mt-3'>
           <ModalLabel
             label='Linja'
             tooltip='Dersom behandlingen utføres i linja, angi hvor i linja behandlingen utføres.'
           />
-          <FieldSubDepartments formikBag={formikBag} codelistUtils={codelistUtils} />
+          <FieldLinja formikBag={formikBag} fieldName='affiliation' codelistUtils={codelistUtils} />
         </div>
       </div>
 
@@ -42,8 +42,8 @@ const FieldDpProcessAffiliation = (props: TFieldDpProcessAffiliationProps) => {
 
       <div className='w-full'>
         <FieldProductTeam
-          productTeams={formikBag.values.affiliation.productTeams}
-          fieldName='affiliation.productTeams'
+          productTeams={formikBag.values.affiliation.team}
+          fieldName='affiliation.team'
         />
       </div>
     </>

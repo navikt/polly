@@ -1,15 +1,15 @@
 import { EListName } from '@/constants/codelistConstant'
 import {
-  addBatchInfoTypesToProcessSchema,
-  addDocumentToProcessSchema,
+  addBatchInfoTypesToBehandlingSchema,
+  addDocumentToBehandlingSchema,
   createDocumentSchema,
 } from '../../components/common/schemaValidation'
 import {
   ELegalBasesUse,
-  IAddDocumentToProcessFormValues,
+  IAddDocumentToBehandlingFormValues,
+  IBehandling,
   ICreateDocumentFormValues,
   IPolicy,
-  IProcess,
 } from '../../constants'
 import { addCode } from '../config/codelist'
 import '../config/schemaValidator'
@@ -55,7 +55,7 @@ describe('Schema', () => {
   })
 })
 
-const addDocumentData: () => IAddDocumentToProcessFormValues = () => ({
+const addDocumentData: () => IAddDocumentToBehandlingFormValues = () => ({
   document: {
     id: 'id',
     name: 'name',
@@ -74,16 +74,16 @@ const addDocumentData: () => IAddDocumentToProcessFormValues = () => ({
       subjectCategories: [subCode],
     },
   ],
-  process: {
+  behandling: {
     id: 'proc_id',
-    name: 'name',
-    purposes: [purposeCode],
+    navn: 'name',
+    behandlingsaktivitet: [purposeCode],
   },
   linkDocumentToPolicies: true,
 })
 
 describe('AddDocument', () => {
-  const addDocumentSchema = addDocumentToProcessSchema()
+  const addDocumentSchema = addDocumentToBehandlingSchema()
 
   it('Add Document ok', () => {
     expect(addDocumentData()).toBeSchema(addDocumentSchema)
@@ -98,9 +98,9 @@ describe('AddDocument', () => {
       addDocumentSchema,
       'document'
     )
-    expect({ ...addDocumentData(), process: undefined }).toBeSchemaErrorAt(
+    expect({ ...addDocumentData(), behandling: undefined }).toBeSchemaErrorAt(
       addDocumentSchema,
-      'process'
+      'behandling'
     )
   })
 })
@@ -110,7 +110,7 @@ describe('Policy', () => {
     id: 'id',
     process: {
       id: 'pro_id',
-    } as IProcess,
+    } as IBehandling,
     subjectCategories: [subCode],
     informationType: {
       id: 'it_id2',
@@ -123,8 +123,8 @@ describe('Policy', () => {
     legalBasesUse: ELegalBasesUse.INHERITED_FROM_PROCESS,
   }
 
-  const addBatchSchema = addBatchInfoTypesToProcessSchema([policy], [subCode])
-  const addBatch: () => IAddDocumentToProcessFormValues = () => ({
+  const addBatchSchema = addBatchInfoTypesToBehandlingSchema([policy], [subCode])
+  const addBatch: () => IAddDocumentToBehandlingFormValues = () => ({
     ...addDocumentData(),
     linkDocumentToPolicies: false,
   })

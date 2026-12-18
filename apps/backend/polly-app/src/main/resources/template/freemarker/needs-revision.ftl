@@ -1,4 +1,4 @@
-<#-- @ftlvariable name="" type="no.nav.data.polly.process.dto.NeedsRevisionModel" -->
+<#-- @ftlvariable name="" type="no.nav.data.polly.behandling.dto.NeedsRevisionModel" -->
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -11,15 +11,15 @@
 <p>Hei,</p>
 <p>Du er oppført som siste person som redigerte følgende behandling(er) i behandlingskatalogen:</p>
 <ul>
-    <#list processes as process>
-      <li><a href="${process.processUrl}?source=revisionmail">${process.purposeNames}: ${process.name}</a></li>
+    <#list behandlinger as behandling>
+      <li><a href="${behandling.behandlingUrl}?source=revisionmail">${behandling.behandlingsaktivitetNavn}: ${behandling.navn}</a></li>
     </#list>
 </ul>
 
 <p>Behandlingen(e) er markert av <i>${revisionRequestedBy}</i> med behov for revidering.</p>
 
 <p><b>Grunnlag</b></p>
-<p>${revisionText}</p>
+<p>${revisjonsBegrunnelse}</p>
 
 <br/>
 <p>

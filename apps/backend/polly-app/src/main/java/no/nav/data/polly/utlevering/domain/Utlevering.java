@@ -19,7 +19,7 @@ import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.UsedInInstance;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.legalbasis.dto.LegalBasisRequest;
-import no.nav.data.polly.process.domain.repo.ProcessVeryShort;
+import no.nav.data.polly.behandling.domain.repo.BehandlingVeryShort;
 import no.nav.data.polly.utlevering.dto.UtleveringRequest;
 import no.nav.data.polly.utlevering.dto.UtleveringResponse;
 import no.nav.data.polly.utlevering.dto.UtleveringSummaryResponse;
@@ -111,12 +111,12 @@ public class Utlevering extends Auditable {
         return new UsedInInstance(id.toString(), data.getNavn());
     }
 
-    public UtleveringSummaryResponse convertToSummary(List<ProcessVeryShort> processes) {
+    public UtleveringSummaryResponse convertToSummary(List<BehandlingVeryShort> behandlinger) {
         return UtleveringSummaryResponse.builder()
                 .id(id)
                 .navn(data.getNavn())
                 .mottaker(CodelistStaticService.getCodelistResponse(ListName.THIRD_PARTY, data.getMottaker()))
-                .behandlinger(convert(processes, ProcessVeryShort::toResponse))
+                .behandlinger(convert(behandlinger, BehandlingVeryShort::toResponse))
                 .behandlingsgrunnlagAntall(data.getBehandlingsgrunnlag().size())
                 .build();
     }

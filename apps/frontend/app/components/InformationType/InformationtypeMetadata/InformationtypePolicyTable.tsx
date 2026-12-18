@@ -7,13 +7,13 @@ import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { getAlertForInformationType } from '../../../api/AlertApi'
 import {
   ELegalBasesUse,
+  IBehandlingAlert,
   IInformationTypeAlert,
   IPolicy,
   IPolicyAlert,
-  IProcessAlert,
 } from '../../../constants'
 import { handleSort, sortTableData } from '../../../util/handleTableSort'
-import { RetentionView } from '../../Process/Retention'
+import { LagringsbehovView } from '../../Behandling/Lagringsbehov'
 import { LegalBasesNotClarified, ListLegalBasesInTable } from '../../common/LegalBasis'
 
 type TTableInformationtypeProps = {
@@ -35,7 +35,7 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
       case 'purposes':
         return a.purposes[0].shortName.localeCompare(b.purposes[0].shortName)
       case 'process':
-        return a.process.name.localeCompare(b.process.name)
+        return a.process.navn.localeCompare(b.process.navn)
       case 'subjectCategories':
         return a.subjectCategories[0].shortName.localeCompare(b.subjectCategories[0].shortName)
       default:
@@ -61,7 +61,7 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
         if (infoTypeId) {
           const infoTypeAlert: IInformationTypeAlert = await getAlertForInformationType(infoTypeId)
           const reduced: TAlerts = infoTypeAlert.processes
-            .flatMap((process: IProcessAlert) => process.policies)
+            .flatMap((behandling: IBehandlingAlert) => behandling.policies)
             .reduce((agg: TAlerts, policy: IPolicyAlert) => {
               agg[policy.policyId] = policy
               return agg
@@ -122,7 +122,7 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
                 <div className='flex flex-col'>
                   {row.purposes.map((purpose: ICode, index: number) => (
                     <div key={index}>
-                      <Link href={`/process/purpose/${purpose.code}`}>
+                      <Link href={`/behandling/purpose/${purpose.code}`}>
                         {codelistUtils.getShortnameForCode(purpose)}
                       </Link>
                     </div>
@@ -132,8 +132,8 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
             )}
 
             <Table.DataCell textSize='small'>
-              <Link href={`/process/purpose/${row.purposes[0].code}/${row.process.id}`}>
-                {row.process && row.process.name}
+              <Link href={`/behandling/purpose/${row.purposes[0].code}/${row.process.id}`}>
+                {row.process && row.process.navn}
               </Link>
             </Table.DataCell>
 
@@ -160,9 +160,9 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
                   row.legalBasesUse === ELegalBasesUse.EXCESS_INFO ||
                   row.legalBasesUse === ELegalBasesUse.UNRESOLVED
                 ) &&
-                  row.process.legalBases && (
+                  row.process.behandlingsgrunnlag && (
                     <ListLegalBasesInTable
-                      legalBases={row.process.legalBases}
+                      legalBases={row.process.behandlingsgrunnlag}
                       codelistUtils={codelistUtils}
                     />
                   )}
@@ -172,7 +172,7 @@ const InformationtypePolicyTable = (props: TTableInformationtypeProps) => {
             </Table.DataCell>
 
             <Table.DataCell textSize='small'>
-              <RetentionView retention={row.process.retention} />
+              <LagringsbehovView lagringsbehov={row.process.lagringsbehov} />
             </Table.DataCell>
           </Table.Row>
         ))}

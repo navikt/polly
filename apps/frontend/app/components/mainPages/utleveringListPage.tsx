@@ -243,12 +243,14 @@ export const UtleveringListPage = () => {
                 </Cell>
                 <Cell>
                   <ul className='flex flex-col pl-4 list-disc'>
-                    {data.behandlinger.map((process) => (
-                      <li key={process.id} className='mr-2.5'>
-                        <ObjectLink id={process.id} type={EObjectType.PROCESS}>
-                          B{process.number}{' '}
-                          {process.purposes.map((purpose) => purpose.shortName).join(', ')}:{' '}
-                          {process.name}
+                    {data.behandlinger.map((behandling) => (
+                      <li key={behandling.id} className='mr-2.5'>
+                        <ObjectLink id={behandling.id} type={EObjectType.BEHANDLING}>
+                          B{behandling.behandlingsnummer}{' '}
+                          {behandling.behandlingsaktivitet
+                            .map((purpose) => purpose.shortName)
+                            .join(', ')}
+                          : {behandling.navn}
                         </ObjectLink>
                       </li>
                     ))}

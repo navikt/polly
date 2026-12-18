@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.dto;
+package no.nav.data.polly.process.dpprocess.dto; // TODO: no.nav.data.polly.behandling.dpprocess.dto
 
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -12,8 +12,8 @@ import no.nav.data.common.validator.FieldValidator;
 import no.nav.data.common.validator.RequestElement;
 import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.process.dpprocess.dto.sub.DpRetentionRequest;
-import no.nav.data.polly.process.dto.sub.AffiliationRequest;
-import no.nav.data.polly.process.dto.sub.DataProcessingRequest;
+import no.nav.data.polly.behandling.dto.sub.OrganiseringRequest;
+import no.nav.data.polly.behandling.dto.sub.DatabehandlingRequest;
 
 import java.util.List;
 
@@ -33,7 +33,7 @@ public class DpProcessRequest implements RequestElement {
 
     private String id;
     private String name;
-    private AffiliationRequest affiliation;
+    private OrganiseringRequest affiliation; // TODO: organisering
     @Schema(description = "Codelist THIRD_PARTY")
     private String externalProcessResponsible;
 
@@ -44,7 +44,7 @@ public class DpProcessRequest implements RequestElement {
 
     @Singular
     private List<String> dataProcessingAgreements;
-    private DataProcessingRequest subDataProcessing;
+    private DatabehandlingRequest subDataProcessing; // TODO: databehandling
 
     private String purposeDescription;
     private String description;
@@ -73,8 +73,8 @@ public class DpProcessRequest implements RequestElement {
         setDescription(trimToNull(getDescription()));
         setDataProcessingAgreements(formatList(getDataProcessingAgreements()));
 
-        setAffiliation(getAffiliation() != null ? getAffiliation() : new AffiliationRequest());
-        setSubDataProcessing(getSubDataProcessing() != null ? getSubDataProcessing() : new DataProcessingRequest());
+        setAffiliation(getAffiliation() != null ? getAffiliation() : new OrganiseringRequest());
+        setSubDataProcessing(getSubDataProcessing() != null ? getSubDataProcessing() : new DatabehandlingRequest());
         setRetention(getRetention() != null ? getRetention() : new DpRetentionRequest());
     }
 

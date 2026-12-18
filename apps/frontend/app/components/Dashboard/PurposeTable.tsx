@@ -4,25 +4,30 @@ import { Heading, Loader } from '@navikt/ds-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import {
-  getProcessByStateAndStatus,
-  getProcessByStateAndStatusForDepartment,
-  getProcessByStateAndStatusForNoDepartment,
-  getProcessByStateAndStatusForProductArea,
-  getProcessByStateAndStatusForSeksjon,
+  getBehandlingerByStateAndStatus,
+  getBehandlingerByStateAndStatusForDepartment,
+  getBehandlingerByStateAndStatusForNoDepartment,
+  getBehandlingerByStateAndStatusForProductArea,
+  getBehandlingerByStateAndStatusForSeksjon,
 } from '../../api/GetAllApi'
-import { EProcessField, EProcessState, EProcessStatusFilter, IProcessShort } from '../../constants'
-import { SimpleProcessTable } from '../Process/SimpleProcessTable'
+import {
+  EBehandlingField,
+  EBehandlingState,
+  EBehandlingsStatusFilter,
+  IBehandlingShort,
+} from '../../constants'
+import { SimpleBehandlingTable } from '../Behandling/SimpleBehandlingTable'
 import DashboardBreadcrumbs from './DashboardBreadcrumbs'
 
 type TPathProps = {
-  filterName: EProcessField
-  filterValue: EProcessState
-  filterStatus: EProcessStatusFilter
+  filterName: EBehandlingField
+  filterValue: EBehandlingState
+  filterStatus: EBehandlingsStatusFilter
 }
 
 const PurposeTable = () => {
   const [loading, setLoading] = useState<boolean>(false)
-  const [filtered, setFiltered] = useState<IProcessShort[]>([])
+  const [filtered, setFiltered] = useState<IBehandlingShort[]>([])
   const [title, setTitle] = useState('')
   const { filterName, filterValue, filterStatus } = useParams<TPathProps>()
   const searchParams = useSearchParams()
@@ -32,39 +37,38 @@ const PurposeTable = () => {
   const noDepartment = searchParams.get('noDepartment') || undefined
 
   const changeTitle = () => {
-    if (filterName === EProcessField.DPIA && filterValue) {
+    if (filterName === EBehandlingField.PVK && filterValue) {
       setTitle(`Behov for PVK: ${translateToNorwegian(filterValue)}`)
-    } else if (filterName === EProcessField.MISSING_LEGAL_BASIS) {
+    } else if (filterName === EBehandlingField.MISSING_LEGAL_BASIS) {
       setTitle('Behandlinger med rettslig grunnlag uavklart')
-    } else if (filterName === EProcessField.MISSING_ARTICLE_6) {
+    } else if (filterName === EBehandlingField.MISSING_ARTICLE_6) {
       setTitle('Behandlinger med rettslig grunnlag artikkel 6 mangler')
-    } else if (filterName === EProcessField.MISSING_ARTICLE_9) {
+    } else if (filterName === EBehandlingField.MISSING_ARTICLE_9) {
       setTitle('Behandlinger med rettslig grunnlag artikkel 9 mangler')
-    } else if (filterName === EProcessField.RETENTION_DATA) {
+    } else if (filterName === EBehandlingField.LAGRINGSBEHOV_LAGRINGSTID_MISSING) {
       setTitle(
         'Behandlinger omfattet av NAVs bevarings- og kassasjonsvedtak uten registrert lagringstid'
       )
-    } else if (filterName === EProcessField.RETENTION) {
+    } else if (filterName === EBehandlingField.LAGRINGSBEHOV) {
       switch (filterValue) {
-        case EProcessState.YES:
+        case EBehandlingState.YES:
           return setTitle('Omfattes av NAVs bevarings- og kassasjonsvedtak')
-        case EProcessState.NO:
+        case EBehandlingState.NO:
           return setTitle('Omfattes ikke av NAVs bevarings- og kassasjonsvedtak')
-        case EProcessState.UNKNOWN:
+        case EBehandlingState.UNKNOWN:
           return setTitle('Uavklart om omfattes av NAVs bevarings- og kassasjonsvedtak')
       }
-    } else if (filterName === EProcessField.PROFILING && filterValue) {
+    } else if (filterName === EBehandlingField.BENYTTES_PROFILERING && filterValue) {
       setTitle(`Profilering: ${translateToNorwegian(filterValue)} `)
-    } else if (filterName === EProcessField.AUTOMATION && filterValue) {
+    } else if (filterName === EBehandlingField.HELAUTOMATISK_BEHANDLING && filterValue) {
       setTitle(`Helautomatisk behandling: ${translateToNorwegian(filterValue)} `)
-    } else if (filterName === EProcessField.DATA_PROCESSOR && filterValue) {
-      // TODO: databehandlerBenyttes
+    } else if (filterName === EBehandlingField.BENYTTES_DATABEHANDLER && filterValue) {
       setTitle(`Databehandler: ${translateToNorwegian(filterValue)} `)
-    } else if (filterName === EProcessField.COMMON_EXTERNAL_PROCESSOR) {
+    } else if (filterName === EBehandlingField.FELLES_BEHANDLINGSANSVARLIG) {
       setTitle('Behandlinger hvor NAV er felles behandlingsansvarlig med ekstern part')
-    } else if (filterName === EProcessField.AIUSAGE && filterValue) {
+    } else if (filterName === EBehandlingField.BENYTTES_KI && filterValue) {
       setTitle(`KI systemer benyttes: ${translateToNorwegian(filterValue)} `)
-    } else if (filterName === EProcessField.DPIA_REFERENCE_MISSING) {
+    } else if (filterName === EBehandlingField.PVK_REFERANSE_MISSING) {
       setTitle('Ref. til PVK ikke angitt')
     }
   }
@@ -79,7 +83,7 @@ const PurposeTable = () => {
       changeTitle()
       if (filterName && filterValue) {
         if (seksjonId) {
-          const response: IProcessShort[] = await getProcessByStateAndStatusForSeksjon(
+          const response: IBehandlingShort[] = await getBehandlingerByStateAndStatusForSeksjon(
             filterName,
             filterValue,
             filterStatus,
@@ -87,7 +91,7 @@ const PurposeTable = () => {
           )
           setFiltered(response)
         } else if (department) {
-          const response: IProcessShort[] = await getProcessByStateAndStatusForDepartment(
+          const response: IBehandlingShort[] = await getBehandlingerByStateAndStatusForDepartment(
             filterName,
             filterValue,
             filterStatus,
@@ -95,14 +99,14 @@ const PurposeTable = () => {
           )
           setFiltered(response)
         } else if (noDepartment === 'true') {
-          const response: IProcessShort[] = await getProcessByStateAndStatusForNoDepartment(
+          const response: IBehandlingShort[] = await getBehandlingerByStateAndStatusForNoDepartment(
             filterName,
             filterValue,
             filterStatus
           )
           setFiltered(response)
         } else if (productareaId) {
-          const response: IProcessShort[] = await getProcessByStateAndStatusForProductArea(
+          const response: IBehandlingShort[] = await getBehandlingerByStateAndStatusForProductArea(
             filterName,
             filterValue,
             filterStatus,
@@ -110,7 +114,7 @@ const PurposeTable = () => {
           )
           setFiltered(response)
         } else {
-          const response: IProcessShort[] = await getProcessByStateAndStatus(
+          const response: IBehandlingShort[] = await getBehandlingerByStateAndStatus(
             filterName,
             filterValue,
             filterStatus
@@ -137,11 +141,11 @@ const PurposeTable = () => {
         </div>
       )}
       {!loading && (
-        <SimpleProcessTable
-          processes={filtered}
+        <SimpleBehandlingTable
+          behandlinger={filtered}
           title={title}
-          showCommonExternalProcessResponsible={
-            filterName === EProcessField.COMMON_EXTERNAL_PROCESSOR
+          showCommonExternalBehandlingResponsible={
+            filterName === EBehandlingField.FELLES_BEHANDLINGSANSVARLIG
           }
         />
       )}

@@ -19,7 +19,7 @@ import no.nav.data.polly.databehandler.domain.repo.DatabehandlerRepository;
 import no.nav.data.polly.document.domain.DocumentRepository;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import no.nav.data.polly.process.dpprocess.domain.repo.DpProcessRepository;
 import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -62,7 +62,7 @@ public class MockRepositoriesConfig {
     @Bean @Primary public DocumentRepository documentRepository() { return mock(DocumentRepository.class); }
     @Bean @Primary public InformationTypeRepository informationTypeRepository() { return mock(InformationTypeRepository.class); }
     @Bean @Primary public PolicyRepository policyRepository() { return mock(PolicyRepository.class); }
-    @Bean @Primary public ProcessRepository processRepository() { return mock(ProcessRepository.class); }
+    @Bean @Primary public BehandlingRepository behandlingRepository() { return mock(BehandlingRepository.class); }
     @Bean @Primary public DpProcessRepository dpProcessRepository() { return mock(DpProcessRepository.class); }
     @Bean @Primary public DatabehandlerRepository databehandlerRepository() { return mock(DatabehandlerRepository.class); }
     @Bean @Primary public SlackMeldingRepo slackMeldingRepo() { return mock(SlackMeldingRepo.class); }

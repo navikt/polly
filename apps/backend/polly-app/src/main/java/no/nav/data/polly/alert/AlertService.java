@@ -1,5 +1,6 @@
 package no.nav.data.polly.alert;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import no.nav.data.common.exceptions.NotFoundException;
 import no.nav.data.common.mail.MailTask;
@@ -15,14 +16,14 @@ import no.nav.data.polly.alert.dto.DisclosureAlert;
 import no.nav.data.polly.alert.dto.InformationTypeAlert;
 import no.nav.data.polly.alert.dto.PolicyAlert;
 import no.nav.data.polly.alert.dto.ProcessAlert;
+import no.nav.data.polly.behandling.domain.Behandling;
+import no.nav.data.polly.behandling.domain.repo.BehandlingRepository;
 import no.nav.data.polly.informationtype.InformationTypeRepository;
 import no.nav.data.polly.informationtype.domain.InformationType;
 import no.nav.data.polly.legalbasis.domain.LegalBasis;
 import no.nav.data.polly.policy.domain.LegalBasesUse;
 import no.nav.data.polly.policy.domain.Policy;
 import no.nav.data.polly.policy.domain.PolicyRepository;
-import no.nav.data.polly.process.domain.Process;
-import no.nav.data.polly.process.domain.repo.ProcessRepository;
 import no.nav.data.polly.utlevering.domain.UtleveringRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,7 @@ import static no.nav.data.common.utils.StreamUtils.safeStream;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AlertService {
 
     private static final String SENSITIVITY_ART9 = "SAERLIGE";
@@ -47,21 +49,11 @@ public class AlertService {
 
     private final AlertRepository alertRepository;
 
-    private final ProcessRepository processRepository;
+    private final BehandlingRepository behandlingRepository;
     private final PolicyRepository policyRepository;
     private final InformationTypeRepository informationTypeRepository;
     private final UtleveringRepository utleveringRepository;
     private final AzureAdService azureAdService;
-
-    public AlertService(AlertRepository alertRepository, ProcessRepository processRepository, PolicyRepository policyRepository,
-            InformationTypeRepository informationTypeRepository, UtleveringRepository utleveringRepository, AzureAdService azureAdService) {
-        this.alertRepository = alertRepository;
-        this.processRepository = processRepository;
-        this.policyRepository = policyRepository;
-        this.informationTypeRepository = informationTypeRepository;
-        this.utleveringRepository = utleveringRepository;
-        this.azureAdService = azureAdService;
-    }
 
     public void testMail() {
         azureAdService.sendMail(MailTask.builder()
@@ -80,7 +72,7 @@ public class AlertService {
     }
 
     @Transactional
-    public void calculateEventsForProcess(UUID processId) {
+    public void calculateEventsForProcess(UUID processId) { // TODO: Process → Behandling
         var alerts = checkAlertsForProcess(processId);
         var currentEvents = convertAlertsToEvents(alerts);
         var existingEvents = convert(alertRepository.findByProcessId(processId), GenericStorage::toAlertEvent);
@@ -122,7 +114,7 @@ public class AlertService {
     }
 
     @Transactional
-    public void deleteEventsForProcess(UUID processId) {
+    public void deleteEventsForProcess(UUID processId) { // TODO: Process → Behandling
         int deleted = alertRepository.deleteByProcessId(processId);
         log.info("deleted {} events for process {}", deleted, processId);
     }
@@ -186,45 +178,45 @@ public class AlertService {
                 .orElseThrow(() -> new NotFoundException("No information type for id " + informationTypeId + " found"));
         var alert = new InformationTypeAlert(informationTypeId, new ArrayList<>());
 
-        List<Process> processes = policyRepository.findByInformationTypeId(informationTypeId).stream()
+        List<Behandling> behandlinger = policyRepository.findByInformationTypeId(informationTypeId).stream()
                 .map(Policy::getProcess).distinct()
-                .filter(Process::isActive)
+                .filter(Behandling::isActive)
                 .collect(toList());
 
-        for (Process process : processes) {
-            checkProcess(process, informationType).resolve().ifPresent(alert.getProcesses()::add);
+        for (Behandling behandling : behandlinger) {
+            checkProcess(behandling, informationType).resolve().ifPresent(alert.getProcesses()::add);
         }
 
         return alert;
     }
 
     @Transactional(readOnly = true)
-    public ProcessAlert checkAlertsForProcess(UUID processId) {
-        var process = processRepository.findById(processId)
-                .orElseThrow(() -> new NotFoundException("No process for id " + processId + " found"));
-        return checkProcess(process, null);
+    public ProcessAlert checkAlertsForProcess(UUID behandlingId) { // TODO: Process → Behandling
+        var behandling = behandlingRepository.findById(behandlingId)
+                .orElseThrow(() -> new NotFoundException("No behandling with id " + behandlingId + " found"));
+        return checkProcess(behandling, null);
     }
 
     @Transactional(readOnly = true)
-    public ProcessAlert checkAlertsForProcess(Process process) {
-        return checkProcess(process, null);
+    public ProcessAlert checkAlertsForProcess(Behandling behandling) {
+        return checkProcess(behandling, null);
     }
 
     @Transactional(readOnly = true)
-    public DisclosureAlert checkAlertsForDisclosure(UUID disclosureId) { // TODO: UtleveringAlert, checkAlertsForUtlevering, utleveringId
-        var utlevering = utleveringRepository.findById(disclosureId) // TODO: utleveringId
-                .orElseThrow(() -> new NotFoundException("No disclosure for id " + disclosureId + " found")); // TODO: utlevering, utleveringId
+    public DisclosureAlert checkAlertsForDisclosure(UUID utleveringId) { // TODO: UtleveringAlert, checkAlertsForUtlevering, utleveringId
+        var utlevering = utleveringRepository.findById(utleveringId)
+                .orElseThrow(() -> new NotFoundException("No utlevering with id " + utleveringId + " found"));
         var art6 = containsArticle(utlevering.getData().getBehandlingsgrunnlag(), ART_6_PREFIX);
         return new DisclosureAlert(utlevering.getId(), !art6); // TODO: UtleveringAlert
     }
 
-    private ProcessAlert checkProcess(Process process, InformationType informationType) {
-        var alert = new ProcessAlert(process.getId(), process.getData().isUsesAllInformationTypes(), new ArrayList<>());
+    private ProcessAlert checkProcess(Behandling behandling, InformationType informationType) { // TODO: Process → Behandling
+        var alert = new ProcessAlert(behandling.getId(), behandling.getData().isBrukerAlleOpplysningstyper(), new ArrayList<>());
 
-        var processArt6 = containsArticle(process.getData().getLegalBases(), ART_6_PREFIX);
-        var processArt9 = containsArticle(process.getData().getLegalBases(), ART_9_PREFIX);
+        var processArt6 = containsArticle(behandling.getData().getBehandlingsgrunnlag(), ART_6_PREFIX);
+        var processArt9 = containsArticle(behandling.getData().getBehandlingsgrunnlag(), ART_9_PREFIX);
 
-        List<Policy> policies = StreamUtils.filter(process.getPolicies(), policy -> (informationType == null || policy.getInformationType().equals(informationType)));
+        List<Policy> policies = StreamUtils.filter(behandling.getPolicies(), policy -> (informationType == null || policy.getInformationType().equals(informationType)));
         for (Policy policy : policies) {
             checkPolicy(processArt6, processArt9, policy).resolve().ifPresent(alert.getPolicies()::add);
         }

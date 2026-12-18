@@ -19,7 +19,7 @@ public class UsedInInstancePurpose {
 
     private String id;
     private String name;
-    private String processId;
+    private String processId; // TODO: processId → behandlingId, husk også propOrder over
     private List<String> purposes;
 
     @JsonIgnore

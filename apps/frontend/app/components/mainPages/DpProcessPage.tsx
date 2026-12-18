@@ -24,9 +24,9 @@ const DpProcessPage = () => {
   useEffect(() => {
     ;(async () => {
       setLoading(true)
-      const processes = await getAllDpProcesses()
-      if (processes) {
-        setDpProcesses(processes)
+      const behandlinger = await getAllDpProcesses()
+      if (behandlinger) {
+        setDpProcesses(behandlinger)
       }
       setLoading(false)
     })()

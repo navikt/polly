@@ -6,7 +6,7 @@ import { ICodelistProps } from '@/provider/kodeverkProvider'
 import { theme } from '@/util/theme'
 import { ILegalBasis, ILegalBasisFormValues, IPolicyAlert } from '../../constants'
 import { env } from '../../util/env'
-import { processString } from '../../util/string-processor'
+import { behandlingString } from '../../util/string-processor'
 
 interface ILegalBasisViewProps {
   legalBasis?: ILegalBasis
@@ -66,7 +66,7 @@ const legalBasisLinkProcessor = (codelistUtils: ICodelistProps, law: string, tex
     return text
   }
 
-  return processString([
+  return behandlingString([
     {
       // Replace '§§ 10 og 4' > '§§ 10 og §§§ 4', so that our rewriter picks up the 2nd part
       regex: /§§\s*(\d+(-\d+)?)\s*og\s*(\d+(-\d+)?)/gi,

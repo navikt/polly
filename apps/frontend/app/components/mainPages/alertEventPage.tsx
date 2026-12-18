@@ -33,12 +33,12 @@ type TState = {
   limit: number
   level?: EAlertEventLevel
   type?: EAlertEventType
-  processId?: string
+  processId?: string // TODO: behandlingId
   informationTypeId?: string
   disclosureId?: string // TODO: utleveringId
 }
 
-type TAlertObjectType = 'informationtype' | 'process' | 'utlevering'
+type TAlertObjectType = 'informationtype' | 'behandling' | 'utlevering'
 
 type TAction =
   | { type: 'EVENTS'; value: IPageResponse<IAlertEvent> }
@@ -61,7 +61,7 @@ const reducer = (state: TState, action: TAction): TState => {
     case 'OBJECT_FILTER':
       return {
         ...state,
-        processId: action.objectType === 'process' ? action.id : undefined,
+        processId: action.objectType === 'behandling' ? action.id : undefined,
         informationTypeId: action.objectType === 'informationtype' ? action.id : undefined,
         disclosureId: action.objectType === 'utlevering' ? action.id : undefined, // TODO: utleveringId
       }
@@ -99,7 +99,7 @@ export const AlertEventPage = () => {
     limit: 50,
     level: undefined,
     type: undefined,
-    processId: objectType === 'process' ? id : undefined,
+    processId: objectType === 'behandling' ? id : undefined,
     informationTypeId: objectType === 'informationtype' ? id : undefined,
     disclosureId: objectType === 'utlevering' ? id : undefined, // TODO: utleveringId
   })
@@ -211,9 +211,9 @@ export const AlertEventPage = () => {
             <Table.Row key={index}>
               <Table.DataCell textSize='small'>
                 {event.process ? (
-                  <ObjectLink id={event.process.id} type={EObjectType.PROCESS}>
-                    {codelistUtils.getShortnameForCodes(event.process.purposes)}:{' '}
-                    {event.process.name}
+                  <ObjectLink id={event.process.id} type={EObjectType.BEHANDLING}>
+                    {codelistUtils.getShortnameForCodes(event.process.behandlingsaktivitet)}:{' '}
+                    {event.process.navn}
                   </ObjectLink>
                 ) : (
                   ''

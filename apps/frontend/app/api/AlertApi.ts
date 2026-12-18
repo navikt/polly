@@ -5,9 +5,9 @@ import {
   EAlertEventLevel,
   EAlertEventType,
   IAlertEvent,
+  IBehandlingAlert,
   IInformationTypeAlert,
   IPageResponse,
-  IProcessAlert,
   IUtleveringAlert,
 } from '../constants'
 import { env } from '../util/env'
@@ -20,8 +20,9 @@ export const getAlertForInformationType = async (informationTypeId: string) => {
   ).data
 }
 
-export const getAlertForProcess = async (processId: string) => {
-  return (await axios.get<IProcessAlert>(`${env.pollyBaseUrl}/alert/process/${processId}`)).data
+export const getAlertForBehandling = async (behandlingId: string) => {
+  return (await axios.get<IBehandlingAlert>(`${env.pollyBaseUrl}/alert/process/${behandlingId}`))
+    .data
 }
 
 export const getAlertForUtlevering = async (utleveringId: string) => {
@@ -35,7 +36,7 @@ export const getAlertEvents = async (
   count: number,
   type?: EAlertEventType,
   level?: EAlertEventLevel,
-  processId?: string,
+  behandlingId?: string,
   informationTypeId?: string,
   disclosureId?: string // TODO: utleveringId
 ) => {
@@ -44,7 +45,7 @@ export const getAlertEvents = async (
       `${env.pollyBaseUrl}/alert/events?pageNumber=${page}&pageSize=${count}` +
         (type ? `&type=${type}` : '') +
         (level ? `&level=${level}` : '') +
-        (processId ? `&processId=${processId}` : '') +
+        (behandlingId ? `&processId=${behandlingId}` : '') +
         (informationTypeId ? `&informationTypeId=${informationTypeId}` : '') +
         (disclosureId ? `&disclosureId=${disclosureId}` : '') // TODO: utleveringId
     )

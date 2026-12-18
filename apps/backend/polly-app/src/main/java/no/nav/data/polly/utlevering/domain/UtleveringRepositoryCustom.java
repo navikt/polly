@@ -13,7 +13,7 @@ public interface UtleveringRepositoryCustom {
 
     List<Utlevering> findByOpplysningstype(UUID informationTypeId);
 
-    List<Utlevering> findByBehandling(UUID processId);
+    List<Utlevering> findByBehandling(UUID behandlingId);
 
     List<Utlevering> findByTeam(String team);
 }

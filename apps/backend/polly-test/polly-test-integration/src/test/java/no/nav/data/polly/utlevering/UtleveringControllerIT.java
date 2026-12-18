@@ -120,9 +120,9 @@ class UtleveringControllerIT extends IntegrationTestBase {
 
     @Test
     void getAllUtleveringSummary() {
-        var process = createAndSaveProcess(PURPOSE_CODE1);
+        var behandling = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1);
         UtleveringRequest request = buildUtlevering();
-        request.setBehandlingIder(List.of(process.getId().toString()));
+        request.setBehandlingIder(List.of(behandling.getId().toString()));
         var u1 = restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
         restTemplate.postForEntity("/utlevering", buildUtlevering(), UtleveringResponse.class);
         var resp = restTemplate.getForEntity("/utlevering/summary", UtleveringSummaryPage.class);
@@ -132,7 +132,7 @@ class UtleveringControllerIT extends IntegrationTestBase {
         assertThat(resp.getBody().getContent()).hasSize(2);
         var u1Res = get(resp.getBody().getContent(), u -> u.getId().equals(u1.getBody().getId()));
         assertThat(u1Res.getBehandlinger()).hasSize(1);
-        assertThat(u1Res.getBehandlinger().get(0).getPurposes().get(0).getCode()).isEqualTo(PURPOSE_CODE1);
+        assertThat(u1Res.getBehandlinger().get(0).getBehandlingsaktivitet().get(0).getCode()).isEqualTo(BEHANDLINGSAKTIVITET_CODE1);
         assertThat(u1Res.getBehandlingsgrunnlagAntall()).isEqualTo(1);
     }
 
@@ -188,11 +188,11 @@ class UtleveringControllerIT extends IntegrationTestBase {
 
         @Test
         void getUtleveringByBehandling() {
-            var process = createAndSaveProcess(PURPOSE_CODE1);
+            var behandling = createAndSaveBehandling(BEHANDLINGSAKTIVITET_CODE1);
             UtleveringRequest request = buildUtlevering();
-            request.setBehandlingIder(List.of(process.getId().toString()));
+            request.setBehandlingIder(List.of(behandling.getId().toString()));
             restTemplate.postForEntity("/utlevering", request, UtleveringResponse.class);
-            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?behandlingId={processId}", UtleveringPage.class, process.getId());
+            ResponseEntity<UtleveringPage> resp = restTemplate.getForEntity("/utlevering?behandlingId={behandlingId}", UtleveringPage.class, behandling.getId());
 
             assertUtleveringer(resp, 1);
         }

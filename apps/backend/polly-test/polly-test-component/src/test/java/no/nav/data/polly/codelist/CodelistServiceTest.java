@@ -8,7 +8,7 @@ import no.nav.data.polly.codelist.domain.ListName;
 import no.nav.data.polly.codelist.dto.CodeUsageResponse;
 import no.nav.data.polly.codelist.dto.CodelistRequest;
 import no.nav.data.polly.codelist.dto.CodelistRequestValidator;
-import no.nav.data.polly.process.dto.ProcessShortResponse;
+import no.nav.data.polly.behandling.dto.BehandlingShortResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -106,7 +106,7 @@ class CodelistServiceTest {
     @Test
     void delete_shouldThrowCodelistNotErasableException_whenCodelistIsInUse() {
         CodeUsageResponse codeUsage = new CodeUsageResponse(ListName.THIRD_PARTY, "DELETE_CODE");
-        codeUsage.setProcesses(List.of(ProcessShortResponse.builder().id(UUID.randomUUID()).name("name").build()));
+        codeUsage.setProcesses(List.of(BehandlingShortResponse.builder().id(UUID.randomUUID()).navn("name").build()));
         when(repository.findByListAndCode(ListName.PURPOSE, "DELETE_CODE")).thenReturn(Optional.of(createCodelist(ListName.THIRD_PARTY, "DELETE_CODE")));
         //when(crv.validateCodelistIsNotInUse(ListName.PURPOSE, "DELETE_CODE"));
         when(codeUsageService.findCodeUsage(ListName.PURPOSE, "DELETE_CODE")).thenReturn(codeUsage);
@@ -122,7 +122,7 @@ class CodelistServiceTest {
     @Test
     void delete_shouldThrowCodelistNotErasableException_whenCodelistIsInUse2() {
         CodeUsageResponse codeUsage = new CodeUsageResponse(ListName.THIRD_PARTY, "DELETE_CODE");
-        codeUsage.setProcesses(List.of(ProcessShortResponse.builder().id(UUID.randomUUID()).name("name").build()));
+        codeUsage.setProcesses(List.of(BehandlingShortResponse.builder().id(UUID.randomUUID()).navn("name").build()));
         when(repository.findByListAndCode(ListName.PURPOSE, "DELETE_CODE")).thenReturn(Optional.of(createCodelist(ListName.THIRD_PARTY, "DELETE_CODE")));
         when(codeUsageService.findCodeUsage(ListName.PURPOSE, "DELETE_CODE")).thenReturn(codeUsage);
 

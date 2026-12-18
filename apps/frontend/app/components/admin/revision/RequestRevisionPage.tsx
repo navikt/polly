@@ -18,11 +18,11 @@ import { useEffect, useState } from 'react'
 import { CSSObjectWithLabel } from 'react-select'
 import AsyncSelect from 'react-select/async'
 import * as yup from 'yup'
-import { searchProcessOptions, useAllAreas } from '../../../api/GetAllApi'
+import { searchBehandlingOptions, useAllAreas } from '../../../api/GetAllApi'
 import { getAvdelingOptions } from '../../../api/NomApi'
 import {
-  EProcessSelection,
-  IProcessRevisionRequest,
+  EBehandlingSelection,
+  IBehandlingRevisionRequest,
   IProductArea,
   TOption,
 } from '../../../constants'
@@ -33,38 +33,40 @@ import {
   selectOverrides,
 } from '../../common/AsyncSelectComponents'
 
-const initialValues: IProcessRevisionRequest = {
-  processSelection: EProcessSelection.ONE,
-  processId: '',
+const initialValues: IBehandlingRevisionRequest = {
+  behandlingSelection: EBehandlingSelection.ONE,
+  behandlingId: '',
   department: '',
   productAreaId: '',
-  revisionText: '',
-  completedOnly: false,
+  revisjonsBegrunnelse: '',
+  ferdigOnly: false,
 }
 
-const schema: () => yup.ObjectSchema<IProcessRevisionRequest> = () => {
+const schema: () => yup.ObjectSchema<IBehandlingRevisionRequest> = () => {
   const requiredString = yup.string().required('Feltet er påkrevd')
   return yup.object({
-    processSelection: yup
-      .mixed<EProcessSelection>()
-      .oneOf(Object.values(EProcessSelection))
+    behandlingSelection: yup
+      .mixed<EBehandlingSelection>()
+      .oneOf(Object.values(EBehandlingSelection))
       .required(),
-    processId: yup
+    behandlingId: yup
       .string()
-      .when('processSelection', { is: EProcessSelection.ONE, then: () => requiredString }),
-    department: yup
-      .string()
-      .when('processSelection', { is: EProcessSelection.DEPARTMENT, then: () => requiredString }),
-    productAreaId: yup
-      .string()
-      .when('processSelection', { is: EProcessSelection.PRODUCT_AREA, then: () => requiredString }),
-    revisionText: requiredString,
-    completedOnly: yup.boolean().required(),
+      .when('behandlingSelection', { is: EBehandlingSelection.ONE, then: () => requiredString }),
+    department: yup.string().when('behandlingSelection', {
+      is: EBehandlingSelection.DEPARTMENT,
+      then: () => requiredString,
+    }),
+    productAreaId: yup.string().when('behandlingSelection', {
+      is: EBehandlingSelection.PRODUCT_AREA,
+      then: () => requiredString,
+    }),
+    revisjonsBegrunnelse: requiredString,
+    ferdigOnly: yup.boolean().required(),
   })
 }
 
-const requestRevision = async (request: IProcessRevisionRequest) => {
-  await axios.post(`${env.pollyBaseUrl}/process/revision`, request)
+const requestRevision = async (request: IBehandlingRevisionRequest) => {
+  await axios.post(`${env.pollyBaseUrl}/behandling/revision`, request)
 }
 
 const requestRevisionSearchSelectOverrides = {
@@ -77,11 +79,11 @@ const requestRevisionSearchSelectOverrides = {
 }
 
 interface IRequestRevisionPageProps {
-  processId?: string
+  behandlingId?: string
 }
 
 export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
-  const { processId } = props
+  const { behandlingId } = props
   const [error, setError] = useState()
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
@@ -95,7 +97,7 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
 
   const areas: IProductArea[] = useAllAreas()
 
-  const save = async (request: IProcessRevisionRequest) => {
+  const save = async (request: IBehandlingRevisionRequest) => {
     setLoading(true)
     try {
       await requestRevision(request)
@@ -114,11 +116,11 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
   const selectOnlyCompleted = (formikBag: any) => {
     return (
       <RadioGroup
-        value={formikBag.values.completedOnly}
+        value={formikBag.values.ferdigOnly}
         className='flex w-full mt-4'
         legend='Velg kun fullførte behandlinger'
-        onChange={(value) => formikBag.setFieldValue('completedOnly', value)}
-        error={formikBag.errors.completedOnly}
+        onChange={(value) => formikBag.setFieldValue('ferdigOnly', value)}
+        error={formikBag.errors.ferdigOnly}
       >
         <Radio value={true}>Velg kun fullførte behandlinger</Radio>
         <Radio value={false}>Velg alle behandlinger</Radio>
@@ -142,7 +144,7 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
       <Formik
         initialValues={{
           ...initialValues,
-          processId: processId || '',
+          behandlingId: behandlingId || '',
         }}
         validationSchema={schema()}
         onSubmit={save}
@@ -161,16 +163,16 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
 
             <Tabs
               defaultValue='logg'
-              value={formikBag.values.processSelection}
-              onChange={(value) => formikBag.setFieldValue('processSelection', value)}
+              value={formikBag.values.behandlingSelection}
+              onChange={(value) => formikBag.setFieldValue('behandlingSelection', value)}
             >
               <Tabs.List>
-                <Tabs.Tab value={EProcessSelection.ONE} label='Én behandling' />
-                <Tabs.Tab value={EProcessSelection.ALL} label='Alle behandlinger' />
-                <Tabs.Tab value={EProcessSelection.DEPARTMENT} label='Avdeling' />
-                <Tabs.Tab value={EProcessSelection.PRODUCT_AREA} label='Område' />
+                <Tabs.Tab value={EBehandlingSelection.ONE} label='Én behandling' />
+                <Tabs.Tab value={EBehandlingSelection.ALL} label='Alle behandlinger' />
+                <Tabs.Tab value={EBehandlingSelection.DEPARTMENT} label='Avdeling' />
+                <Tabs.Tab value={EBehandlingSelection.PRODUCT_AREA} label='Område' />
               </Tabs.List>
-              <Tabs.Panel value={EProcessSelection.ONE} className='h-48 w-full p-4'>
+              <Tabs.Panel value={EBehandlingSelection.ONE} className='h-48 w-full p-4'>
                 <div className='flex w-full mt-4 my-3'>
                   <div className='my-3 w-1/2'>
                     <Label>Legg til en behandling fra Behandlingskatalogen</Label>
@@ -184,24 +186,24 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
                       loadingMessage={() => 'Søker...'}
                       isClearable={true}
                       styles={requestRevisionSearchSelectOverrides}
-                      loadOptions={(input) => searchProcessOptions(input, false)}
+                      loadOptions={(input) => searchBehandlingOptions(input, false)}
                       onChange={(val) => {
-                        formikBag.setFieldValue('processId', val ? (val as any).value : '')
+                        formikBag.setFieldValue('behandlingId', val ? (val as any).value : '')
                       }}
                     />
                   </div>
                 </div>
-                {formikBag.errors.processId && (
+                {formikBag.errors.behandlingId && (
                   <p className='navds-error-message flex gap-2'>
                     <span>•</span>
                     Feltet er påkrevd
                   </p>
                 )}
               </Tabs.Panel>
-              <Tabs.Panel value={EProcessSelection.ALL} className='h-48 w-full p-4'>
+              <Tabs.Panel value={EBehandlingSelection.ALL} className='h-48 w-full p-4'>
                 {selectOnlyCompleted(formikBag)}
               </Tabs.Panel>
-              <Tabs.Panel value={EProcessSelection.DEPARTMENT} className='h-68 w-full p-4'>
+              <Tabs.Panel value={EBehandlingSelection.DEPARTMENT} className='h-68 w-full p-4'>
                 <Select
                   className='w-1/2'
                   label='Avdeling'
@@ -221,7 +223,7 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
                 </Select>
                 {selectOnlyCompleted(formikBag)}
               </Tabs.Panel>
-              <Tabs.Panel value={EProcessSelection.PRODUCT_AREA} className='h-68 w-full p-4'>
+              <Tabs.Panel value={EBehandlingSelection.PRODUCT_AREA} className='h-68 w-full p-4'>
                 <Select
                   className='w-1/2'
                   label='Område'
@@ -248,13 +250,13 @@ export const RequestRevisionPage = (props: IRequestRevisionPageProps) => {
             <div className='flex mt-4 ml-4'>
               <Textarea
                 className='w-1/2'
-                name='revisionText'
+                name='revisjonsBegrunnelse'
                 label='Revideringstekst'
-                value={formikBag.values.revisionText}
+                value={formikBag.values.revisjonsBegrunnelse}
                 onChange={(event) => {
-                  formikBag.setFieldValue('revisionText', event.target.value)
+                  formikBag.setFieldValue('revisjonsBegrunnelse', event.target.value)
                 }}
-                error={formikBag.errors.revisionText}
+                error={formikBag.errors.revisjonsBegrunnelse}
                 minRows={6}
               />
             </div>

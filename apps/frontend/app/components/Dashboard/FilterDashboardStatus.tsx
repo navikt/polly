@@ -4,18 +4,20 @@ import { Label, Select } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { ChangeEvent, useState } from 'react'
 import { TNavigateFunction, useNavigate } from '@/util/router'
-import { EProcessStatusFilter } from '../../constants'
+import { EBehandlingsStatusFilter } from '../../constants'
 
 interface IFilterDashboardStatusProps {
-  setFilter: React.Dispatch<React.SetStateAction<EProcessStatusFilter>>
+  setFilter: React.Dispatch<React.SetStateAction<EBehandlingsStatusFilter>>
 }
 
 export const FilterDashboardStatus = (props: IFilterDashboardStatusProps) => {
   const { setFilter } = props
   const navigate: TNavigateFunction = useNavigate()
-  const { processStatus } = useParams<{ processStatus: EProcessStatusFilter }>()
+  const { processStatus: behandlingStatus } = useParams<{
+    processStatus: EBehandlingsStatusFilter
+  }>()
   const [selectValue, setSelectValue] = useState<string>(
-    processStatus ? (processStatus as EProcessStatusFilter) : EProcessStatusFilter.All
+    behandlingStatus ? (behandlingStatus as EBehandlingsStatusFilter) : EBehandlingsStatusFilter.All
   )
 
   return (
@@ -31,14 +33,14 @@ export const FilterDashboardStatus = (props: IFilterDashboardStatusProps) => {
           onChange={(event: ChangeEvent<HTMLSelectElement>) => {
             const value = event.target.value
             navigate(`/dashboard/${value}`)
-            setFilter(value as EProcessStatusFilter)
+            setFilter(value as EBehandlingsStatusFilter)
             setSelectValue(value)
           }}
         >
-          <option value={EProcessStatusFilter.All}>Alle</option>
-          <option value={EProcessStatusFilter.IN_PROGRESS}>Under arbeid</option>
-          <option value={EProcessStatusFilter.NEEDS_REVISION}>Trenger revidering</option>
-          <option value={EProcessStatusFilter.COMPLETED}>Fullført</option>
+          <option value={EBehandlingsStatusFilter.All}>Alle</option>
+          <option value={EBehandlingsStatusFilter.UNDER_ARBEID}>Under arbeid</option>
+          <option value={EBehandlingsStatusFilter.TRENGER_REVISJON}>Trenger revidering</option>
+          <option value={EBehandlingsStatusFilter.FERDIG}>Fullført</option>
         </Select>
       </div>
     </div>

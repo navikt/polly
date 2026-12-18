@@ -34,7 +34,7 @@ const FieldDpProcessDepartment = (props: IFieldDpProcessDepartment) => {
 
   return (
     <div>
-      <Field name='affiliation.nomDepartmentId'>
+      <Field name='affiliation.nomAvdelingId'>
         {({ form }: FieldProps<IDpProcessFormValues>) => (
           <div className='w-full'>
             <Select
@@ -44,13 +44,13 @@ const FieldDpProcessDepartment = (props: IFieldDpProcessDepartment) => {
               onChange={async (event) => {
                 setValue(event.target.value)
 
-                if (event.target.value !== form.values.affiliation.nomDepartmentId) {
+                if (event.target.value !== form.values.affiliation.nomAvdelingId) {
                   await form.setFieldValue('affiliation.seksjoner', [])
                 }
 
-                await form.setFieldValue('affiliation.nomDepartmentId', event.target.value)
+                await form.setFieldValue('affiliation.nomAvdelingId', event.target.value)
                 await form.setFieldValue(
-                  'affiliation.nomDepartmentName',
+                  'affiliation.nomAvdelingNavn',
                   alleAvdelingOptions.filter((avdeling) => avdeling.value === event.target.value)[0]
                     .label
                 )

@@ -24,8 +24,8 @@ import { DotTags } from '../common/DotTag'
 import { LegalBasisView } from '../common/LegalBasis'
 import { TeamList } from '../common/Team'
 import ModalThirdParty from './ModalThirdPartyForm'
+import LinkListBehandling from './components/LinkListBehandling'
 import LinkListInformationType from './components/LinkListInformationType'
-import LinkListProcess from './components/LinkListProcess'
 
 type TAccordionUtleveringProps = {
   utleveringList: Array<IUtlevering>
@@ -220,7 +220,7 @@ const AccordionUtlevering = (props: TAccordionUtleveringProps) => {
 
                             <DataText label='Relaterte behandlinger'>
                               <div className='mt-2'>
-                                {LinkListProcess(
+                                {LinkListBehandling(
                                   selectedUtlevering?.behandlinger
                                     ? selectedUtlevering?.behandlinger
                                     : []

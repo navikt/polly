@@ -8,23 +8,23 @@ const createDp: () => IDpProcessFormValues = () => ({
   dataProcessingAgreements: [],
   affiliation: {
     department: '',
-    nomDepartmentId: '',
-    nomDepartmentName: '',
+    nomAvdelingId: '',
+    nomAvdelingNavn: '',
     seksjoner: [],
     fylker: [],
     navKontorer: [],
-    productTeams: [],
-    products: [],
-    subDepartments: [],
-    disclosureDispatchers: [],
+    team: [],
+    system: [],
+    linja: [],
+    avsender: [],
   },
   retention: {
     retentionMonths: 2,
     retentionStart: 'august',
   },
   subDataProcessing: {
-    dataProcessor: true,
-    processors: [],
+    benyttesDatabehandler: true,
+    databehandlere: [],
   },
 })
 

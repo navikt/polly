@@ -4,10 +4,10 @@ import { DocPencilIcon, PlusCircleIcon, TrashIcon } from '@navikt/aksel-icons'
 import { Alert, BodyLong, Heading, Label, Tabs } from '@navikt/ds-react'
 import { useParams } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
+import { getBehandlingerFor } from '@/api/BehandlingApi'
 import { deleteDocument, getDocument, getDocumentByPageAndPageSize } from '@/api/DocumentApi'
 import { getAll } from '@/api/GetAllApi'
-import { getProcessesFor } from '@/api/ProcessApi'
-import { IDocument, IProcess } from '@/constants'
+import { IBehandling, IDocument } from '@/constants'
 import { IUserContext, UserContext } from '@/provider/userProvider'
 import { useNavigate } from '@/util/router'
 import { AuditButton } from '../admin/audit/AuditButton'
@@ -15,7 +15,7 @@ import AlphabeticList from '../common/AlphabeticList'
 import Button from '../common/Button/CustomButton'
 import DocumentMetadata from '../document/DocumentMetadata'
 import DeleteDocumentModal from '../document/component/DeleteDocumentModal'
-import DocumentProcessesTable from '../document/component/DocumentProcessesTable'
+import DocumentBehandlingerTable from '../document/component/DocumentBehandlingerTable'
 
 const renderTextWithLabel = (label: string, text: string) => (
   <div className='mt-10 max-w-[100ch]'>
@@ -33,7 +33,7 @@ const DocumentPage = () => {
   const [currentDocument, setCurrentDocument] = useState<IDocument | undefined>()
   const documentId = params.id
   const [isDeleteModalVisible, setDeleteModalVisibility] = useState(false)
-  const [documentUsages, setDocumentUsages] = useState<IProcess[]>()
+  const [documentUsages, setDocumentUsages] = useState<IBehandling[]>()
   const [errorMessage, setErrorMessage] = useState<string>()
   const [activeKey, setActiveKey] = useState<string>('containsInformationType')
   const [documents, setDocuments] = useState<IDocument[]>([])
@@ -63,7 +63,7 @@ const DocumentPage = () => {
       setErrorMessage('')
       if (documentId) {
         const res = await getDocument(documentId)
-        setDocumentUsages((await getProcessesFor({ documentId })).content)
+        setDocumentUsages((await getBehandlingerFor({ documentId })).content)
         setCurrentDocument(res)
         if (params.id !== documentId) navigate(`/document/${documentId}`)
       } else {
@@ -167,7 +167,7 @@ const DocumentPage = () => {
 
             {documentUsages && documentUsages.length > 0 && (
               <Tabs.Panel value='containsProcesses'>
-                <DocumentProcessesTable documentUsages={documentUsages} />
+                <DocumentBehandlingerTable documentUsages={documentUsages} />
               </Tabs.Panel>
             )}
           </Tabs>

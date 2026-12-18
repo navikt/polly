@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
         destination: '/alert/events/utlevering/:id',
         permanent: false,
       },
+      // Gamle URL-er for behandling (tidligere /process)
+      { source: '/process', destination: '/behandling', permanent: false },
+      { source: '/process/:path*', destination: '/behandling/:path*', permanent: false },
+      {
+        source: '/alert/events/process/:id',
+        destination: '/alert/events/behandling/:id',
+        permanent: false,
+      },
     ]
   },
 }

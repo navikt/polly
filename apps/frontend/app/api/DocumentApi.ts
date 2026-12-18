@@ -22,7 +22,7 @@ export const getDocumentByPageAndPageSize = async (pageNumber: number, pageSize:
   ).data
 }
 
-export const getDefaultProcessDocument = async () => {
+export const getDefaultBehandlingDocument = async () => {
   const settings = await getSettings()
   return await getDocument(settings.defaultProcessDocument)
 }

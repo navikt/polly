@@ -23,7 +23,7 @@ interface IDeleteModalProps {
 
 const DeleteModal = (props: IDeleteModalProps) => {
   const { showDeleteModal, id, closeModal } = props
-  const [errorProcessModal, setErrorProcessModal] = useState(false)
+  const [errorBehandlingModal, setErrorBehandlingModal] = useState(false)
   const [infoType, setInfoType] = useState<IInformationType>()
   const [policies, setPolicies] = useState<number>()
   const [documents, setDocuments] = useState<number>()
@@ -39,14 +39,14 @@ const DeleteModal = (props: IDeleteModalProps) => {
     })()
   }, [showDeleteModal, id, infoType])
 
-  const submitDeleteProcess = async (): Promise<void> => {
+  const submitDeleteBehandling = async (): Promise<void> => {
     try {
       await deleteInformationType(id)
       navigate('/informationtype', {
         replace: true,
       })
     } catch (error: any) {
-      setErrorProcessModal(error.message)
+      setErrorBehandlingModal(error.message)
     }
   }
 
@@ -74,12 +74,12 @@ const DeleteModal = (props: IDeleteModalProps) => {
 
       <Modal.Footer>
         <div className='self-end'>
-          {errorProcessModal && <BodyShort>{errorProcessModal}</BodyShort>}
+          {errorBehandlingModal && <BodyShort>{errorBehandlingModal}</BodyShort>}
         </div>
         <Button kind='secondary' onClick={closeModal}>
           Avbryt
         </Button>
-        <Button onClick={submitDeleteProcess} disabled={!canDelete}>
+        <Button onClick={submitDeleteBehandling} disabled={!canDelete}>
           Slett
         </Button>
       </Modal.Footer>

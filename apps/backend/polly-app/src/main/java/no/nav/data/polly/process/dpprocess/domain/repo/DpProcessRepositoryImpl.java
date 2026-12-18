@@ -1,4 +1,4 @@
-package no.nav.data.polly.process.dpprocess.domain.repo;
+package no.nav.data.polly.process.dpprocess.domain.repo; // TODO: no.nav.data.polly.behandling.dpprocess.domain.repo
 
 import no.nav.data.polly.process.dpprocess.domain.DpProcess;
 import org.springframework.context.annotation.Lazy;
@@ -24,21 +24,21 @@ public class DpProcessRepositoryImpl implements DpProcessRepositoryCustom {
 
     @Override
     public List<DpProcess> findByProduct(String product) {
-        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,products}' ?? :product",
+        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,system}' ?? :product",
                 new MapSqlParameterSource().addValue("product", product));
         return getDpProcesses(resp);
     }
 
     @Override
     public List<DpProcess> findBySubDepartment(String subDepartment) {
-        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,subDepartments}' ?? :subDepartment",
+        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,linja}' ?? :subDepartment",
                 new MapSqlParameterSource().addValue("subDepartment", subDepartment));
         return getDpProcesses(resp);
     }
 
     @Override
     public List<DpProcess> findByProductTeam(String productTeam) {
-        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,productTeams}' ?? :productTeam",
+        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,team}' ?? :productTeam",
                 new MapSqlParameterSource().addValue("productTeam", productTeam));
         return getDpProcesses(resp);
     }
@@ -48,7 +48,7 @@ public class DpProcessRepositoryImpl implements DpProcessRepositoryCustom {
         if (productTeams.isEmpty()) {
             return List.of();
         }
-        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,productTeams}' ??| array[ :productTeams ]",
+        var resp = jdbcTemplate.queryForList("select dp_process_id from dp_process where data #>'{affiliation,team}' ??| array[ :productTeams ]",
                 new MapSqlParameterSource().addValue("productTeams", productTeams));
         return getDpProcesses(resp);
     }

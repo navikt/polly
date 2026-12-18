@@ -1,6 +1,6 @@
 import { EListName, ESensitivityLevel, ICode } from '@/constants/codelistConstant'
 import { policySchema } from '../../components/common/schemaValidation'
-import { ELegalBasesUse, IPolicy, IPolicyFormValues, IProcess } from '../../constants'
+import { ELegalBasesUse, IBehandling, IPolicy, IPolicyFormValues } from '../../constants'
 import { addCode } from '../config/codelist'
 import '../config/schemaValidator'
 
@@ -18,7 +18,7 @@ describe('Policy', () => {
     id: 'id',
     process: {
       id: 'pro_id',
-    } as IProcess,
+    } as IBehandling,
     subjectCategories: [subCode],
     informationType: {
       id: 'it_id2',
@@ -43,8 +43,8 @@ describe('Policy', () => {
     legalBases: [{ gdpr: gdprCode.code }],
     process: {
       id: 'proc_id',
-      name: 'name',
-      legalBases: [{ gdpr: gdprCode }],
+      navn: 'name',
+      behandlingsgrunnlag: [{ gdpr: gdprCode }],
     },
     purposes: ['PURPOSE2'],
     otherPolicies: [{ ...otherPolicy }],
@@ -58,7 +58,7 @@ describe('Policy', () => {
   it('Policy ok UNRESOLVED', () => {
     const policy: IPolicyFormValues = createPolicy()
     policy.legalBases = []
-    policy.process = { ...policy.process, legalBases: [] }
+    policy.process = { ...policy.process, behandlingsgrunnlag: [] }
     policy.legalBasesUse = ELegalBasesUse.UNRESOLVED
     expect(policy).toBeSchema(schema)
   })
@@ -66,7 +66,7 @@ describe('Policy', () => {
   it('Policy ok EXCESS_INFO', () => {
     const policy: IPolicyFormValues = createPolicy()
     policy.legalBases = []
-    policy.process = { ...policy.process, legalBases: [] }
+    policy.process = { ...policy.process, behandlingsgrunnlag: [] }
     policy.legalBasesUse = ELegalBasesUse.EXCESS_INFO
     expect(policy).toBeSchema(schema)
   })
@@ -79,7 +79,7 @@ describe('Policy', () => {
 
   it('Policy missingArt6LegalBasisForInfoType', () => {
     const policy: IPolicyFormValues = createPolicy()
-    policy.process = { ...policy.process, legalBases: [] }
+    policy.process = { ...policy.process, behandlingsgrunnlag: [] }
     policy.legalBases = []
     policy.legalBasesUse = ELegalBasesUse.INHERITED_FROM_PROCESS
     expect(policy).toBeSchemaErrorAt(
@@ -113,7 +113,7 @@ describe('Policy', () => {
     // covered by process
     policy.legalBases = createPolicy().legalBases
     policy.legalBasesUse = ELegalBasesUse.INHERITED_FROM_PROCESS
-    policy.process = { ...policy.process, legalBases: [{ gdpr: gdprCode9 }] }
+    policy.process = { ...policy.process, behandlingsgrunnlag: [{ gdpr: gdprCode9 }] }
     expect(policy).toBeSchema(schema)
   })
 

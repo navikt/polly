@@ -77,7 +77,7 @@ export const dpProcessToFormValues = (dpProcess: Partial<IDpProcess>): IDpProces
     dataProcessingAgreements,
     description,
     end,
-    externalProcessResponsible,
+    externalProcessResponsible: externalBehandlingResponsible,
     id,
     name,
     purposeDescription,
@@ -89,18 +89,18 @@ export const dpProcessToFormValues = (dpProcess: Partial<IDpProcess>): IDpProces
 
   return {
     // Optimistisk låsing: ta vare på versjonen vi leste, slik at den kan sendes ved lagring
-    version: version,
+    version,
     affiliation: {
       department: affiliation?.department?.code || '',
-      nomDepartmentId: affiliation?.nomDepartmentId || '',
-      nomDepartmentName: affiliation?.nomDepartmentName || '',
+      nomAvdelingId: affiliation?.nomAvdelingId || '',
+      nomAvdelingNavn: affiliation?.nomAvdelingNavn || '',
       seksjoner: affiliation?.seksjoner || [],
       fylker: affiliation?.fylker || [],
       navKontorer: affiliation?.navKontorer || [],
-      subDepartments: affiliation?.subDepartments.map((sd) => sd.code) || [],
-      productTeams: affiliation?.productTeams || [],
-      products: affiliation?.products.map((p) => p.code) || [],
-      disclosureDispatchers: affiliation?.disclosureDispatchers.map((d) => d.code) || [],
+      linja: affiliation?.linja.map((sd) => sd.code) || [],
+      team: affiliation?.team || [],
+      system: affiliation?.system.map((p) => p.code) || [],
+      avsender: affiliation?.avsender.map((d) => d.code) || [],
     },
     art10: mapBool(art10),
     art9: mapBool(art9),
@@ -108,13 +108,13 @@ export const dpProcessToFormValues = (dpProcess: Partial<IDpProcess>): IDpProces
     description: description || '',
     end: end || undefined,
     externalProcessResponsible:
-      (externalProcessResponsible && externalProcessResponsible.code) || undefined,
+      (externalBehandlingResponsible && externalBehandlingResponsible.code) || undefined,
     subDataProcessing: {
       // TODO: databehandling (dataProcessor -> databehandlerBenyttes, processors -> databehandler)
-      dataProcessor: mapBool(subDataProcessing?.dataProcessor),
-      processors: subDataProcessing?.processors || [],
+      benyttesDatabehandler: mapBool(subDataProcessing?.benyttesDatabehandler),
+      databehandlere: subDataProcessing?.databehandlere || [],
     },
-    id: id,
+    id,
     name: name || '',
     purposeDescription: purposeDescription || '',
     retention: {
@@ -140,8 +140,8 @@ const fromValuesToDpProcess = (values: IDpProcessFormValues) => {
       : undefined,
     subDataProcessing: {
       // TODO: databehandling (dataProcessor -> databehandlerBenyttes, processors -> databehandler)
-      dataProcessor: values.subDataProcessing.dataProcessor,
-      processors: values.subDataProcessing.processors || [],
+      dataProcessor: values.subDataProcessing.benyttesDatabehandler,
+      processors: values.subDataProcessing.databehandlere || [],
     },
     id: values.id,
     name: values.name || '',

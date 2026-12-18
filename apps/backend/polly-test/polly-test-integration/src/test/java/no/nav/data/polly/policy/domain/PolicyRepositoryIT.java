@@ -84,7 +84,7 @@ class PolicyRepositoryIT extends IntegrationTestBase {
                 .informationType(createAndSaveInformationType())
                 .informationTypeId(INFORMATION_TYPE_ID_1)
                 .informationTypeName(INFORMATION_TYPE_NAME)
-                .process(createAndSaveProcess(purpose))
+                .process(createAndSaveBehandling(purpose))
                 .build();
         return policyRepository.save(policy);
     }

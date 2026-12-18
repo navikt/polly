@@ -1,20 +1,20 @@
 import { InformationSquareIcon } from '@navikt/aksel-icons'
 import { BodyLong, InfoCard } from '@navikt/ds-react'
-import { TNavigateFunction, useNavigate } from '@/util/router'
 import {
-  EProcessField,
-  EProcessState,
-  EProcessStatusFilter,
+  EBehandlingField,
+  EBehandlingState,
+  EBehandlingsStatusFilter,
   IAllDashCount,
   IDepartmentDashCount,
   IProductAreaDashCount,
   ISeksjonDashCount,
-} from '../../constants'
-import { clickOnPieChartSlice } from '../../util/dashboard'
-import { chartColor } from '../../util/theme'
-import { useIsDark } from '../../util/themeMode'
+} from '@/constants'
+import { clickOnPieChartSlice } from '@/util/dashboard'
+import { TNavigateFunction, useNavigate } from '@/util/router'
+import { chartColor } from '@/util/theme'
+import { useIsDark } from '@/util/themeMode'
 import RouteLink from '../common/RouteLink'
-import { ESection } from '../mainPages/ProcessPage'
+import { ESection } from '../mainPages/BehandlingPage'
 import { Chart } from './Chart'
 import TriChart from './TriChart'
 
@@ -22,7 +22,7 @@ const chartSize = 80
 
 type TChartsProps = {
   chartData: IProductAreaDashCount | IDepartmentDashCount | IAllDashCount | ISeksjonDashCount
-  processStatus: EProcessStatusFilter
+  behandlingStatus: EBehandlingsStatusFilter
   type?: ESection
   departmentCode?: string
   productAreaId?: string
@@ -30,53 +30,59 @@ type TChartsProps = {
 }
 
 const Charts = (props: TChartsProps) => {
-  const { chartData, processStatus, type, departmentCode, productAreaId, seksjonId } = props
+  const { chartData, behandlingStatus, type, departmentCode, productAreaId, seksjonId } = props
   const navigate: TNavigateFunction = useNavigate()
   const isDark = useIsDark()
 
   const link = (
-    processField: EProcessField,
-    processState: EProcessState = EProcessState.UNKNOWN
+    behandlingField: EBehandlingField,
+    behandlingState: EBehandlingState = EBehandlingState.UNKNOWN
   ): string => {
-    if (!type) return `/dashboard/${processField}/${processState}/${processStatus}`
+    if (!type) return `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}`
     else if (type === ESection.department)
       return departmentCode
-        ? `/dashboard/${processField}/${processState}/${processStatus}?department=${departmentCode}`
-        : `/dashboard/${processField}/${processState}/${processStatus}?noDepartment=true`
+        ? `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?department=${departmentCode}`
+        : `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?noDepartment=true`
     else if (type === ESection.seksjon)
-      return `/dashboard/${processField}/${processState}/${processStatus}?seksjon=${seksjonId}${departmentCode ? `&department=${departmentCode}` : ''}`
+      return `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?seksjon=${seksjonId}${departmentCode ? `&department=${departmentCode}` : ''}`
     else
-      return `/dashboard/${processField}/${processState}/${processStatus}?productarea=${productAreaId}`
+      return `/dashboard/${behandlingField}/${behandlingState}/${behandlingStatus}?productarea=${productAreaId}`
   }
 
   const handleClickPieChartSlice = (
-    processField: EProcessField,
-    processState: EProcessState,
-    processStatus: EProcessStatusFilter
+    behandlingField: EBehandlingField,
+    behandlingState: EBehandlingState,
+    behandlingStatus: EBehandlingsStatusFilter
   ) => {
-    if (!type) return clickOnPieChartSlice({ processField, processState, processStatus, navigate })
+    if (!type)
+      return clickOnPieChartSlice({
+        behandlingField,
+        behandlingState,
+        behandlingStatus,
+        navigate,
+      })
     else if (type === ESection.department)
       return departmentCode
         ? clickOnPieChartSlice({
-            processField,
-            processState,
-            processStatus,
+            behandlingField,
+            behandlingState,
+            behandlingStatus,
             navigate,
             type,
             id: departmentCode,
           })
         : clickOnPieChartSlice({
-            processField,
-            processState,
-            processStatus,
+            behandlingField,
+            behandlingState,
+            behandlingStatus,
             navigate,
             noDepartment: true,
           })
     else if (type === ESection.seksjon)
       return clickOnPieChartSlice({
-        processField,
-        processState,
-        processStatus,
+        behandlingField,
+        behandlingState,
+        behandlingStatus,
         navigate,
         type,
         id: seksjonId,
@@ -84,9 +90,9 @@ const Charts = (props: TChartsProps) => {
       })
     else
       return clickOnPieChartSlice({
-        processField,
-        processState,
-        processStatus,
+        behandlingField,
+        behandlingState,
+        behandlingStatus,
         navigate,
         type,
         id: productAreaId,
@@ -102,14 +108,14 @@ const Charts = (props: TChartsProps) => {
         <TriChart
           counter={chartData.dpia}
           title='Behov for PVK'
-          processStatus={processStatus}
-          processField={EProcessField.DPIA}
+          behandlingStatus={behandlingStatus}
+          behandlingField={EBehandlingField.PVK}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
         <BodyLong size='small'>
           Ref. til PVK ikke angitt:{' '}
-          <RouteLink href={link(EProcessField.DPIA_REFERENCE_MISSING, EProcessState.YES)}>
-            {chartData.dpiaReferenceMissing}
+          <RouteLink href={link(EBehandlingField.PVK_REFERANSE_MISSING, EBehandlingState.YES)}>
+            {chartData.pvkReferanseMissing}
           </RouteLink>
         </BodyLong>
       </div>
@@ -118,8 +124,8 @@ const Charts = (props: TChartsProps) => {
         <TriChart
           counter={chartData.profiling}
           title='Profilering'
-          processStatus={processStatus}
-          processField={EProcessField.PROFILING}
+          behandlingStatus={behandlingStatus}
+          behandlingField={EBehandlingField.BENYTTES_PROFILERING}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
       </div>
@@ -128,8 +134,8 @@ const Charts = (props: TChartsProps) => {
         <TriChart
           counter={chartData.automation}
           title='Helautomatisk behandling'
-          processStatus={processStatus}
-          processField={EProcessField.AUTOMATION}
+          behandlingStatus={behandlingStatus}
+          behandlingField={EBehandlingField.HELAUTOMATISK_BEHANDLING}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
       </div>
@@ -143,32 +149,32 @@ const Charts = (props: TChartsProps) => {
           data={[
             {
               label: 'Rettslig grunnlag uavklart',
-              size: chartData.processesMissingLegalBases,
+              size: chartData.behandlingerMissingLegalBases,
               color: chartColor.generalRed,
               onClick: handleClickPieChartSlice(
-                EProcessField.MISSING_LEGAL_BASIS,
-                EProcessState.YES,
-                processStatus
+                EBehandlingField.MISSING_LEGAL_BASIS,
+                EBehandlingState.YES,
+                behandlingStatus
               ),
             },
             {
               label: 'Artikkel 6 mangler',
-              size: chartData.processesMissingArt6,
+              size: chartData.behandlingerMissingArt6,
               color: chartColor.generalMustard,
               onClick: handleClickPieChartSlice(
-                EProcessField.MISSING_ARTICLE_6,
-                EProcessState.YES,
-                processStatus
+                EBehandlingField.MISSING_ARTICLE_6,
+                EBehandlingState.YES,
+                behandlingStatus
               ),
             },
             {
               label: 'Artikkel 9 mangler',
-              size: chartData.processesMissingArt9,
+              size: chartData.behandlingerMissingArt9,
               color: chartColor.generalBlue,
               onClick: handleClickPieChartSlice(
-                EProcessField.MISSING_ARTICLE_9,
-                EProcessState.YES,
-                processStatus
+                EBehandlingField.MISSING_ARTICLE_9,
+                EBehandlingState.YES,
+                behandlingStatus
               ),
             },
           ]}
@@ -178,26 +184,25 @@ const Charts = (props: TChartsProps) => {
       <div className={chartCardStyle}>
         <TriChart
           counter={chartData.retention}
-          processStatus={processStatus}
+          behandlingStatus={behandlingStatus}
           title='Omfattes av NAVs bevarings- og kassasjonsvedtak'
-          processField={EProcessField.RETENTION}
+          behandlingField={EBehandlingField.LAGRINGSBEHOV}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
         <BodyLong>
           Behandlinger omfattet av NAVs bevarings- og kassasjonsvedtak uten registrert lagringstid:{' '}
-          <RouteLink href={link(EProcessField.RETENTION_DATA)}>
+          <RouteLink href={link(EBehandlingField.LAGRINGSBEHOV_LAGRINGSTID_MISSING)}>
             {chartData.retentionDataIncomplete}
           </RouteLink>
         </BodyLong>
       </div>
 
       <div className={chartCardStyle}>
-        {/* TODO: databehandlerBenyttes */}
         <TriChart
           counter={chartData.dataProcessor}
-          processStatus={processStatus}
+          behandlingStatus={behandlingStatus}
           title='Benyttes databehandler(e)?'
-          processField={EProcessField.DATA_PROCESSOR}
+          behandlingField={EBehandlingField.BENYTTES_DATABEHANDLER}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
       </div>
@@ -205,27 +210,27 @@ const Charts = (props: TChartsProps) => {
       <div className={chartCardStyle}>
         <TriChart
           counter={chartData.aiUsage}
-          processStatus={processStatus}
+          behandlingStatus={behandlingStatus}
           title='KI systemer benyttes'
-          processField={EProcessField.AIUSAGE}
+          behandlingField={EBehandlingField.BENYTTES_KI}
           onClickPieChartSlice={handleClickPieChartSlice}
         />
       </div>
 
-      {all.disclosures !== undefined && (
+      {all.utleveringer !== undefined && (
         <div className={chartCardStyle}>
           <Chart
             chartTitle='Utleveringer behandlingsgrunnlag'
             data={[
               {
                 label: 'Utfylt',
-                size: all.disclosures - all.disclosuresIncomplete, // TODO: utleveringer, utleveringerIncomplete
+                size: all.utleveringer - all.utleveringerIncomplete,
                 color: chartColor.generalBlue,
                 onClick: () => navigate('/utlevering?filter=legalbases'), // TODO: behandlingsgrunnlag
               },
               {
                 label: 'Ufullstendig',
-                size: all.disclosuresIncomplete, // TODO: utleveringerIncomplete
+                size: all.utleveringerIncomplete,
                 color: chartColor.generalRed,
                 onClick: () => navigate('/utlevering?filter=emptylegalbases'), // TODO: ingenBehandlingsgrunnlag
               },
@@ -233,7 +238,7 @@ const Charts = (props: TChartsProps) => {
             size={chartSize}
           />
           <BodyLong size='small'>
-            Utleveringer: <RouteLink href={'/utlevering'}>{all.disclosures}</RouteLink>
+            Utleveringer: <RouteLink href={'/utlevering'}>{all.utleveringer}</RouteLink>
           </BodyLong>
         </div>
       )}
@@ -245,7 +250,9 @@ const Charts = (props: TChartsProps) => {
         <InfoCard.Content>
           <BodyLong size='small' className='text-lg'>
             Behandlinger hvor NAV er felles behandlingsansvarlig med ekstern part:{' '}
-            <RouteLink href={link(EProcessField.COMMON_EXTERNAL_PROCESSOR, EProcessState.YES)}>
+            <RouteLink
+              href={link(EBehandlingField.FELLES_BEHANDLINGSANSVARLIG, EBehandlingState.YES)}
+            >
               {chartData.commonExternalProcessResponsible}
             </RouteLink>
           </BodyLong>

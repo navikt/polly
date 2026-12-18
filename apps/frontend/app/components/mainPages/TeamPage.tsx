@@ -6,10 +6,10 @@ import { getDpProcessByProductTeam } from '@/api/DpProcessApi'
 import { getInformationTypesBy } from '@/api/InfoTypeApi'
 import { getUtleveringByTeam } from '@/api/UtleveringApi'
 import { IDpProcess, IUtlevering } from '@/constants'
-import ProcessUtleveringTabs from '../Dashboard/ProcessUtleveringTabs'
+import BehandlingUtleveringTabs from '../Dashboard/BehandlingUtleveringTabs'
 import { InfoTypeTable } from '../InformationType/InfoTypeTableSimple'
 import { PageHeader } from '../common/PageHeader'
-import { ESection } from './ProcessPage'
+import { ESection } from './BehandlingPage'
 
 export const TeamPage = () => {
   const { teamId } = useParams<{ teamId: string }>()
@@ -33,7 +33,7 @@ export const TeamPage = () => {
         <>
           <PageHeader section={ESection.team} code={teamId} />
 
-          <ProcessUtleveringTabs
+          <BehandlingUtleveringTabs
             utleveringData={utleveringData}
             setUtleveringData={setUtleveringData}
             dpProcessData={dpProcessData}

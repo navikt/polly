@@ -6,10 +6,10 @@ import { replaceCodelistUsage } from '../../../api/GetAllApi'
 import { getAllNomAvdelinger } from '../../../api/NomApi'
 import {
   EObjectType,
+  IBehandlingShort,
   ICodeUsage,
   IDpProcessShort,
   IOrgEnhet,
-  IProcessShort,
   IUse,
   IUseWithPurpose,
 } from '../../../constants'
@@ -24,7 +24,7 @@ const UsageTable = (props: IProps) => {
 
   const { usage } = props
   const informationTypes = !!usage.informationTypes.length
-  const processes = !!usage.processes.length
+  const behandlinger = !!usage.processes.length
   const processors = !!usage.processors.length // TODO: databehandler
   const dpProcesses = !!usage.dpProcesses.length
   const policies = !!usage.policies.length
@@ -48,7 +48,7 @@ const UsageTable = (props: IProps) => {
       <Table.Header>
         <Table.Row>
           {informationTypes && <Table.ColumnHeader>Opplysningstype</Table.ColumnHeader>}
-          {processes && <Table.ColumnHeader>Behandling</Table.ColumnHeader>}
+          {behandlinger && <Table.ColumnHeader>Behandling</Table.ColumnHeader>}
           {processors && <Table.ColumnHeader>Databehandlere</Table.ColumnHeader>}
           {dpProcesses && <Table.ColumnHeader>NAV som databehandler</Table.ColumnHeader>}
           {policies && <Table.ColumnHeader>Polis</Table.ColumnHeader>}
@@ -60,7 +60,7 @@ const UsageTable = (props: IProps) => {
         {Array.from(Array(rows).keys()).map((index: number) => {
           const informationTypes: IUse = usage.informationTypes[index]
           const policies: IUseWithPurpose = usage.policies[index]
-          const processes: IProcessShort = usage.processes[index]
+          const processes: IBehandlingShort = usage.processes[index] // TODO: behandlinger
           const processors: IUse = usage.processors[index]
           const dpProcesses: IDpProcessShort = usage.dpProcesses[index]
           const disclosures: IUse = usage.disclosures[index] // TODO: utleveringer
@@ -84,14 +84,14 @@ const UsageTable = (props: IProps) => {
               {processes && (
                 <Table.DataCell>
                   {processes && (
-                    <ObjectLink id={processes.id} type={EObjectType.PROCESS} withHistory={true}>
+                    <ObjectLink id={processes.id} type={EObjectType.BEHANDLING} withHistory={true}>
                       {codelistUtils
                         .getShortnames(
                           EListName.PURPOSE,
-                          processes.purposes.map((purpose: ICode) => purpose.code)
+                          processes.behandlingsaktivitet.map((purpose: ICode) => purpose.code)
                         )
                         .join(', ')}{' '}
-                      {processes.name}
+                      {processes.navn}
                     </ObjectLink>
                   )}
                 </Table.DataCell>

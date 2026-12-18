@@ -53,7 +53,7 @@ public class WebSecurityConfig {
                 "/swagger*/**",
                 "/v3/api-docs",
                 "/v3/api-docs/**",
-                "/process/shortbyid",
+                "/behandling/shortbyid",
 
                 // Graphql
                 "/playground*/**",
@@ -67,7 +67,7 @@ public class WebSecurityConfig {
                 "/codelist/**",
                 "/informationtype/**",
                 "/policy/**",
-                "/process/**",
+                "/behandling/**",
                 "/databehandler/**",
                 "/dpprocess/**",
                 "/term/**",
@@ -92,7 +92,7 @@ public class WebSecurityConfig {
         );
 
         adminOrSuperOnly(http,
-                "/process/revision/**"
+                "/behandling/revision/**"
         );
 
         http.authorizeHttpRequests(auth -> auth.requestMatchers("/logout").authenticated());

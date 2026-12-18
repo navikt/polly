@@ -45,10 +45,10 @@ export const SettingsPage = () => {
       {!loading && (error || !settings) && error}
       {!loading && !(error || !settings) && (
         <div>
-          <DefaultProcessDocument
+          <DefaultBehandlingDocument
             documentId={settings.defaultProcessDocument}
-            setDocumentId={(defaultProcessDocument) =>
-              setSettings({ ...settings, defaultProcessDocument })
+            setDocumentId={(defaultBehandlingDocument) =>
+              setSettings({ ...settings, defaultProcessDocument: defaultBehandlingDocument })
             }
           />
           <FrontpageMessage
@@ -69,12 +69,12 @@ export const SettingsPage = () => {
   )
 }
 
-interface IDefaultProcessDocumentProps {
+interface IDefaultBehandlingDocumentProps {
   documentId?: string
   setDocumentId: (id: string) => void
 }
 
-const DefaultProcessDocument = (props: IDefaultProcessDocumentProps) => {
+const DefaultBehandlingDocument = (props: IDefaultBehandlingDocumentProps) => {
   const { documentId, setDocumentId } = props
   const [document, setDocument] = useState<IDocument | undefined>(undefined)
   const [documents, setDocuments] = useState<IDocument[]>([])

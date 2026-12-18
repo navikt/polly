@@ -4,15 +4,15 @@ import { BodyLong, Heading, Select } from '@navikt/ds-react'
 import { useSearchParams } from 'next/navigation'
 import queryString from 'query-string'
 import { ChangeEvent, useContext, useEffect, useState } from 'react'
-import { getProcessesFor } from '@/api/ProcessApi'
-import { IPageResponse, IProcess } from '@/constants'
+import { getBehandlingerFor } from '@/api/BehandlingApi'
+import { IBehandling, IPageResponse } from '@/constants'
 import { EListName, ICode } from '@/constants/codelistConstant'
 import { CodelistContext } from '@/provider/kodeverkProvider'
 import { useLocation, useNavigate } from '@/util/router'
-import { SimpleProcessTable } from '../Process/SimpleProcessTable'
+import { SimpleBehandlingTable } from '../Behandling/SimpleBehandlingTable'
 
 export const LegalPage = () => {
-  const [processes, setProcesses] = useState<IProcess[]>([])
+  const [behandlinger, setBehandlinger] = useState<IBehandling[]>([])
   const searchParams = useSearchParams()
   const gdprArticle = searchParams.get('gdprArticle') || undefined
   const nationalLaw = searchParams.get('nationalLaw') || undefined
@@ -24,10 +24,10 @@ export const LegalPage = () => {
   useEffect(() => {
     ;(async () => {
       if (!gdprArticle && !nationalLaw) {
-        return setProcesses([])
+        return setBehandlinger([])
       }
-      getProcessesFor({ gdprArticle, nationalLaw }).then((result: IPageResponse<IProcess>) =>
-        setProcesses(result.content)
+      getBehandlingerFor({ gdprArticle, nationalLaw }).then((result: IPageResponse<IBehandling>) =>
+        setBehandlinger(result.content)
       )
     })()
   }, [gdprArticle, nationalLaw])
@@ -87,17 +87,17 @@ export const LegalPage = () => {
           </Select>
         </div>
       </div>
-      {processes && <ProcessTable processes={processes} />}
+      {behandlinger && <BehandlingTable processes={behandlinger} />}
     </div>
   )
 }
 
-const ProcessTable = (props: { processes: IProcess[] }) => (
+const BehandlingTable = (props: { processes: IBehandling[] }) => (
   <div className='flex flex-col mt-3'>
     <Heading size='medium'> Behandlinger ({props.processes.length})</Heading>
-    <SimpleProcessTable
+    <SimpleBehandlingTable
       title={'Behandlinger' + ' (' + props.processes.length + ')'}
-      processes={props.processes}
+      behandlinger={props.processes}
     />
   </div>
 )

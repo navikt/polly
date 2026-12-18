@@ -3,7 +3,7 @@
 import { Heading } from '@navikt/ds-react'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
-import { getRecentEditedProcesses } from '../../../api/GetAllApi'
+import { getRecentEditedBehandlinger } from '../../../api/GetAllApi'
 import { EObjectType, IRecentEdits } from '../../../constants'
 import CustomizedStatefulTooltip from '../../common/CustomizedStatefulTooltip'
 import RouteLink, { urlForObject } from '../../common/RouteLink'
@@ -13,7 +13,7 @@ export const RecentEditsByUser = () => {
 
   useEffect(() => {
     ;(async () => {
-      const data: IRecentEdits[] = await getRecentEditedProcesses()
+      const data: IRecentEdits[] = await getRecentEditedBehandlinger()
       setRecentEdits(data)
     })()
   }, [])
@@ -28,14 +28,14 @@ export const RecentEditsByUser = () => {
         .sort((a, b) => moment(b.time).valueOf() - moment(a.time).valueOf())
         .map((ps: IRecentEdits) => (
           <RouteLink
-            href={urlForObject(EObjectType.PROCESS, ps.process.id)}
+            href={urlForObject(EObjectType.BEHANDLING, ps.behandling.id)}
             hideUnderline
-            key={ps.process.id}
+            key={ps.behandling.id}
             className='block w-full min-w-0'
           >
             <div className='w-full flex flex-col @sm:flex-row @sm:justify-between mb-1.5 min-w-0 gap-1 @sm:gap-2'>
               <div className='min-w-0 overflow-hidden whitespace-nowrap text-ellipsis'>
-                {ps.process.name}
+                {ps.behandling.navn}
               </div>
               <div className='@sm:min-w-32 @sm:text-right'>
                 <CustomizedStatefulTooltip
