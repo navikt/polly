@@ -39,7 +39,7 @@ export const disableEnter = (event: KeyboardEvent) => {
 export const getIngenPvkArsakLabel = (id: string) => {
   if (id === 'INGEN_SAERLIGE_KATEGORI') {
     return 'Ingen særlige kategorier personopplysninger behandles'
-  } else if (id === 'SMA_SKALA_BEHANDLING') {
+  } else if (id === 'SMASKALA_BEHANDLING') {
     return 'Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)'
   } else if (id === 'INGEN_SAMMENSTILLING_AV_DATASET') {
     return 'Ingen sammenstilling av datasett på tvers av formål'

@@ -584,7 +584,7 @@ public class BehandlingToDocx {
         private String ingenPvkArsakToString(IngenPvkArsak ingenPvkArsak){
             return switch (ingenPvkArsak) {
                 case INGEN_SAERLIGE_KATEGORI -> " • Ingen særlige kategorier personopplysninger behandles";
-                case SMA_SKALA_BEHANDLING -> " • Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)";
+                case SMASKALA_BEHANDLING -> " • Behandlingen skjer ikke i stor skala (få personopplysninger eller registrerte)";
                 case INGEN_SAMMENSTILLING_AV_DATASET -> " • Ingen sammenstilling av datasett på tvers av formål";
                 case INGEN_NY_TEKNOLOGI -> " • Ingen bruk av teknologi på nye måter eller ny teknologi";
                 case IKKE_PROFILERING_AUTOMATISERING -> " • Ingen bruk av profilering eller automatisering";
