@@ -80,7 +80,9 @@ public class WebSecurityConfig {
                 "/alert/**",
                 "/export/**",
                 "/dash/**",
-                "/nom/**"
+                "/nom/**",
+                "/app/mail/**",
+                "/etterlevelse/pvkdokument/**"
         );
 
         adminOnly(http,
